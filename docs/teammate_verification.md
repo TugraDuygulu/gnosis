@@ -1,5 +1,7 @@
 # Gnosis v0.1 teammate verification
 
+The checklist and results below describe specific v0.1 revisions. [#66](https://github.com/TugraDuygulu/gnosis/pull/66) records independent Windows verification; [#32](https://github.com/TugraDuygulu/gnosis/issues/32) records the integrated role disposition and exceptions. For current setup use [academic accounts](academic_roles.md) and the [CSV walkthrough](grade_csv_import_guide.md).
+
 This is a short independent review checklist for issues #9 and #6. It is ready
 for a teammate to use; no teammate completion or team sign-off is claimed.
 Use fictional records on your own local database and your own local account.

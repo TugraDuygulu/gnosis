@@ -1,17 +1,6 @@
 # Development workflow and evidence
 
-This is the workflow approved by Tuğra for his AI-assisted Gnosis development
-on October 31, 2026. Adoption by the full four-person team, reviewer ownership
-and branch-protection rules still require team agreement.
-
-## Shared project context
-
-Start with [AGENTS.md](../AGENTS.md) and the dated
-[project context](PROJECT_CONTEXT.md). Shared project context now belongs in
-repository Markdown and linked issues/PRs; access to a personal Notion workspace
-is not a prerequisite. Private notes may remain private and must not be copied
-wholesale. The [first sprint record](sprints/SPRINT_01.md) is a draft for planning,
-not an active sprint or a retrospective account of earlier work.
+Use [AGENTS.md](../AGENTS.md) and the linked sprint control issue for current owners, reviewers and acceptance requirements. The original workflow was approved by Tuğra on 31 October 2026. Keep project context in repository Markdown and linked issues or PRs. Keep private notes private. Branch-protection configuration is a separate decision. Record actual reviews and checks at the revision where they occurred.
 
 ## One bounded change
 
@@ -22,7 +11,7 @@ not an active sprint or a retrospective account of earlier work.
 3. Implement the agreed scope. Run the checks below and inspect the diff.
 4. With explicit approval, commit, push and open a PR linked to the issue.
    State the resulting behavior, actual test commands/results and limitations.
-5. Obtain a real review where feasible. Tuğra gives final approval for merging.
+5. Request the assigned reviewer’s review against the acceptance criteria. Document any explicitly approved exception. Tuğra gives final approval for merging.
    An owner review or self-merge must not be described as teammate peer review.
 6. After approved merge, close issues whose criteria are met; otherwise record
    the remaining work. Record approved project decisions in the relevant issue/PR

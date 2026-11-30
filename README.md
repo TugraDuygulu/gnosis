@@ -4,11 +4,8 @@
 
 Team Nous: start with [AGENTS.md](AGENTS.md), then the dated
 [project snapshot](docs/PROJECT_CONTEXT.md) and the relevant GitHub issue.
-The [six-week sprint plan](docs/sprints/SIX_WEEK_PLAN.md) schedules 16 November
-through 27 December 2026; [Sprint 1](docs/sprints/SPRINT_01.md) starts 16 November.
-Use [roadmap #27](https://github.com/TugraDuygulu/gnosis/issues/27) and its linked
-issues for live planning, assignments, digital check-ins and reviews. Estimates
-come from actual team Planning Poker; no completed sprints are implied by setup.
+See the [delivery roadmap](https://github.com/TugraDuygulu/gnosis/issues/27) for sprint goals and the [Project](https://github.com/users/TugraDuygulu/projects/1) for status, iteration, points and target dates. Each sprint control issue records its original commitment, estimation method and delivery evidence.
+
 Use [task handoffs](docs/handoffs/README.md) to preserve unfinished work.
 Tool-specific entry points link to these shared files rather than duplicate them.
 No access to a personal Notion workspace or another sprint app is required.
@@ -111,43 +108,26 @@ record and select **Enroll in a course offering**. Registration creates an
 academic record, not a login. Names and numbers are trimmed; numbers preserve
 case and leading zeros and use the existing exact database uniqueness rule.
 
-Registration requires active staff plus `core.add_student`; enrollment requires
-`core.add_enrollment`. The student page is staff-only, with grade editing/history
-links gated by their existing permissions. New enrollment is active and starts
+Coordinators and administrators manage intake. Legacy staff access uses the relevant model permissions. See [Academic accounts](docs/academic_roles.md) for record visibility and login provisioning.
+
+New enrollment is active and starts
 without grades. Existing enrollment records cannot be duplicated or reactivated
 by this form. Offerings must have a matching course/curriculum and a same-program
 PO framework. A second active offering of the same course/exact framework is
 excluded while retake policy remains unresolved; another framework version is
 kept separate. Eligibility is rechecked inside the save transaction.
 
-The offering's recorded status is displayed; v0.1 does not invent a lifecycle
-policy for the existing free-text status fields. Programs, course offerings,
-curricula, assessments and outcome mappings are configured through Django Admin.
-No import, mass enrollment, withdrawal/status editor or instructor ownership
-policy is introduced. Admin/script writes are outside these native intake guards.
-See [v0.1 acceptance and walkthrough](docs/v01_acceptance.md).
+The offering displays its recorded status. Coordinators manage academic configuration, assignments and enrollment status through the academic management workspace. The native intake checks apply to the documented forms.
 
 ## Course workspace
 
-Use **Courses** from any staff page to find an offering by course code/title,
-instructor, term, year or section. Each offering has its own roster, including
-recorded enrollment statuses. Open a student's course evidence, matching
-framework profile, or grade editor (requires `core.change_grade`). Course
-evidence and the editor link back to that offering's roster.
-
-The roster shows all enrollment records; student-wide calculations continue
-to use active enrollments only. Missing or incompatible frameworks are
-explained rather than linked to a nonexistent profile. All pages remain
-staff-only; this does not add instructor-specific ownership or new roles.
+Instructors open **My courses** to see their assigned offerings and gradebooks. Students see their own evidence. The course roster includes recorded enrollment statuses; student-wide calculations use active enrollments. The [role matrix](docs/academic_roles.md) describes coordinator, administrator and legacy staff access.
 
 ## Native grade editor
 
-Active staff with `core.change_grade` can edit one student's course at
-`/enrollments/<enrollment_id>/grades/`, linked from course evidence.
-This retains the current global staff permission model; instructor ownership
-is not enforced because academic Instructor records are not linked to logins.
+Open the gradebook or an authorized enrollment’s grade editor. Instructor access is scoped to the assigned offering. The [CSV import guide](docs/grade_csv_import_guide.md) covers the separate assigned-instructor workflow. A blank CSV score preserves the existing value.
 
-Zero is a recorded grade; blank means ungraded and can clear a previous
+In the native editor, zero is a recorded grade and a blank can clear a previous
 score. Negative, above-maximum and invalid decimal scores are rejected.
 All assessment fields must be submitted, and all changes save together.
 An expired or stale page saves nothing and offers a reload link. Cancel
@@ -163,7 +143,7 @@ mappings, students and grades.
 
 ## Grade-change history
 
-Active staff with `core.view_grade` can open **Grade-change history** from a
+Authorized users can open **Grade-change history** from a
 student's course evidence or grade editor. History is scoped to that enrollment,
 newest first, with 50 entries per page. It records actor, UTC time, assessment,
 score maximum at the time, old/new values and source. Zero is distinct from
@@ -174,20 +154,16 @@ correct one rather than moving it to a different enrollment or assessment.
 
 History uses Django's existing `admin.LogEntry`; no application model or
 migration is added. It starts with this feature and cannot reconstruct earlier
-scores. Only native-editor and Grade Admin writes are covered. ORM scripts,
-seeds, shell, direct SQL and future import paths require explicit integration.
+scores. Native-editor, Grade Admin and confirmed CSV import changes use grade history. Seeds, shell scripts and direct SQL can bypass it.
+
 This is not an immutable audit ledger: database administrators can change logs,
 and deleting an auth user cascades to their entries. Usernames shown are current
 login names. History and grade writes share a transaction; a logging failure
-aborts the write. The existing global staff permission boundary is unchanged.
+aborts the write. See the role matrix for current access.
 
 ## Development Status
 
-Gnosis v0.1 supports native student registration and compatible course
-enrollment, staff student/course navigation, assessment-to-LO calculations,
-course and student-wide PO results, evidence coverage, native grade editing
-and grade-change history. The owner-approved scope is a local staff application;
-academic configuration remains in Django Admin.
+Gnosis supports role-scoped workspaces, enrollment, LO/PO calculations and coverage, native grade editing, bounded CSV grade imports and transactional grade history. For planned reporting and search changes see [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34).
 
 The fictional two-course demo currently covers one PO.
 The separate representative pilot contains all eleven official PO definitions;
@@ -199,8 +175,7 @@ successful CI results must be confirmed in GitHub Actions.
 ## Development workflow
 
 See [development workflow and evidence](docs/development_workflow.md) for the
-issue-to-PR process, local checks and CI scope. Full-team adoption and reviewer
-ownership remain for team agreement.
+issue-to-PR process, local checks and CI scope. Sprint owners and reviewers are recorded in the current sprint control issue.
 
 ## Running tests
 

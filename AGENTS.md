@@ -8,13 +8,9 @@ agent does not automatically load this file, the operator should supply it.
 
 1. Read [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) for the dated application
    snapshot, evidence, limitations and current priorities.
-2. Read the [six-week plan](docs/sprints/SIX_WEEK_PLAN.md), the **current sprint
-   control issue**, relevant work issue/PR and task handoff. Six weekly sprints run
-   from **16 November through 27 December 2026**. [Sprint 1 #32](https://github.com/TugraDuygulu/gnosis/issues/32)
-   closed on 21 November; [Sprint 2 #33](https://github.com/TugraDuygulu/gnosis/issues/33)
-   is planned for 23–29 November and awaits team planning. The dated
-   [Sprint 1 draft](docs/sprints/SPRINT_01.md) is historical, not live status.
-   Do not invent votes, attendance, estimates, agreed day targets or velocity.
+2. Read the [six-week plan](docs/sprints/SIX_WEEK_PLAN.md), relevant GitHub issue,
+   PR and task handoff. The owner scheduled six weekly sprints for **16 November
+   through 27 December 2026**. Use the live roadmap and sprint control issues for planning and completion records.
 3. Follow [development_workflow.md](docs/development_workflow.md). For setup use
    [README.md](README.md); for UI work read [DESIGN.md](DESIGN.md) before editing.
 4. Follow the subject-specific source: [calculation policy](docs/calculation_policy.md),
@@ -22,34 +18,19 @@ agent does not automatically load this file, the operator should supply it.
    [acceptance walkthrough](docs/v01_acceptance.md), or
    [independent verification checklist](docs/teammate_verification.md).
 
-GitHub issues hold live tasks, owners, acceptance criteria and evidence. Sprint
-control threads hold the planning baseline, digital check-ins, scope changes,
-review and retrospective. Markdown holds context and the release forecast, not a
-competing manually maintained task-status board. Read linked historical evidence
-only when needed; an older snapshot is not necessarily this checkout.
+The [Project](https://github.com/users/TugraDuygulu/projects/1) holds current
+assignments, reviewers, points, status, iteration and dates. Read the sprint
+control issue for the original commitment, dependencies, check-ins and agreed
+changes. Work issues hold acceptance criteria and evidence. As of 30 November,
+[Sprint 2](https://github.com/TugraDuygulu/gnosis/issues/33) delivered CSV grade
+import. [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) committed
+to reporting and search. Verify live state before starting work.
 
-## Day-level coordination (proposed for team agreement)
-
-- Before starting a sprint issue, inspect the live sprint control thread and
-  issue for **recorded** owner, reviewer, dependencies, planned capacity, agreed
-  Planning Poker points, target implementation/PR day, reviewer day and
-  integration/acceptance day. If absent, mark them **TBD**, not agreed.
-- Human teammates supply their own availability, estimates and commitments.
-  Agents may propose feasible sequences, review risks and alternatives, but
-  never manufacture votes, personal work hours, peer sign-off or deadlines.
-- Check dependency readiness and the reviewer's availability before proposing
-  work that relies on another issue. A target day is a coordination checkpoint,
-  **not permission** to edit code, push, approve reviews or merge.
-- Flag an at-risk or missed checkpoint promptly in the issue/sprint thread:
-  actual progress, blocker and dependency, proposed next day/action and help
-  needed. Only a team-agreed replan changes the recorded commitment; preserve
-  the original plan and reason for change.
-- The repository is public: record only task-relevant dates and any capacity
-  details the member chooses to share. Never publish personal calendars, class
-  schedules, private availability details or messages.
-- The detailed workflow is proposed in
-  [SIX_WEEK_PLAN.md](docs/sprints/SIX_WEEK_PLAN.md#day-level-coordination-proposal-for-sprint-2-onward).
-  Do not describe it as team-ratified until the team actually agrees.
+Owner–reviewer pairs arrange their review times. Check dependencies before
+promising a handoff, notify the reviewer directly when work is ready, and
+raise a threatened checkpoint with its impact and proposed next action.
+Keep the original commitment visible when recording a team-approved change.
+A target date grants no permission to merge.
 
 ## Establish actual state before editing
 
@@ -91,10 +72,11 @@ Missing grades are not recorded zeros. Preserve authoritative calculations and
 coverage, exact framework/curriculum selection, atomic grade/history saves,
 stale-edit rejection and server-side access checks. Do not invent a retake policy
 or change weights/formulas as a side effect. Use shared calculation services, not
-competing UI/export formulas. New CSV/report features in the roadmap are planned,
-not evidence that those features already exist.
+competing UI/export formulas. The assigned-instructor CSV grade import shipped in Sprint 2. Check the live issue before treating a proposed report or export as delivered.
 
 ## Verify and hand off
+
+In ordinary completion summaries, explain what changed, why, how the affected components interact, what the tests demonstrate and which risks remain. Include enough context for teammates to understand the work without another prompt or manual reimplementation. [Team agreement](https://github.com/TugraDuygulu/gnosis/issues/34)
 
 Run applicable checks in [development_workflow.md](docs/development_workflow.md).
 Record commands, revision, results, expected failures and unrun checks. Local
@@ -104,7 +86,4 @@ weaken assertions or add expected failures just to obtain green CI.
 Before completion, link the issue/PR and verification; satisfy the roadmap's
 Definition of Done. For unfinished work or a meaningful continuation point, use
 [the handoff template](docs/handoffs/TEMPLATE.md). Keep unmerged progress out of
-main-state claims. Refresh context after approved integration. The sprint goal
-and forecast exist now; real Planning Poker and capacity determine each Monday's
-commitment, not whether planning is allowed to begin. Never manufacture sprint
-history, estimates, reviews, contribution credit or deployment status.
+main-state claims. Refresh context after approved integration. Use each sprint’s recorded estimation method and original commitment. Never manufacture sprint history, estimates, reviews, contribution credit or deployment status.
