@@ -1,5 +1,7 @@
 # Gnosis v0.1 database model and ERD
 
+**Historical measurement scope.** The counts, diagrams and scripts below describe core migrations through 0009. Main subsequently added academic identity links (0010) and grade import receipts (0011). The measurement script asserts the historical 15-model baseline. The helper also names 15 models in its generated report. Use the [archived inventory](data/pilot_2026-11-01/schema_inventory.json) for the original figures. Before measuring a newer release, validate the model set against migrations and the database, and write the results to a new directory.
+
 Verified on 1 November 2026 against application source at `31890b81b43c9479c4d4ec5ea8fa4b87ee48f403`, migrations `core.0001`–`core.0009`, and a fresh fictional pilot database. This documents existing behavior; it does not approve a schema redesign or institutional policy. Prepared for review under [issue #2](https://github.com/TugraDuygulu/gnosis/issues/2) and the CSE321 Section 3 material tracked by #13.
 
 ## 1. Scope and evidence

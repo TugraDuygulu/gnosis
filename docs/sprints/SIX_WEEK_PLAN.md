@@ -7,7 +7,7 @@ This is a forward plan, not a retrospective relabelling of earlier commits.
 **Live entry point:** [roadmap #27](https://github.com/TugraDuygulu/gnosis/issues/27).
 Issues own live work/evidence; this document records the release forecast and
 operating defaults. All work items exist with an assignee, reviewer and acceptance
-criteria. Points await real team Planning Poker, not invented estimates.
+criteria. The live sprint thread records each agreed estimate and how the team reached it.
 
 ## Product goal and weekly increments
 
@@ -55,7 +55,9 @@ conflicts before planning; Tuğra coordinates reassignment rather than leaving a
 work pending. Pair across roles, and split oversized issues into independently
 verifiable leaves. Replace rather than double-count a split parent's estimate.
 
-## Setup on 12-15 November
+## Historical setup plan, 12–15 November
+
+These were setup intentions. The sprint control issues record what took place.
 
 **Thursday 12:** record the instructor's actual feedback and inspect the roadmap,
 assignments and context PR #26. The owner reports the presentation completed;
@@ -97,19 +99,25 @@ concerns the team's process. Meeting clock times can fit classes without moving
 the one-week date windows. Tuğra coordinates priorities and integration, but the
 whole team estimates, helps, reviews and demonstrates its work.
 
-## Issues and Planning Poker
+Owner–reviewer pairs arrange their review times around dependencies and notify
+reviewers directly when a draft is ready. Proposed checkpoints in the sprint
+thread are date-level targets. Raise a threatened handoff promptly with the
+affected dependency and a proposed next action. Record agreed replans and their
+reasons alongside the original commitment. Keep personal calendars private.
+
+## Issues and estimation
 
 Issues can be stories, technical tasks, bugs or bounded investigations. Express
 real user value with 'As a ... I want ... so that ...'; avoid contrived stories for
 purely technical work. Every Ready issue needs criteria, dependencies, owner and
 reviewer. Use the repository work-item template for newly discovered work.
 
-Use **1, 2, 3, 5, 8 relative points**. Read the issue, choose independently, reveal
-together, discuss the highest/lowest reasoning, then revote and record agreement.
-A short call/in-person countdown or simultaneous GitHub comments is sufficient;
-sequential visible guesses are not independent voting. Split very large/unclear
-work or time-box investigation. Agents can describe risks, not supply fictional
-team votes. Estimate only remaining work and preserve original estimates.
+Use **1, 2, 3, 5, 8 relative points** and record the method the team actually
+used. When using Planning Poker, choose independently, reveal together, discuss
+differences and agree an estimate. Sprint 3 used team discussion informed by
+repository analysis. [#34](https://github.com/TugraDuygulu/gnosis/issues/34)
+retains #47 as one 8-point issue. Retrospective estimates belong separately
+from original commitments and velocity.
 
 One primary In progress issue per person is the initial work-in-progress limit.
 Help blocked work and review queued PRs before starting more. A PR links its issue;
@@ -135,9 +143,7 @@ from actual issue state, not a fabricated smooth curve.
 ## Scope and evidence boundaries
 
 Preserve existing formulas, coverage, missing-vs-zero semantics, framework
-isolation, audit/atomicity and stale protection. CSV and report extensions are
-selected useful additions, not claims of existing implementation or mandatory
-instructor technologies. No compulsory new frontend/API, cloud spend, real
+isolation, audit/atomicity and stale protection. Sprint 2 delivered CSV grade import. The Sprint 3 baseline covers reporting and search. No compulsory new frontend/API, cloud spend, real
 institutional data, syllabus-AI import or retake-policy redesign. Changes to the
 release forecast are recorded with a reason; do not silently sacrifice quality.
 
@@ -152,11 +158,7 @@ final limits. Existing issues #6/#9/#13/#14 retain their history.
 
 ## Setup status and references
 
-Created on 12 Nov: **1 roadmap, 4 epic trackers, 6 sprint control threads and 24
-assigned work issues**. Epic links/checklists are installed. Native Project board,
-iteration fields, milestone objects and sub-issue relations are not configured by
-the connected issue tools. Issue threads already support the working routine;
-the board is the remaining interface setup, not a reason to delay Sprint 1.
+The original 12 November plan established the roadmap, four epics, six sprint threads and 24 work issues. The [Project](https://github.com/users/TugraDuygulu/projects/1) now provides Board, Planning and Sprint Roadmap views. Consult [#27](https://github.com/TugraDuygulu/gnosis/issues/27) for current progress and estimation guidance; the setup dates above describe the original plan.
 
 Course basis: supplied CSE311 Report Format sections 1-6; CSE321 Report Format
 sections 1-6; combined Team Project Guidelines (useful features p10, final p15).
@@ -164,7 +166,3 @@ External tool/framework references, not extra course requirements:
 - [GitHub Issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues)
 - [GitHub iteration fields](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-iteration-fields)
 - [Scrum Guide](https://scrumguides.org/scrum-guide.html)
-
-This plan does not start a sprint early, claim completed meetings, merge PR #25,
-configure branch protection, or alter personal Notion/Calendar data. Original
-working trees, databases and report previews remain protected.

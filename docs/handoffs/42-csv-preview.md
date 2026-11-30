@@ -1,5 +1,7 @@
 # Grade CSV preview and confirmation · proposed Sprint 2 contract
 
+**Disposition.** The contract was approved and [#69](https://github.com/TugraDuygulu/gnosis/pull/69) merged. The draft and handoff requests below preserve the design history. Use the [instructor guide](../grade_csv_import_guide.md) for the released workflow and [#33](https://github.com/TugraDuygulu/gnosis/issues/33) for acceptance and remaining limitations.
+
 Updated 25 November 2026 (Europe/Istanbul). Tuğra owns [#42](https://github.com/TugraDuygulu/gnosis/issues/42);
 Emir reviews. This draft implements the backend preview and confirmation on
 `codex/42-csv-preview`, based on main `2d50e56`. The PR records the exact

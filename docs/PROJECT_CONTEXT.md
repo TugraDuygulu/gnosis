@@ -1,5 +1,7 @@
 # Gnosis project context
 
+**Current reference, 30 November 2026.** Main `d1b509b` includes role-scoped academic accounts and audited grade import. [Sprint 1](https://github.com/TugraDuygulu/gnosis/issues/32) and [Sprint 2](https://github.com/TugraDuygulu/gnosis/issues/33) record delivery, exceptions and metrics. [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) records the reporting-first commitment. [Final CI](https://github.com/TugraDuygulu/gnosis/actions/runs/46174286917) ran 175 tests, including one expected SQLite Turkish-search failure. [Physical iPhone evidence](https://github.com/TugraDuygulu/gnosis/issues/43#issuecomment-7256532852) covers the instructor CSV workflow. Screen-reader, physical stale-preview and non-SQLite coverage remain unverified. The sections below preserve the 12 November snapshot.
+
 **Team:** Nous. **Project:** Gnosis for CSE311 Software Engineering and CSE321 Data
 & System Architecture. **Snapshot checked:** 12 November 2026. This project-only
 summary is not a chat archive or substitute for current code. Read
@@ -28,7 +30,7 @@ The implementation is server-rendered Django, shared calculation/write functions
 and SQLite development storage, with pinned dependencies. No separate API/Vue,
 external cache/queue, PostgreSQL deployment or production hosting is assumed.
 
-## Verified application baseline versus branch work
+## Historical application baseline and branch work (12 November)
 
 | State | Evidence | Supported claim |
 | --- | --- | --- |
@@ -54,7 +56,7 @@ Automated contributions do not prove manual browser/accessibility sign-off. The
 latest four test/README commits went directly to main, an exception to the
 specified PR process. Do not rewrite that history as independent PR review.
 
-## Current limitations and scheduled work
+## Limitations and planned work recorded on 12 November
 
 - The fixed 12-staff-route matrix conflicts with PR #25's new routes/access and
   redirects if combined unchanged. Source inspection identified this; no merged
