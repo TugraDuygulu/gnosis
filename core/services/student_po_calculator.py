@@ -3,6 +3,11 @@ from decimal import Decimal
 from core.models import CoursePOContribution
 from core.services.po_calculator import calculate_course_po_achievement
 
+
+class RepeatedCourseError(ValueError):
+    """Cumulative evidence is ambiguous until a retake policy is selected."""
+
+
 def aggregate_course_po_results(course_results):
     """Combine course-level PO results using contribution weights."""
 
@@ -80,7 +85,7 @@ def calculate_student_po_achievement(student, program_outcome):
             continue
 
         if offering.course_id in seen_courses:
-            raise ValueError(
+            raise RepeatedCourseError(
                 "Repeated course enrollments need "
                 "an explicit selection policy."
             )

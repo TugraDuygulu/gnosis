@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Offering outcomes{% endblock %}
+{% block content %}
+<h1>Offering outcomes</h1>
+<p><a href="{% url 'offering_detail' report.filters.offering_id %}">Course workspace</a> · Framework v{{ report.framework_version }} · <a href="{{ report_csv_url }}">Download CSV</a></p>
+<table>
+    <thead><tr><th>Student</th><th>Outcome</th><th>State</th><th>Score (%)</th><th>Coverage (%)</th></tr></thead>
+    <tbody>{% for row in report.details %}
+        <tr><td>{{ row.student_name }}</td><td>{{ row.outcome_code }}</td><td>{{ row.state }}</td><td>{{ row.score_pct|floatformat:1|default:"—" }}</td><td>{{ row.coverage_pct|floatformat:1|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="5">No student outcomes in this selection.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

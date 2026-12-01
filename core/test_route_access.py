@@ -54,6 +54,10 @@ ACCESS = {
     "student_detail":            (ALL, ALL,  ALL,                    DENY,       OWN),
     "student_outcomes":          (ALL, ALL,  ALL,                    DENY,       OWN),
     "program_overview":          (ALL, ALL,  ALL,                    DENY,       DENY),
+    "student_report_csv":        (ALL, ALL, DENY,                    DENY,       OWN),
+    "program_report_csv":        (ALL, ALL, DENY,                    DENY,       DENY),
+    "offering_report":           (ALL, ALL, DENY,                    OWN,        DENY),
+    "offering_report_csv":       (ALL, ALL, DENY,                    OWN,        DENY),
     "course_list":               (ALL, ALL,  ALL,                    ALL,        DENY),
     "offering_detail":           (ALL, ALL,  ALL,                    OWN,        DENY),
     "enrollment_outcomes":       (ALL, ALL,  ALL,                    OWN,        OWN),
@@ -75,6 +79,7 @@ ACCESS = {
 }
 # Routes whose URL names a record; they are exercised for an in-scope and a foreign record.
 SCOPED = {
+    "student_report_csv", "offering_report", "offering_report_csv",
     "student_detail", "student_outcomes", "offering_detail", "enrollment_outcomes",
     "enrollment_grade_history", "offering_gradebook", "enrollment_grade_editor",
     "offering_grade_import", "offering_grade_import_template",
@@ -183,6 +188,9 @@ class RouteAccessMatrixTests(TestCase):
             "student_detail": [r.student],
             "student_enroll": [r.student],
             "student_outcomes": [r.student, r.framework],
+            "student_report_csv": [r.student, r.framework],
+            "offering_report": [r.offering],
+            "offering_report_csv": [r.offering],
             "offering_detail": [r.offering],
             "offering_gradebook": [r.offering],
             "offering_grade_import": [r.offering],
@@ -191,6 +199,8 @@ class RouteAccessMatrixTests(TestCase):
             "enrollment_grade_editor": [r.enrollment],
             "enrollment_grade_history": [r.enrollment],
         }.get(name, [])
+        if name == "program_report_csv":
+            return reverse(name, query={"framework": r.framework})
         return reverse(name, args=args)
 
     def scopes(self, name):
@@ -286,7 +296,7 @@ class RouteAccessMatrixTests(TestCase):
         return "status", 403
 
     def assert_login_redirect(self, response, url):
-        self.assertRedirects(response, f"{reverse('login')}?next={url}", fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("login", query={"next": url}), fetch_redirect_response=False)
 
     def assert_rejected_post(self, name, scope, user, check):
         url = self.url(name, scope)

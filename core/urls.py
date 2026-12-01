@@ -1,6 +1,6 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
-from . import grade_import_views as grade_import, management_views as management, views
+from . import grade_import_views as grade_import, management_views as management, report_views, views
 
 urlpatterns = [
     path("login/", auth_views.LoginView.as_view(template_name="core/login.html"), name="login"),
@@ -16,6 +16,11 @@ urlpatterns = [
     path("students/<int:student_id>/enroll/", views.student_enroll, name="student_enroll"),
     path("enrollments/<int:enrollment_id>/grades/history/",
          views.enrollment_grade_history, name="enrollment_grade_history"),
+    path("students/<int:student_id>/frameworks/<int:framework_id>/outcomes/report.csv",
+         report_views.student_report_csv, name="student_report_csv"),
+    path("offerings/<int:offering_id>/report/", report_views.offering_report, name="offering_report"),
+    path("offerings/<int:offering_id>/report.csv", report_views.offering_report_csv, name="offering_report_csv"),
+    path("overview/report.csv", report_views.program_report_csv, name="program_report_csv"),
     path("overview/", views.program_overview, name="program_overview"),
     path("courses/", views.course_list, name="course_list"),
     path("offerings/<int:offering_id>/", views.offering_detail, name="offering_detail"),
