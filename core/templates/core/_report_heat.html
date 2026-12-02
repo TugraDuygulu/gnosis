@@ -1,0 +1,57 @@
+{% load gnosis_ui %}{% regroup report.details by student_id as rows %}
+<div class="table-scroll">
+    <table class="list heat">
+        <thead>
+            <tr>
+                <th scope="col">Student</th>
+                {% for outcome in report.outcomes %}<th scope="col" title="{{ outcome.description }}">{{ outcome.code }}</th>{% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}{% with first=row.list.0 %}
+            {% if link == "course" %}{% url 'enrollment_outcomes' first.source_enrollment_ids.0 as target %}{% else %}{% url 'student_outcomes' row.grouper report.framework_id as target %}{% endif %}
+            <tr>
+                <th scope="row"><a href="{{ target }}"><b>{{ first.student_name }}</b></a><span class="sub num">{{ first.student_number }}</span></th>
+                {% for cell in row.list %}
+                    <td>
+                        <a class="cell {{ cell.state }}" href="{{ target }}#{{ cell.outcome_code|slugify }}"{% if cell.score_pct is not None %} style="--c:{{ cell.score_pct|score_fill }};--t:{{ cell.score_pct|score_text }}"{% endif %} title="{{ cell.student_name }}, {{ cell.outcome_code }}: {% if cell.score_pct is not None %}{{ cell.score_pct|floatformat:2 }}%{% if cell.state == 'some' %}, {{ cell.coverage_pct|floatformat:'-1' }}% graded{% endif %}{% elif cell.state == 'none' %}not graded yet{% elif cell.state == 'error' %}can’t be calculated{% else %}not measured{% endif %}">
+                            {% if cell.score_pct is not None %}{{ cell.score_pct|floatformat:0 }}{% if cell.state == "some" %}<svg aria-hidden="true"><use href="#i-some"/></svg><span class="sr-only">, grades missing</span>{% endif %}{% elif cell.state == "none" %}<span class="sr-only">not graded yet</span>{% elif cell.state == "error" %}<svg aria-hidden="true"><use href="#i-alert"/></svg><span class="sr-only">can’t be calculated</span>{% else %}–<span class="sr-only">not measured</span>{% endif %}
+                        </a>
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endwith %}{% endfor %}
+        </tbody>
+        {% if rows and report.summaries %}
+        <tfoot>
+            <tr>
+                <th scope="row">Average</th>
+                {% for summary in report.summaries %}<td>{% if summary.average_pct is not None %}<span class="sc" style="--t:{{ summary.average_pct|score_text }}">{{ summary.average_pct|floatformat:1 }}%</span>{% else %}–{% endif %}</td>{% endfor %}
+            </tr>
+            <tr>
+                <th scope="row">Students counted</th>
+                {% for summary in report.summaries %}<td class="num">{{ summary.measured_count }} of {{ rows|length }}</td>{% endfor %}
+            </tr>
+        </tfoot>
+        {% endif %}
+    </table>
+</div>
+<div class="key key-inline">
+    <span><svg aria-hidden="true"><use href="#i-some"/></svg>Grades missing</span>
+    <span><span class="sw missing"></span>Not graded yet</span>
+    <span>– Not measured</span>
+    {% if report.report_type != "offering" %}<span><span class="sw error"><svg aria-hidden="true"><use href="#i-alert"/></svg></span>Can’t calculate</span>{% endif %}
+</div>
+{% with reasons=report.summaries|left_out %}{% if rows and reasons %}
+<div class="left-out">
+    <h3>Left out of the averages</h3>
+    <ul>
+        {% for state, codes in reasons %}
+            <li><b>{% if state == "none" %}Not graded yet{% elif state == "unmeasured" %}Not measured{% else %}Can’t calculate{% endif %}</b>
+                {% if state == "none" %}(no grade that counts toward the PO is entered yet){% elif state == "unmeasured" %}({% if report.report_type == "offering" %}this course doesn’t measure the PO{% else %}none of the student’s courses counts toward the PO{% endif %}){% else %}(the student takes a course that counts toward the PO more than once){% endif %}:
+                {% for code, count in codes %}{{ code }} ({{ count }} student{{ count|pluralize }}){% if not forloop.last %}, {% endif %}{% endfor %}</li>
+        {% endfor %}
+    </ul>
+    <p>An average counts every student with a score, including a real 0. A student with some grades missing counts with what’s graded so far.</p>
+</div>
+{% endif %}{% endwith %}

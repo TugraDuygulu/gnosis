@@ -4,6 +4,8 @@ Mirrors the Team Project Brief's flow slides with the enrollment's real data.
 Only geometry and labels are computed here; scores come from the calculators.
 """
 
+from core.templatetags.gnosis_ui import share
+
 NODE_W = 210
 NODE_H = 56
 ROW_GAP = 20
@@ -101,6 +103,12 @@ def build_flow(assessment_results, lo_results, po_results):
     for nodes, x in zip((assessments, los, pos), COLUMN_X):
         _place(nodes, x, body)
 
+    # Assessment weights are relative (60 and 40, or 40 and 100), so each line
+    # shows its share of the LO's total weight rather than the raw number.
+    lo_totals = {}
+    for row in assessment_results:
+        for mapping in row["mappings"]:
+            lo_totals[mapping.learning_outcome_id] = lo_totals.get(mapping.learning_outcome_id, 0) + mapping.weight
     first, second = [], []
     for row in assessment_results:
         source = by_assessment[row["assessment"].pk]
@@ -108,7 +116,7 @@ def build_flow(assessment_results, lo_results, po_results):
             target = by_lo.get(mapping.learning_outcome_id)
             if target:
                 first.append({"source": source, "target": target, "missing": source["missing"],
-                              "label": f"{_number(mapping.weight)}%"})
+                              "label": share(mapping.weight, lo_totals[mapping.learning_outcome_id])})
     for node in pos:
         for item in node.pop("sources"):
             source = by_lo.get(item["mapping"].learning_outcome_id)

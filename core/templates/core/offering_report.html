@@ -1,12 +1,55 @@
 {% extends "core/base.html" %}
-{% block title %}Offering outcomes{% endblock %}
+{% load gnosis_ui %}
+{% block title %}{{ offering.course.code }} outcome report{% endblock %}
 {% block content %}
-<h1>Offering outcomes</h1>
-<p><a href="{% url 'offering_detail' report.filters.offering_id %}">Course workspace</a> · Framework v{{ report.framework_version }} · <a href="{{ report_csv_url }}">Download CSV</a></p>
-<table>
-    <thead><tr><th>Student</th><th>Outcome</th><th>State</th><th>Score (%)</th><th>Coverage (%)</th></tr></thead>
-    <tbody>{% for row in report.details %}
-        <tr><td>{{ row.student_name }}</td><td>{{ row.outcome_code }}</td><td>{{ row.state }}</td><td>{{ row.score_pct|floatformat:1|default:"—" }}</td><td>{{ row.coverage_pct|floatformat:1|default:"—" }}</td></tr>
-    {% empty %}<tr><td colspan="5">No student outcomes in this selection.</td></tr>{% endfor %}</tbody>
-</table>
+<ol class="crumbs">
+    <li><a href="{% url 'course_list' %}">{% if academic_role == 'instructor' %}My courses{% else %}Courses{% endif %}</a></li>
+    <li><a href="{% url 'offering_detail' offering.pk %}">{{ offering.course.code }}</a></li>
+    <li aria-current="page">Outcome report</li>
+</ol>
+<div class="page-title">
+    <div>
+        <h1>{{ offering.course.code }} outcome report</h1>
+        <ul class="meta-list">
+            <li>{{ offering.course.title }}</li>
+            <li>{{ offering.term }} {{ offering.year }}, section {{ offering.section }}</li>
+            <li>{{ offering.po_framework.program.name }}</li>
+            <li>{{ report.students|length }} student{{ report.students|length|pluralize }}</li>
+        </ul>
+    </div>
+</div>
+
+{% include "core/_report_bar.html" %}
+
+{% if report.summaries %}
+<section class="panel overview">
+    <div class="chart">
+        <div class="chart-top">
+            <h2>Class average per PO</h2>
+            <span class="info"><button aria-label="How class averages are calculated">?</button>
+                <span class="pop" role="tooltip">
+                    <p>Each bar is the average of the students who have a score for that PO in this class, including a real 0. Students without one are left out; the table below says why.</p>
+                    <p>These scores use this class’s grades only. A student’s outcome profile also counts their other courses.</p>
+                </span>
+            </span>
+        </div>
+        {% include "core/_report_averages.html" %}
+    </div>
+    <div class="facts">
+        <div class="fact"><div class="k">POs with an average</div><div class="v num">{{ report.summaries|averaged }} <small>of {{ report.summaries|length }}</small></div><div class="d">at least one student has a score</div></div>
+        <div class="fact"><div class="k">Students</div><div class="v num">{{ report.students|length }}</div><div class="d">active in this class</div></div>
+    </div>
+</section>
+{% endif %}
+
+<section class="panel" id="heatmap">
+    <div class="panel-head"><h2>Students by PO</h2><span class="hint">Click a cell to open that student’s course evidence.</span></div>
+    {% if report.details %}
+        {% include "core/_report_heat.html" with link="course" %}
+    {% elif report.students %}
+        <p class="panel-note">This framework has no program outcomes yet.</p>
+    {% else %}
+        <p class="panel-note">No active students in this class yet.</p>
+    {% endif %}
+</section>
 {% endblock %}

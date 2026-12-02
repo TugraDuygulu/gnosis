@@ -1,7 +1,7 @@
 """Display helpers for the staff workspace templates."""
 
 import os
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django import template
 from django.contrib.staticfiles import finders
@@ -65,6 +65,47 @@ def pct(value):
     """A 0-100 number safe to use as a CSS length percentage."""
     value = _percent(value)
     return "0" if value is None else f"{value:.2f}"
+
+
+@register.filter
+def share(part, total):
+    """A relative weight as its share of the total, e.g. 40 of 140 -> "29%"."""
+    try:
+        value = Decimal(str(part)) * 100 / Decimal(str(total))
+    except (InvalidOperation, TypeError, ValueError, ZeroDivisionError):
+        return ""
+    if 0 < value < Decimal("0.5"):
+        return "<1%"
+    return f"{value.quantize(Decimal(1), rounding=ROUND_HALF_UP)}%"
+
+
+@register.filter
+def zip_with(items, others):
+    """Walk two equally long sequences in one template loop."""
+    return zip(items, others, strict=True)
+
+
+@register.filter
+def pick(items, pk):
+    """The item with this primary key, or None, e.g. the selected cohort among its options."""
+    return next((item for item in items if item.pk == pk), None)
+
+
+@register.filter
+def averaged(summaries):
+    """How many outcome summaries have an average (at least one measured student)."""
+    return sum(1 for row in summaries if row.average_pct is not None)
+
+
+@register.filter
+def left_out(summaries):
+    """Per reason, the outcomes whose average leaves students out: [(state, [(code, n), ...])]."""
+    reasons = []
+    for state in ("none", "unmeasured", "error"):
+        codes = [(row.outcome_code, row.state_counts[state]) for row in summaries if row.state_counts[state]]
+        if codes:
+            reasons.append((state, codes))
+    return reasons
 
 
 @register.filter
