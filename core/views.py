@@ -31,8 +31,8 @@ from core.models import (
 )
 from core.services.lo_calculator import calculate_lo_achievement
 from core.services.po_calculator import calculate_course_po_achievement
-from core.reporting import build_report, evidence_state, report_frameworks
-from core.report_views import csv_url, query_ids, report_request
+from core.reporting import ReportLimitExceeded, build_report, evidence_state, report_frameworks, report_offerings
+from core.report_views import csv_url, query_ids, render_report_limit, report_request
 
 
 class SignOutView(LogoutView):
@@ -230,8 +230,12 @@ def enrollment_outcomes(request, enrollment_id):
 @report_request(*DIRECTORY, STUDENT)
 def student_outcomes(request, student_id, framework_id):
     query_ids(request)
-    report = build_report(request, report_type="student", delivery="html",
-                          student_id=student_id, framework_id=framework_id)
+    try:
+        report = build_report(request, report_type="student", delivery="html",
+                              student_id=student_id, framework_id=framework_id)
+    except ReportLimitExceeded as exc:
+        return render_report_limit(request, exc, report_type="student", student_id=student_id,
+                                   frameworks=report_frameworks().filter(program_id=exc.framework.program_id))
     student = report.students[0]
     framework = get_object_or_404(POFramework, pk=report.framework_id)
 
@@ -487,12 +491,22 @@ def offering_gradebook(request, offering_id):
 @report_request(*DIRECTORY)
 def program_overview(request):
     filters = query_ids(request, "framework", "offering")
-    frameworks = list(report_frameworks())
-    if not filters and not frameworks:
-        return render(request, "core/program_overview.html", {"frameworks": [], "report": None, "report_csv_url": None})
-    report = build_report(request, report_type="program", delivery="html",
-                          framework_id=filters.get("framework"), cohort_offering_id=filters.get("offering"))
+    frameworks = report_frameworks()
+    cohort_id = filters.get("offering")
+    if not filters and not frameworks.exists():
+        return render(request, "core/program_overview.html", {
+            "frameworks": [], "cohort_offerings": [], "selected_cohort_offering_id": None,
+            "report": None, "report_csv_url": None,
+        })
+    try:
+        report = build_report(request, report_type="program", delivery="html",
+                              framework_id=filters.get("framework"), cohort_offering_id=cohort_id)
+    except ReportLimitExceeded as exc:
+        return render_report_limit(request, exc, report_type="program", frameworks=frameworks,
+                                   selected_cohort_offering_id=cohort_id,
+                                   cohort_offerings=report_offerings(request).filter(po_framework=exc.framework))
     framework = get_object_or_404(POFramework, pk=report.framework_id)
+    cohort_offerings = report_offerings(request).filter(po_framework=framework)
     outcomes = report.outcomes
     students = []
     details = iter(report.details)
@@ -507,16 +521,17 @@ def program_overview(request):
                for po, row in zip(outcomes, report.summaries, strict=True)]
 
     classes = []
-    progress_offerings = CourseOffering.objects.filter(po_framework=framework)
+    progress_offerings = cohort_offerings
     if report.filters.cohort_offering_id:
         progress_offerings = progress_offerings.filter(pk=report.filters.cohort_offering_id)
     for offering in progress_offerings.select_related(
         "course", "instructor",
     ).order_by("course__code", "-year", "section", "pk"):
-        active = offering.enrollments.filter(status="active").count()
+        members = offering.enrollments.filter(status="active", student__program_id=framework.program_id)
+        active = members.count()
         assessments = offering.assessments.count()
         graded = Grade.objects.filter(
-            enrollment__offering=offering, enrollment__status="active", score__isnull=False,
+            enrollment__in=members, assessment__offering=offering, score__isnull=False,
         ).count()
         classes.append({
             "offering": offering,
@@ -528,8 +543,8 @@ def program_overview(request):
 
     return render(request, "core/program_overview.html", {
         "report": report, "report_csv_url": csv_url(report, request),
-        "frameworks": frameworks,
-        "framework": framework,
+        "frameworks": frameworks, "framework": framework,
+        "cohort_offerings": cohort_offerings, "selected_cohort_offering_id": cohort_id,
         "outcomes": outcomes,
         "students": students,
         "summary": summary,

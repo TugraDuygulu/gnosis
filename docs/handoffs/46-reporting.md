@@ -25,6 +25,29 @@ Render zero as a score. Render an absent score according to the detail's
 scores count once alongside complete scores. The progress sidebar for a
 cohort shows the selected offering's grading progress.
 
+## Cohort selectors and size-limit recovery
+
+On the program overview, use `cohort_offerings` for the selector. It contains
+every offering in the reader's scope with the exact selected framework and
+a curriculum belonging to its course, including offerings with an empty roster.
+`selected_cohort_offering_id` holds the current selection or None. `classes`
+contains grading progress for the current selection. Omit the `offering`
+parameter when clearing the cohort or switching frameworks.
+
+If an authorized selection exceeds a published limit, HTML returns HTTP 400
+using the small `core/report_limit.html` fallback. Its context includes
+`report_limit_message`, the resolved `framework`, and null `report` and
+`report_csv_url`. The program fallback supplies the same selector fields and
+`frameworks`. Student recovery offers frameworks in that student's program.
+Offering recovery supplies `offering_options` within the actor's offering scope.
+Every new selection goes through normal authorization and size checks.
+Malformed or incompatible selections keep their existing error responses.
+Oversized downloads return HTTP 400 before serialization.
+
+Omar owns the regular report controls and print layout. The standalone
+fallback ships with #46 and works before #47 integrates. See the
+[template boundary on #47](https://github.com/TugraDuygulu/gnosis/issues/47#issuecomment-7341765101).
+
 ## Opening the CSV
 
 The v1 download uses UTF-8 without a byte-order mark. In Excel use **Data →

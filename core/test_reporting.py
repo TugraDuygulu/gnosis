@@ -8,6 +8,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from .models import (Assessment, AssessmentLOMapping, Course, CourseCurriculum, CourseOffering,
@@ -163,3 +164,130 @@ class ReportTests(TestCase):
         with patch("core.reporting.calculate_student_po_achievement", side_effect=ValueError("unexpected")):
             with self.assertRaisesMessage(ValueError, "unexpected"):
                 self.client.get(url)
+
+    def test_cohort_options_remain_switchable_and_match_selection_validation(self):
+        version = POFramework.objects.create(program=self.framework.program, version_number=3)
+        for section, framework in (("v3", version), ("no-frame", None),
+                                   ("bad-curr", self.framework)):
+            offering = CourseOffering.objects.create(course=self.a.course, curriculum=self.a.curriculum,
+                                                     instructor=self.a.instructor, po_framework=framework,
+                                                     term="Fall", year=2026, section=section)
+            if section == "bad-curr":
+                CourseOffering.objects.filter(pk=offering.pk).update(curriculum=self.b.curriculum)
+            for route in ("program_overview", "program_report_csv"):
+                response = self.client.get(reverse(route), {"framework": self.framework.pk, "offering": offering.pk})
+                self.assertEqual(response.status_code, 404)
+
+        # B still appears when A is selected, including when B is an empty cohort.
+        self.b.enrollments.update(status="withdrawn")
+        query = {"framework": self.framework.pk}
+        for selected in (None, self.a, self.b):
+            if selected:
+                query["offering"] = selected.pk
+            response = self.client.get(reverse("program_overview"), query)
+            self.assertEqual(response.status_code, 200)
+            context = response.context
+            self.assertEqual(list(context["cohort_offerings"]), [self.a, self.b])
+            self.assertEqual(context["selected_cohort_offering_id"], selected.pk if selected else None)
+            self.assertEqual([row["offering"] for row in context["classes"]], [selected] if selected else [self.a, self.b])
+        self.assertEqual(response.context["report"].details, ())
+
+    def test_program_limit_response_can_recover_without_calculations(self):
+        overview = reverse("program_overview")
+        # The default resolves to the same framework as an explicit request.
+        with patch("core.reporting.MAX_STUDENTS", 2):
+            for query in ({}, {"framework": self.framework.pk, "offering": self.a.pk}):
+                with (patch("core.reporting.calculate_student_po_achievement") as calculate,
+                      CaptureQueriesContext(connection) as queries):
+                    response = self.client.get(overview, query)
+                    self.assertContains(response, "narrower selection", status_code=400)
+                    self.assertEqual(response.context["framework"], self.framework)
+                    self.assertEqual(response.context["selected_cohort_offering_id"], query.get("offering"))
+                    self.assertEqual(list(response.context["cohort_offerings"]), [self.a, self.b])
+                    self.assertIsNone(response.context["report"])
+                    self.assertIsNone(response.context["report_csv_url"])
+                    self.assertContains(response, f"framework={self.framework.pk}&amp;offering={self.b.pk}", status_code=400)
+                calculate.assert_not_called()
+                self.assertFalse(any('"core_grade"' in q["sql"] for q in queries))
+
+            csv_response = self.client.get(reverse("program_report_csv"), {"framework": self.framework.pk})
+            self.assertEqual(csv_response.status_code, 400)
+            self.assertFalse(csv_response.has_header("Content-Disposition"))
+            narrowed = self.client.get(overview, {"framework": self.framework.pk, "offering": self.b.pk})
+            self.assertEqual(narrowed.status_code, 200)
+            self.assertEqual(narrowed.context["report"].students, (self.students[0],))
+            self.read_csv(narrowed.context["report_csv_url"])
+
+    def test_source_limit_in_cohort_counts_other_contributing_classes(self):
+        # B has just one member, active in both A and B, with two framework POs.
+        query = {"framework": self.framework.pk, "offering": self.b.pk}
+        with (patch("core.reporting.MAX_SOURCE_PAIRS", 3),
+              patch("core.reporting.calculate_student_po_achievement") as calculate):
+            for route in ("program_report_csv", "program_overview"):
+                self.assertContains(self.client.get(reverse(route), query), "narrower selection", status_code=400)
+            calculate.assert_not_called()
+        with patch("core.reporting.MAX_SOURCE_PAIRS", 4):
+            report = self.client.get(reverse("program_overview"), query).context["report"]
+            self.assertEqual(report.summaries[0].average_pct, 10)
+
+    def test_size_recovery_respects_role_and_object_scope(self):
+        User = get_user_model()
+        student_user = User.objects.create_user("report-student")
+        student = self.students[0]
+        student.user = student_user
+        student.save()
+        extra = POFramework.objects.create(program=self.framework.program, version_number=3)
+        other_program = Program.objects.create(code="OTHER")
+        foreign = POFramework.objects.create(program=other_program, version_number=1)
+        self.client.force_login(student_user)
+        with patch("core.reporting.MAX_OUTCOMES", 1):
+            response = self.client.get(reverse("student_outcomes", args=[student.pk, self.framework.pk]))
+            self.assertContains(response, reverse("student_outcomes", args=[student.pk, extra.pk]), status_code=400)
+            self.assertNotIn(foreign, response.context["frameworks"])
+            self.assertEqual(self.client.get(reverse("student_outcomes", args=[student.pk, extra.pk])).status_code, 200)
+            for args in ([self.students[1].pk, self.framework.pk], [student.pk, foreign.pk]):
+                self.assertEqual(self.client.get(reverse("student_outcomes", args=args)).status_code, 404)
+            self.assertEqual(self.client.get(reverse("program_overview")).status_code, 403)
+
+        instructor_user = User.objects.create_user("report-instructor")
+        instructor = self.a.instructor
+        instructor.user = instructor_user
+        instructor.save()
+        self.b.instructor = Instructor.objects.create(full_name="Other instructor", email="other@example.invalid")
+        self.b.save()
+        self.client.force_login(instructor_user)
+        with patch("core.reporting.MAX_STUDENTS", 2):
+            response = self.client.get(reverse("offering_report", args=[self.a.pk]))
+            self.assertContains(response, reverse("offering_detail", args=[self.a.pk]), status_code=400)
+            self.assertEqual(list(response.context["offering_options"]), [self.a])
+            self.assertEqual(self.client.get(reverse("offering_report", args=[self.b.pk])).status_code, 404)
+            self.assertEqual(self.client.get(reverse("program_overview")).status_code, 403)
+
+    def test_program_progress_and_outcomes_use_same_program_membership(self):
+        outsider = Student.objects.create(program=Program.objects.create(code="OTHER"), student_number="outside")
+        enrollment = Enrollment.objects.create(student=outsider, offering=self.b)
+        Grade.objects.create(enrollment=enrollment, assessment=self.b.assessments.first(), score=100)
+        query = {"framework": self.framework.pk, "offering": self.b.pk}
+        page = self.client.get(reverse("program_overview"), query)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.context["report"].students, (self.students[0],))
+        progress, = page.context["classes"]
+        self.assertEqual((progress["students"], progress["graded"], progress["expected"]), (1, 2, 2))
+        self.assertEqual(page.context["report"].summaries[0].average_pct, 10)
+        records = self.read_csv(page.context["report_csv_url"])
+        self.assertNotIn("outside", [r["student_number"] for r in records])
+        for name in ("offering_report", "offering_report_csv"):
+            self.assertEqual(self.client.get(reverse(name, args=[self.b.pk])).status_code, 404)
+
+    def test_legacy_recovery_exposes_only_existing_html_reports(self):
+        self.client.force_login(get_user_model().objects.create_user("legacy-report", is_staff=True))
+        with patch("core.reporting.MAX_STUDENTS", 2):
+            response = self.page("program")
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(list(response.context["cohort_offerings"]), [self.a, self.b])
+            self.assertIsNone(response.context["report_csv_url"])
+            query = {"framework": self.framework.pk, "offering": self.b.pk}
+            narrowed = self.client.get(reverse("program_overview"), query)
+            self.assertEqual(narrowed.status_code, 200)
+            self.assertIsNone(narrowed.context["report_csv_url"])
+            self.assertEqual(self.client.get(reverse("program_report_csv"), query).status_code, 403)

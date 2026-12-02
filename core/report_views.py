@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET
 
 from .access import INSTRUCTOR, LEGACY, MANAGERS, STUDENT, require_roles
 from .report_csv import write_report_csv
-from .reporting import ReportSelectionError, build_report
+from .reporting import ReportLimitExceeded, ReportSelectionError, build_report, offering_report_choices
 
 
 def report_request(*roles):
@@ -50,6 +50,13 @@ def csv_url(report, request):
     return reverse("program_report_csv", query=query)
 
 
+def render_report_limit(request, exc, **selectors):
+    return render(request, "core/report_limit.html", {
+        "report": None, "report_csv_url": None, "report_limit_message": str(exc),
+        "framework": exc.framework, **selectors,
+    }, status=400)
+
+
 def _download(report):
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{report.report_type}-outcomes.csv"'
@@ -67,7 +74,11 @@ def student_report_csv(request, student_id, framework_id):
 @report_request(*MANAGERS, INSTRUCTOR)
 def offering_report(request, offering_id):
     query_ids(request)
-    report = build_report(request, report_type="offering", delivery="html", offering_id=offering_id)
+    try:
+        report = build_report(request, report_type="offering", delivery="html", offering_id=offering_id)
+    except ReportLimitExceeded as exc:
+        return render_report_limit(request, exc, report_type="offering", offering_id=offering_id,
+                                   offering_options=offering_report_choices(request))
     return render(request, "core/offering_report.html", {"report": report, "report_csv_url": csv_url(report, request)})
 
 

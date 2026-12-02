@@ -8,7 +8,7 @@ from types import MappingProxyType
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count, F, Q
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.timezone import now
@@ -27,6 +27,14 @@ MAX_SOURCE_PAIRS = 50_000
 
 class ReportSelectionError(ValueError):
     """An invalid or over-limit selection, suitable for a client-facing 400."""
+
+
+class ReportLimitExceeded(ReportSelectionError):
+    """A valid, authorized selection exceeded a size limit before calculation."""
+
+    def __init__(self, framework):
+        super().__init__("This report exceeds the pilot limits. Choose a narrower selection.")
+        self.framework = framework
 
 
 @dataclass(frozen=True)
@@ -89,10 +97,22 @@ def evidence_state(result, has_source):
 
 
 def report_frameworks():
-    return POFramework.objects.select_related("program").annotate(
-        active_enrollments=Count("offerings__enrollments",
-                                 filter=Q(offerings__enrollments__status="active"), distinct=True)
-    ).order_by("program__code", "version_number", "pk")
+    return POFramework.objects.select_related("program").order_by("program__code", "version_number", "pk")
+
+
+def report_offerings(request):
+    return offerings_for(request).filter(
+        curriculum__course_id=F("course_id"), po_framework__isnull=False,
+    ).select_related("course", "po_framework").order_by("course__code", "-year", "term", "section", "pk")
+
+
+def offering_report_choices(request):
+    # The offering report covers its whole active roster. It cannot mix
+    # students from other programs into the offering framework's outcome rows.
+    foreign_members = Enrollment.objects.filter(offering_id=OuterRef("pk"), status="active").exclude(
+        student__program_id=OuterRef("po_framework__program_id")
+    )
+    return report_offerings(request).filter(~Exists(foreign_members))
 
 
 def _summaries(outcomes, details):
@@ -131,16 +151,11 @@ def _authorized_selection(request, kind, delivery, student_id, framework_id, off
         framework = get_object_or_404(POFramework, pk=framework_id, program_id=student.program_id)
         return framework, Student.objects.filter(pk=student.pk), None
 
-    offerings = offerings_for(request).filter(
-        curriculum__course_id=F("course_id"), po_framework__isnull=False
-    ).select_related("po_framework")
     if kind == "offering":
         if not offering_id or student_id or framework_id or cohort_id:
             raise ReportSelectionError("Select one offering.")
-        offering = get_object_or_404(offerings, pk=offering_id)
+        offering = get_object_or_404(offering_report_choices(request), pk=offering_id)
         students = Student.objects.filter(enrollments__offering=offering, enrollments__status="active")
-        if students.exclude(program_id=offering.po_framework.program_id).exists():
-            raise Http404
         return offering.po_framework, students, offering
 
     if student_id or offering_id or (not framework_id and (delivery == "csv" or cohort_id)):
@@ -148,12 +163,15 @@ def _authorized_selection(request, kind, delivery, student_id, framework_id, off
     if framework_id:
         framework = get_object_or_404(POFramework, pk=framework_id)
     else:
-        framework = report_frameworks().order_by("-active_enrollments", "program__code", "version_number", "pk").first()
+        framework = report_frameworks().annotate(
+            active_enrollments=Count("offerings__enrollments",
+                                     filter=Q(offerings__enrollments__status="active"), distinct=True)
+        ).order_by("-active_enrollments", "program__code", "version_number", "pk").first()
         if framework is None:
             raise Http404
     students = Student.objects.filter(program_id=framework.program_id)
     if cohort_id:
-        cohort = get_object_or_404(offerings, pk=cohort_id, po_framework=framework)
+        cohort = get_object_or_404(report_offerings(request), pk=cohort_id, po_framework=framework)
         students = students.filter(enrollments__offering=cohort, enrollments__status="active")
     return framework, students, None
 
@@ -167,16 +185,15 @@ def build_report(request, *, report_type, delivery, student_id=None, framework_i
     students = tuple(roster.order_by("full_name", "pk")[:MAX_STUDENTS + 1])
     outcomes = tuple(sorted(framework.program_outcomes.all()[:MAX_OUTCOMES + 1],
                             key=lambda po: (len(po.code), po.code, po.pk)))
-    limit_message = "This report exceeds the pilot limits. Choose a narrower selection."
     if (len(students) > MAX_STUDENTS or len(outcomes) > MAX_OUTCOMES
             or len(students) * len(outcomes) > MAX_CELLS):
-        raise ReportSelectionError(limit_message)
+        raise ReportLimitExceeded(framework)
     enrollments = Enrollment.objects.filter(student_id__in=[s.pk for s in students],
                                             offering__po_framework=framework, status="active")
     if offering:
         enrollments = enrollments.filter(offering=offering)
     if enrollments.count() * len(outcomes) > MAX_SOURCE_PAIRS:
-        raise ReportSelectionError(limit_message)
+        raise ReportLimitExceeded(framework)
     if enrollments.exclude(offering__curriculum__course_id=F("offering__course_id")).exists():
         raise Http404
 
