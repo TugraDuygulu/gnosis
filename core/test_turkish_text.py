@@ -1,10 +1,10 @@
-"""Turkish-language usability checks.
+"""Turkish-language usability and search regression checks.
 
 Acıbadem is the pilot customer, so staff will type Turkish names (ç ğ ı İ ö ş ü)
-into forms and search boxes. These tests check that such names survive the
-whole journey and record a known search limitation of the SQLite backend.
+into forms and search boxes. These tests verify that stored spellings are
+preserved and that Turkish case-folding search works across upper/lower case
+while keeping i/İ distinct from ı/I.
 """
-import unittest
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -65,13 +65,55 @@ class TurkishTextTests(TestCase):
             with self.subTest(query=query):
                 self.assertIn("Pilot Ramazan", self.search_names(query))
 
-    @unittest.expectedFailure
     def test_search_ignores_case_for_turkish_letters(self):
-        """Known issue: SQLite's case-insensitive LIKE only folds ASCII letters.
-
-        Typing "çelik" or "ŞULE" does not find "Şule Çelik". Remove this
-        decorator once search folds Turkish letters; the test will then pass.
-        """
         for query in ("çelik", "şule", "ÇELİK", "ŞULE"):
             with self.subTest(query=query):
                 self.assertIn("Şule Çelik", self.search_names(query))
+
+    def test_search_folds_all_turkish_pairs_and_keeps_i_and_dotless_i_distinct(self):
+        Student.objects.create(
+            full_name="Çağrı Güneş Öztekin Ünal", student_number="TR0010", program=self.program,
+        )
+        Student.objects.create(
+            full_name="İrem İnce", student_number="TR0011", program=self.program,
+        )
+        Student.objects.create(
+            full_name="Irmak Işık", student_number="TR0012", program=self.program,
+        )
+
+        # All Turkish pairs match across upper/lower case
+        for query in ("çağrı", "ÇAĞRI", "güneş", "GÜNEŞ", "öztekin", "ÖZTEKİN", "ünal", "ÜNAL"):
+            with self.subTest(query=query):
+                self.assertIn("Çağrı Güneş Öztekin Ünal", self.search_names(query))
+
+        # Dotted i / İ matches İrem İnce, NOT Irmak Işık (including decomposed NFD input)
+        for query in ("irem", "İREM", "ince", "İNCE", "I\u0307rem"):
+            with self.subTest(query=query):
+                results = self.search_names(query)
+                self.assertIn("İrem İnce", results)
+                self.assertNotIn("Irmak Işık", results)
+
+        # Dotless ı / I matches Irmak Işık, NOT İrem İnce
+        for query in ("ırmak", "IRMAK", "ışık", "IŞIK"):
+            with self.subTest(query=query):
+                results = self.search_names(query)
+                self.assertIn("Irmak Işık", results)
+                self.assertNotIn("İrem İnce", results)
+
+        # Original stored spelling is preserved untouched
+        self.assertEqual(Student.objects.get(student_number="TR0011").full_name, "İrem İnce")
+        self.assertEqual(Student.objects.get(student_number="TR0012").full_name, "Irmak Işık")
+
+    def test_search_identifiers_negative_queries_and_length_bound(self):
+        # Identifier and program code ASCII matching
+        for query in ("tr0001", "TR0001", "pilot001", "PILOT001"):
+            with self.subTest(query=query):
+                self.assertTrue(len(self.search_names(query)) >= 1)
+
+        # Negative / empty result and SQL LIKE characters treated literally
+        for query in ("Olmayan Öğrenci", "%", "_"):
+            with self.subTest(query=query):
+                self.assertEqual(self.search_names(query), [])
+
+        # Overly long query is bounded and returns empty cleanly
+        self.assertEqual(self.search_names("ç" * 250), [])

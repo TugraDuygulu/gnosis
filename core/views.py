@@ -6,6 +6,7 @@ from django.db.models import Count, Q
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
+from core.turkish_search import MAX_SEARCH_LENGTH
 
 from core.access import (
     COURSES, DIRECTORY, GRADERS, INSTRUCTOR, STUDENT, enrollments_for,
@@ -336,17 +337,22 @@ def student_list(request):
         return redirect("student_detail", student_id=student.pk)
     query = request.GET.get("q", "").strip()
     students = (
-        Student.objects
+        students_for(request)
         .select_related("program")
         .prefetch_related("program__po_frameworks")
         .annotate(active_courses=Count("enrollments", filter=Q(enrollments__status="active")))
         .order_by("full_name", "pk")
     )
     if query:
-        students = students.filter(
-            Q(full_name__icontains=query) | Q(student_number__icontains=query)
-            | Q(program__name__icontains=query) | Q(program__code__icontains=query)
-        )
+        if len(query) > MAX_SEARCH_LENGTH:
+            students = students.none()
+        else:
+            students = students.filter(
+                Q(full_name__tr_contains=query)
+                | Q(student_number__icontains=query)
+                | Q(program__name__tr_contains=query)
+                | Q(program__code__icontains=query)
+            )
 
     return render(request, "core/student_list.html", {
         "students": students,
@@ -410,19 +416,23 @@ def course_list(request):
         active_count=Count("enrollments", filter=Q(enrollments__status="active")),
     ).order_by("-year", "term", "course__code", "section", "pk")
     if query:
-        match = (
-            Q(course__code__icontains=query) | Q(course__title__icontains=query)
-            | Q(instructor__full_name__icontains=query)
-            | Q(term__icontains=query) | Q(section__icontains=query)
-        )
-        if query.isdecimal() and len(query) <= 4:
-            match |= Q(year=int(query))
-        offerings = offerings.filter(match)
+        if len(query) > MAX_SEARCH_LENGTH:
+            offerings = offerings.none()
+        else:
+            match = (
+                Q(course__code__icontains=query)
+                | Q(course__title__tr_contains=query)
+                | Q(instructor__full_name__tr_contains=query)
+                | Q(term__icontains=query)
+                | Q(section__icontains=query)
+            )
+            if query.isdecimal() and len(query) <= 4:
+                match |= Q(year=int(query))
+            offerings = offerings.filter(match)
     return render(request, "core/course_list.html", {
         "offerings": offerings,
         "query": query,
     })
-
 
 @require_roles(*COURSES)
 @require_http_methods(["GET"])
