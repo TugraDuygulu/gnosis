@@ -1,22 +1,26 @@
-"""Turkish-aware, bounded case-insensitive substring search for SQLite.
+"""Field-specific, bounded Turkish case-insensitive substring search for SQLite.
 
 Policy:
 - Preserves stored spellings untouched.
 - Normalizes both stored text and query to Unicode NFC before folding so
   decomposed combining sequences (e.g. I + U+0307) match precomposed forms.
-- Applies Turkish case folding (tr_fold) combined with plain Unicode lowercase
-  (plain_fold):
+- Student and instructor names (tr_contains): strict Turkish case folding
+  (tr_fold only).
     - ç/Ç -> ç, ğ/Ğ -> ğ, ö/Ö -> ö, ş/Ş -> ş, ü/Ü -> ü
-    - Explicit İ, ı, and I remain strict: İPEK finds only İpek; IPEK and ıpek
-      find only Ipek.
-    - Plain lowercase i matches both İ and I so English words and non-Turkish
-      names (e.g. instructor, introduction, Isabel) keep matching.
-- Known limitation: ASCII approximations (e.g. sule, isik) do not match
-  diacritic spellings (Şule, Işık).
+    - Dotted i/İ -> i and dotless ı/I -> ı stay strictly distinct, including
+      for one-character queries.
+    - Names with capital I (e.g. Isabel, Instructor) require capital I or
+      dotless ı at that position.
+- Course titles and program names (tr_or_plain_contains): matches when either
+  tr_fold or plain Unicode lowercase (plain_fold) matches, so English titles
+  and program names (e.g. Introduction to Programming, Information Systems)
+  match lowercase queries such as intro / introduction / information.
+- Identifiers/codes (student_number, program.code, course.code): keep ASCII
+  icontains, including leading zeros.
+- Known limitation: ASCII approximations without diacritics (e.g. sule, isik)
+  do not match Şule or Işık (on main or here).
 - Substring matching uses parameterized SQLite INSTR calls (no LIKE wildcards,
   no SQL interpolation).
-- Identifiers/codes (student_number, program.code, course.code) keep ASCII
-  icontains so codes like PILOT001 match both 'pilot' and 'PILOT'.
 """
 import unicodedata
 
@@ -72,7 +76,35 @@ def register_sqlite_functions():
 @CharField.register_lookup
 @TextField.register_lookup
 class TurkishContains(Lookup):
+    """Strict Turkish case-insensitive substring lookup for person names."""
+
     lookup_name = "tr_contains"
+
+    def as_sqlite(self, compiler, connection):
+        lhs, lhs_params = self.process_lhs(compiler, connection)
+        rhs, rhs_params = self.process_rhs(compiler, connection)
+        folded_rhs = [
+            tr_fold(param) if isinstance(param, str) else param
+            for param in rhs_params
+        ]
+        return f"INSTR(tr_fold({lhs}), {rhs}) > 0", [*lhs_params, *folded_rhs]
+
+    def as_sql(self, compiler, connection):
+        lhs, lhs_params = self.process_lhs(compiler, connection)
+        rhs, rhs_params = self.process_rhs(compiler, connection)
+        folded_rhs = [
+            tr_fold(param) if isinstance(param, str) else param
+            for param in rhs_params
+        ]
+        return f"STRPOS(LOWER({lhs}), {rhs}) > 0", [*lhs_params, *folded_rhs]
+
+
+@CharField.register_lookup
+@TextField.register_lookup
+class TurkishOrPlainContains(Lookup):
+    """Turkish or plain Unicode lowercase substring lookup for titles/programs."""
+
+    lookup_name = "tr_or_plain_contains"
 
     def as_sqlite(self, compiler, connection):
         lhs, lhs_params = self.process_lhs(compiler, connection)
@@ -92,7 +124,7 @@ class TurkishContains(Lookup):
         lhs, lhs_params = self.process_lhs(compiler, connection)
         rhs, rhs_params = self.process_rhs(compiler, connection)
         folded_rhs = [
-            tr_fold(param) if isinstance(param, str) else param
+            plain_fold(param) if isinstance(param, str) else param
             for param in rhs_params
         ]
         return f"STRPOS(LOWER({lhs}), {rhs}) > 0", [*lhs_params, *folded_rhs]
