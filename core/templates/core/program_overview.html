@@ -70,7 +70,7 @@
 
 <div class="cols">
     <section class="panel" id="heatmap">
-        <div class="panel-head"><h2>Students by PO</h2><span class="hint">Click a cell to open that student’s PO scores.</span></div>
+        <div class="panel-head"><h2>Students by PO</h2><span class="hint screen-only">Click a cell to open that student’s PO scores.</span></div>
         {% if report.details %}
             {% include "core/_report_heat.html" with link="student" %}
         {% elif students %}

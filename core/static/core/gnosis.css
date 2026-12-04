@@ -656,7 +656,9 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed; transform: no
   @page { margin: 14mm 12mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { background: var(--surface); }
-  .side, .topline, .skip-link, .crumbs, .btn, .tabs, .info, .report-filter, .report-actions, .admin-link { display: none !important; }
+  /* Controls stay on screen; the report context line already names the program and framework. */
+  .side, .topline, .skip-link, .crumbs, .btn, .tabs, .info, .report-filter, .report-actions, .admin-link,
+  .program-pick, .switcher, .screen-only { display: none !important; }
   .app, .cols, .overview, .editor-grid { display: block; }
   .main { max-width: none; padding: 0; }
   .page-title, .head { margin-bottom: 12px; }

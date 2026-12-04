@@ -229,3 +229,11 @@ class ShareAndContrastTests(SimpleTestCase):
             with self.subTest(selector=selector):
                 self.assertIn(selector, rules)
                 self.assertNotIn("var(--faint)", rules[selector])
+
+    def test_print_leaves_out_pickers_and_click_hints(self):
+        css = (Path(__file__).parent / "static" / "core" / "gnosis.css").read_text(encoding="utf-8")
+        printed = css[css.rindex("@media print"):]
+        hidden = re.search(r"([^{}]*)\{\s*display:\s*none !important;", printed).group(1)
+        for selector in (".program-pick", ".switcher", ".screen-only", ".report-filter", ".report-actions"):
+            with self.subTest(selector=selector):
+                self.assertIn(selector, [part.strip() for part in hidden.split(",")])
