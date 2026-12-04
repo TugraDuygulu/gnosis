@@ -112,8 +112,8 @@ class ReportScreenTests(TestCase):
         Enrollment.objects.create(student=outsider, offering=self.a)
         mixed = self.client.get(page)
         self.assertNotContains(mixed, f'href="{link}"')
-        self.assertContains(mixed, "No outcome report for this class: an active student belongs to a program "
-                                   "other than Pilot Program")
+        self.assertContains(mixed, "The outcome report is unavailable because active enrollments include a student "
+                                   "outside the framework’s program.")
         self.assertEqual(self.client.get(link).status_code, 404)
         self.b.po_framework = None
         self.b.save()

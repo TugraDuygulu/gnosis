@@ -23,7 +23,7 @@
     {% endif %}
 </div>
 {% if offering_report_mixed %}
-    <div class="notice notice-info"><p>No outcome report for this class: an active student belongs to a program other than {{ offering.po_framework.program.name }}, and the report covers one program’s outcomes.</p></div>
+    <div class="notice notice-info"><p>The outcome report is unavailable because active enrollments include a student outside the framework’s program.</p></div>
 {% elif not offering.po_framework %}
     <div class="notice notice-info"><p>No program outcome framework assigned. Grades and LO scores still work; PO scores need a framework.</p></div>
 {% endif %}
