@@ -7,6 +7,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from core.turkish_search import MAX_SEARCH_LENGTH
+import unicodedata
 
 from core.access import (
     COURSES, DIRECTORY, GRADERS, INSTRUCTOR, STUDENT, enrollments_for,
@@ -335,7 +336,7 @@ def student_list(request):
     if request.academic_role == STUDENT:
         student = get_object_or_404(students_for(request))
         return redirect("student_detail", student_id=student.pk)
-    query = request.GET.get("q", "").strip()
+    query = unicodedata.normalize("NFC", request.GET.get("q", "").strip())
     students = (
         students_for(request)
         .select_related("program")
@@ -408,7 +409,7 @@ def enrollment_grade_editor(request, enrollment_id):
 @require_roles(*COURSES)
 @require_http_methods(["GET"])
 def course_list(request):
-    query = request.GET.get("q", "").strip()
+    query = unicodedata.normalize("NFC", request.GET.get("q", "").strip())
     offerings = offerings_for(request).select_related(
         "course", "instructor", "po_framework__program",
     ).annotate(
