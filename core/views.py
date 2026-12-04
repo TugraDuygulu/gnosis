@@ -351,7 +351,7 @@ def student_list(request):
             students = students.filter(
                 Q(full_name__tr_contains=query)
                 | Q(student_number__icontains=query)
-                | Q(program__name__tr_contains=query)
+                | Q(program__name__tr_or_plain_contains=query)
                 | Q(program__code__icontains=query)
             )
 
@@ -422,7 +422,7 @@ def course_list(request):
         else:
             match = (
                 Q(course__code__icontains=query)
-                | Q(course__title__tr_contains=query)
+                | Q(course__title__tr_or_plain_contains=query)
                 | Q(instructor__full_name__tr_contains=query)
                 | Q(term__icontains=query)
                 | Q(section__icontains=query)
@@ -434,6 +434,7 @@ def course_list(request):
         "offerings": offerings,
         "query": query,
     })
+
 
 @require_roles(*COURSES)
 @require_http_methods(["GET"])
