@@ -1,11 +1,17 @@
 """Turkish-language usability and search regression checks.
 
 Acıbadem is the pilot customer, so staff will type Turkish names (ç ğ ı İ ö ş ü)
-into forms and search boxes. These tests verify that stored spellings are
-preserved, explicit İ vs ı/I stay strict while plain lowercase i still matches
-capital-I English words and names (e.g. instructor, introduction), NFC/NFD
-normalization works across storage and queries, and queries exceeding
-MAX_SEARCH_LENGTH (200 NFC code points) short-circuit before SQL.
+into forms and search boxes. These tests verify the field-specific SQLite search
+policy:
+- Student and instructor names use strict Turkish folding (i/İ distinct from
+  ı/I, including stored lowercase and one-character queries).
+- Course titles and program names accept Turkish or plain Unicode lowercase
+  matching (e.g. intro / introduction -> Introduction to Programming).
+- Student numbers and program/course codes keep ASCII icontains, including
+  leading zeros.
+- Stored spellings are preserved, NFC/NFD normalization works across storage
+  and queries, and queries exceeding MAX_SEARCH_LENGTH (200 NFC code points)
+  short-circuit before SQL.
 """
 from io import StringIO
 
@@ -83,77 +89,138 @@ class TurkishTextTests(TestCase):
             with self.subTest(query=query):
                 self.assertIn("Şule Çelik", self.search_names(query))
 
-    def test_search_minimal_pairs_keep_explicit_i_variants_strict_and_normalize_nfd(self):
+    def test_student_name_strict_turkish_matching_single_char_nfd_and_program_field(self):
+        # Program code/name and numeric IDs contain no i/İ/I/ı so matches among
+        # these records can only come from full_name.
+        strict_program = Program.objects.create(code="TSTS", name="Test Program")
         Student.objects.create(
-            full_name="Çağrı Güneş Öztekin Ünal", student_number="TR0010", program=self.program,
+            full_name="Çağrı Güneş Öztekin Ünal", student_number="9900", program=strict_program,
         )
-        # Minimal pairs differing ONLY in dotted İ vs dotless I
         Student.objects.create(
-            full_name="İpek Şahin", student_number="TR0011", program=self.program,
+            full_name="İpek", student_number="9901", program=strict_program,
         )
         Student.objects.create(
-            full_name="Ipek Şahin", student_number="TR0012", program=self.program,
+            full_name="ipek", student_number="9902", program=strict_program,
+        )
+        Student.objects.create(
+            full_name="Ipek", student_number="9903", program=strict_program,
+        )
+        Student.objects.create(
+            full_name="ıpek", student_number="9904", program=strict_program,
         )
         # Decomposed NFD spelling stored in the database
         Student.objects.create(
-            full_name="I\u0307lknur Kaya", student_number="TR0013", program=self.program,
+            full_name="I\u0307lknur Kaya", student_number="9905", program=strict_program,
         )
         Student.objects.create(
-            full_name="Isabel Duarte", student_number="TR0014", program=self.program,
+            full_name="Isabel Duarte", student_number="9906", program=strict_program,
         )
 
-        # All other Turkish pairs match across upper/lower case
+        def strict_hits(query):
+            return [
+                s.student_number
+                for s in self.search_students(query)
+                if s.program_id == strict_program.pk
+            ]
+
+        # Non-i Turkish pairs match across upper/lower case
         for query in ("çağrı", "ÇAĞRI", "güneş", "GÜNEŞ", "öztekin", "ÖZTEKİN", "ünal", "ÜNAL"):
             with self.subTest(query=query):
-                self.assertIn("Çağrı Güneş Öztekin Ünal", self.search_names(query))
+                self.assertEqual(strict_hits(query), ["9900"])
 
-        # Explicit dotted İ matches ONLY TR0011 (İpek), never TR0012 (Ipek)
-        for query in ("İPEK", "I\u0307pek"):
+        # Dotted i/İ matches İpek (9901) and ipek (9902), never Ipek (9903) or ıpek (9904)
+        for query in ("ipek", "İPEK", "I\u0307pek"):
             with self.subTest(query=query):
-                numbers = [s.student_number for s in self.search_students(query)]
-                self.assertEqual(numbers, ["TR0011"])
+                self.assertCountEqual(strict_hits(query), ["9901", "9902"])
 
-        # Explicit dotless ı / I matches ONLY TR0012 (Ipek), never TR0011 (İpek)
+        # Dotless ı/I matches Ipek (9903) and ıpek (9904), never İpek (9901) or ipek (9902)
         for query in ("ıpek", "IPEK"):
             with self.subTest(query=query):
-                numbers = [s.student_number for s in self.search_students(query)]
-                self.assertEqual(numbers, ["TR0012"])
+                self.assertCountEqual(strict_hits(query), ["9903", "9904"])
 
-        # Plain lowercase i matches both dotted İ and capital-I forms
-        lowercase_i_numbers = [s.student_number for s in self.search_students("ipek")]
-        self.assertCountEqual(lowercase_i_numbers, ["TR0011", "TR0012"])
-        self.assertEqual(
-            [s.student_number for s in self.search_students("isabel")], ["TR0014"],
-        )
+        # One-character queries keep dotted i/İ strictly distinct from dotless ı/I
+        for query in ("i", "İ"):
+            with self.subTest(single_char=query):
+                # 9900 (Öztekin), 9901 (İpek), 9902 (ipek), 9905 (I\u0307lknur) have dotted i/İ
+                self.assertCountEqual(strict_hits(query), ["9900", "9901", "9902", "9905"])
+        for query in ("I", "ı"):
+            with self.subTest(single_char=query):
+                # 9900 (Çağrı), 9903 (Ipek), 9904 (ıpek), 9906 (Isabel) have dotless ı/I
+                self.assertCountEqual(strict_hits(query), ["9900", "9903", "9904", "9906"])
 
         # Stored decomposed NFD spelling matches precomposed NFC query
-        nfd_numbers = [s.student_number for s in self.search_students("ilknur")]
-        self.assertEqual(nfd_numbers, ["TR0013"])
+        self.assertEqual(strict_hits("ilknur"), ["9905"])
+
+        # Strict name trade-off: Isabel requires capital I or dotless ı at position 0
+        self.assertEqual(strict_hits("isabel"), [])
+        for query in ("Isabel", "ısabel"):
+            with self.subTest(query=query):
+                self.assertEqual(strict_hits(query), ["9906"])
+
+        # Program name accepts Turkish or plain Unicode lowercase matching; verify match field
+        info_program = Program.objects.create(code="SYST", name="Information Systems")
+        info_student = Student.objects.create(
+            full_name="Zehra Kara", student_number="0099", program=info_program,
+        )
+        info_hits = self.search_students("information")
+        self.assertEqual([s.student_number for s in info_hits], ["0099"])
+        self.assertNotIn("information", info_student.full_name.lower())
+        self.assertNotIn("information", info_student.student_number.lower())
+        self.assertNotIn("information", info_program.code.lower())
+        self.assertIn("information", info_program.name.lower())
+
+        # Identifier matching preserves leading zeros
+        self.assertEqual(
+            [s.student_number for s in self.search_students("0099")], ["0099"],
+        )
 
         # Original stored spellings are preserved untouched
-        self.assertEqual(Student.objects.get(student_number="TR0011").full_name, "İpek Şahin")
-        self.assertEqual(Student.objects.get(student_number="TR0012").full_name, "Ipek Şahin")
-        self.assertEqual(Student.objects.get(student_number="TR0013").full_name, "I\u0307lknur Kaya")
+        self.assertEqual(Student.objects.get(student_number="9901").full_name, "İpek")
+        self.assertEqual(Student.objects.get(student_number="9902").full_name, "ipek")
+        self.assertEqual(Student.objects.get(student_number="9903").full_name, "Ipek")
+        self.assertEqual(Student.objects.get(student_number="9904").full_name, "ıpek")
+        self.assertEqual(Student.objects.get(student_number="9905").full_name, "I\u0307lknur Kaya")
 
-    def test_course_search_keeps_english_capital_i_queries_working(self):
-        # Seeded instructor "Fictional Pilot Instructor" teaches PILOT311 and PILOT321
-        instructor_hits = self.search_course_codes("instructor")
-        self.assertIn("PILOT311", instructor_hits)
-        self.assertIn("PILOT321", instructor_hits)
+    def test_course_search_field_specific_rules(self):
+        # Instructor names use strict Turkish folding: "Fictional Pilot Instructor"
+        # requires capital I or dotless ı for "Instructor"
+        self.assertEqual(self.search_course_codes("instructor"), [])
+        for query in ("Instructor", "ınstructor"):
+            with self.subTest(query=query):
+                hits = self.search_course_codes(query)
+                self.assertIn("PILOT311", hits)
+                self.assertIn("PILOT321", hits)
 
-        # English course title starting with capital I matches lowercase queries
+        # Course titles accept Turkish or plain Unicode lowercase matching
         course = Course.objects.create(
             code="FIC101", title="Introduction to Programming", credits=3.0,
         )
         curriculum = CourseCurriculum.objects.create(course=course, version_number=1)
         instructor = Instructor.objects.first()
-        CourseOffering.objects.create(
+        offering = CourseOffering.objects.create(
             course=course, curriculum=curriculum, instructor=instructor,
             year=2026, term="Fall", section="1",
         )
-        for query in ("introduction", "intro"):
+        for query in ("intro", "introduction"):
             with self.subTest(query=query):
-                self.assertIn("FIC101", self.search_course_codes(query))
+                self.assertEqual(self.search_course_codes(query), ["FIC101"])
+                # Verify match came from course.title, not code or instructor name
+                self.assertNotIn(query, offering.course.code.lower())
+                self.assertNotIn(query, offering.instructor.full_name.lower())
+                self.assertIn(query, offering.course.title.lower())
+
+        # Course titles still fold Turkish letters
+        tr_course = Course.objects.create(
+            code="TR101", title="Ölçme ve Değerlendirme", credits=3.0,
+        )
+        tr_curriculum = CourseCurriculum.objects.create(course=tr_course, version_number=1)
+        CourseOffering.objects.create(
+            course=tr_course, curriculum=tr_curriculum, instructor=instructor,
+            year=2026, term="Fall", section="1",
+        )
+        for query in ("ölçme", "ÖLÇME", "değerlendirme", "DEĞERLENDİRME"):
+            with self.subTest(query=query):
+                self.assertEqual(self.search_course_codes(query), ["TR101"])
 
     def test_search_identifiers_negative_queries_and_length_bound(self):
         # Identifier and program code ASCII matching
