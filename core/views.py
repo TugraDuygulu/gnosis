@@ -5,10 +5,11 @@ from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Count, Q
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from core.access import (
-    COURSES, DIRECTORY, GRADERS, INSTRUCTOR, STUDENT, enrollments_for,
+    COURSES, DIRECTORY, GRADERS, INSTRUCTOR, MANAGERS, STUDENT, enrollments_for,
     offerings_for, require_roles, students_for,
 )
 from core.grade_editor import (
@@ -31,7 +32,7 @@ from core.models import (
 )
 from core.services.lo_calculator import calculate_lo_achievement
 from core.services.po_calculator import calculate_course_po_achievement
-from core.reporting import ReportLimitExceeded, build_report, evidence_state, report_frameworks, report_offerings
+from core.reporting import ReportLimitExceeded, build_report, evidence_state, mixed_program_roster, report_frameworks, report_offerings
 from core.report_views import csv_url, query_ids, render_report_limit, report_request
 
 
@@ -402,18 +403,24 @@ def course_list(request):
 @require_roles(*COURSES)
 @require_http_methods(["GET"])
 def offering_detail(request, offering_id):
-    offering = get_object_or_404(
-        offerings_for(request).select_related(
-            "course", "instructor", "curriculum", "po_framework__program",
-        ),
-        pk=offering_id,
-    )
+    offerings = offerings_for(request).select_related("course", "instructor", "curriculum", "po_framework__program")
+    can_report = request.academic_role in (*MANAGERS, INSTRUCTOR)
+    if can_report:
+        offerings = offerings.annotate(mixed_program=mixed_program_roster())
+    offering = get_object_or_404(offerings, pk=offering_id)
+    report_url = None
+    report_mixed = False
+    if can_report and offering.po_framework_id and offering.curriculum.course_id == offering.course_id:
+        report_mixed = offering.mixed_program
+        if not report_mixed:
+            report_url = reverse("offering_report", args=[offering.pk])
     enrollments = offering.enrollments.select_related(
         "student__program",
     ).annotate(
         graded_total=Count("grades", filter=Q(grades__score__isnull=False)),
     ).order_by("student__full_name", "student__student_number", "pk")
     return render(request, "core/offering_detail.html", {
+        "offering_report_url": report_url, "offering_report_mixed": report_mixed,
         "offering": offering,
         "enrollments": enrollments,
         "assessment_total": offering.assessments.count(),

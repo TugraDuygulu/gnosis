@@ -291,3 +291,60 @@ class ReportTests(TestCase):
             self.assertEqual(narrowed.status_code, 200)
             self.assertIsNone(narrowed.context["report_csv_url"])
             self.assertEqual(self.client.get(reverse("program_report_csv"), query).status_code, 403)
+
+    def test_offering_workspace_explains_mixed_roster_only_to_report_readers(self):
+        workspace = reverse("offering_detail", args=[self.a.pk])
+        report_url = reverse("offering_report", args=[self.a.pk])
+        csv_url = reverse("offering_report_csv", args=[self.a.pk])
+        warning = "active enrollments include a student outside the framework’s program"
+        assigned = get_user_model().objects.create_user("assigned-reader")
+        instructor = self.a.instructor
+        instructor.user = assigned
+        instructor.save()
+        self.client.force_login(assigned)
+        self.assertContains(self.client.get(workspace), f'href="{report_url}"')
+        outsider = Student.objects.create(program=Program.objects.create(code="X"), student_number="X1")
+        foreign = Enrollment.objects.create(student=outsider, offering=self.a)
+        for user in (self.manager, assigned):
+            self.client.force_login(user)
+            page = self.client.get(workspace)
+            self.assertContains(page, warning)
+            self.assertNotContains(page, f'href="{report_url}"')
+            for url in (report_url, csv_url):
+                denial = self.client.get(url)
+                self.assertNotContains(denial, warning, status_code=404)
+
+        legacy = get_user_model().objects.create_user("staff-reader", is_staff=True)
+        self.client.force_login(legacy)
+        self.assertNotContains(self.client.get(workspace), warning)
+        self.assertNotContains(self.client.get(workspace), f'href="{report_url}"')
+        idle = get_user_model().objects.create_user("unassigned-reader")
+        Instructor.objects.create(full_name="Unassigned", email="unassigned@example.invalid", user=idle)
+        self.client.force_login(idle)
+        self.assertNotContains(self.client.get(workspace), warning, status_code=404)
+        foreign.status = "withdrawn"
+        foreign.save()
+        self.client.force_login(assigned)
+        self.assertContains(self.client.get(workspace), f'href="{report_url}"')
+        self.assertEqual(self.client.get(report_url).status_code, 200)
+
+    def test_zero_padded_query_ids_select_the_same_authorized_objects(self):
+        f, a = self.framework.pk, self.a.pk
+        query = {"framework": f"{f:019d}", "offering": f"{a:03d}"}
+        page = self.client.get(reverse("program_overview"), query)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.context["report"].framework_id, f)
+        self.assertEqual(page.context["report"].filters.cohort_offering_id, a)
+        self.assertEqual(page.context["report_csv_url"], reverse("program_report_csv", query={"framework": f, "offering": a}))
+        rows = self.read_csv(reverse("program_report_csv", query=query))
+        self.assertEqual({(r["framework_id"], r["cohort_offering_id"]) for r in rows}, {(str(f), str(a))})
+        version = POFramework.objects.create(program=self.framework.program, version_number=9)
+        for name in ("program_report_csv", "program_overview"):
+            url = reverse(name)
+            for bad in ("000", f"{f:020d}", "００７"):
+                self.assertEqual(self.client.get(url, {"framework": bad}).status_code, 400)
+            self.assertEqual(self.client.get(url, {**query, "framework": f"{version.pk:03d}"}).status_code, 404)
+            self.assertEqual(self.client.get(url + f"?framework={f}&framework=00{f}").status_code, 400)
+        legacy = get_user_model().objects.create_user("legacy-padded", is_staff=True)
+        self.client.force_login(legacy)
+        self.assertEqual(self.client.get(reverse("program_report_csv"), query).status_code, 403)

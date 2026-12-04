@@ -12,7 +12,7 @@ The student outcome page, offering report and program overview expose
 link. For an overview with no frameworks both values are absent (None).
 The existing student and overview context fields still support drilldowns.
 Omar owns the minimal `core/offering_report.html` scaffold upon handoff
-and the link from the existing offering workspace.
+and its presentation in the offering workspace.
 
 The authorized builder supplies one detail per student and framework outcome.
 A cohort selector restricts program membership. Its scores still include all
@@ -25,6 +25,14 @@ Render zero as a score. Render an absent score according to the detail's
 scores count once alongside complete scores. The progress sidebar for a
 cohort shows the selected offering's grading progress.
 
+The ordinary offering workspace exposes `offering_report_url` and
+`offering_report_mixed` after its normal role and offering-assignment checks.
+If an active enrollee belongs to another program, the workspace explains the
+whole-offering restriction and omits the link. The direct offering report and
+its CSV return 404 for otherwise eligible readers. A withdrawn outsider does
+not block the report. Legacy staff retain their original workspace and receive
+neither the report action nor its diagnostic.
+
 ## Cohort selectors and size-limit recovery
 
 On the program overview, use `cohort_offerings` for the selector. It contains
@@ -33,6 +41,12 @@ a curriculum belonging to its course, including offerings with an empty roster.
 `selected_cohort_offering_id` holds the current selection or None. `classes`
 contains grading progress for the current selection. Omit the `offering`
 parameter when clearing the cohort or switching frameworks.
+
+Both query IDs accept leading ASCII zeros. For example, `framework=007`
+selects framework PK 7 when authorized. Input is still limited to one value
+per allowed parameter, 1–19 ASCII digits, and a positive signed 64-bit
+integer. Effective filters and report links use the normalized integer.
+Student numbers in exported data retain their original spelling.
 
 If an authorized selection exceeds a published limit, HTML returns HTTP 400
 using the small `core/report_limit.html` fallback. Its context includes

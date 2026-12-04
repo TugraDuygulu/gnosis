@@ -106,13 +106,16 @@ def report_offerings(request):
     ).select_related("course", "po_framework").order_by("course__code", "-year", "term", "section", "pk")
 
 
-def offering_report_choices(request):
-    # The offering report covers its whole active roster. It cannot mix
-    # students from other programs into the offering framework's outcome rows.
+def mixed_program_roster():
+    """SQL predicate shared by workspace availability and the report gate."""
     foreign_members = Enrollment.objects.filter(offering_id=OuterRef("pk"), status="active").exclude(
         student__program_id=OuterRef("po_framework__program_id")
     )
-    return report_offerings(request).filter(~Exists(foreign_members))
+    return Exists(foreign_members)
+
+
+def offering_report_choices(request):
+    return report_offerings(request).filter(~mixed_program_roster())
 
 
 def _summaries(outcomes, details):
