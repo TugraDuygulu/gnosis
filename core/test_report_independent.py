@@ -23,6 +23,7 @@ from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils.html import escape
 
 from core.access import COORDINATOR_GROUP
 from core.models import (
@@ -162,11 +163,22 @@ class ReportFixture(TestCase):
         self.assertRegex(response["Content-Disposition"], r'^attachment; filename="[a-z-]+\.csv"$')
         raw = response.content
         self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), "CSV must not start with a BOM")
-        self.assertTrue(raw.endswith(b"\r\n"))
-        self.assertNotIn(b"\n", raw.replace(b"\r\n", b""), "records must end with CRLF")
+        self.assert_crlf_records(raw.decode("utf-8"))
         rows = list(csv.reader(StringIO(raw.decode("utf-8"), newline="")))
         self.assertEqual(rows[0], CONTRACT_HEADER)
         return [dict(zip(CONTRACT_HEADER, row, strict=True)) for row in rows[1:]]
+
+    def assert_crlf_records(self, text):
+        """Every record ends in CRLF; line breaks inside quoted fields are data, not separators."""
+        self.assertTrue(text.endswith("\r\n"))
+        quoted, previous = False, ""
+        for char in text:
+            if char == '"':
+                quoted = not quoted      # a doubled quote toggles twice, so it stays inside the field
+            elif char == "\n" and not quoted:
+                self.assertEqual(previous, "\r", "a record must end with CRLF")
+            previous = char
+        self.assertFalse(quoted, "unterminated quoted field")
 
     def csv_rows(self, user, url):
         return self.read_csv(self.get(user, url))
@@ -261,12 +273,41 @@ class AccessTests(ReportFixture):
                     response = self.get(self.coordinator, f"{base}?{query}")
                     self.assertEqual(response.status_code, status)
                     self.assertNotEqual(response.get("Content-Type"), "text/csv; charset=utf-8")
+        for label, base in (("csv", csv_url), ("html", html_url)):
+            with self.subTest(route=label, case="zero-padded IDs normalise (#73 owner decision)"):
+                response = self.get(self.coordinator, f"{base}?framework=00{F}&offering=000{A}")
+                self.assertEqual(response.status_code, 200)
+                if label == "csv":
+                    meta = self.read_csv(response)[0]
+                    self.assertEqual((meta["framework_id"], meta["cohort_offering_id"]), (str(F), str(A)))
+                else:
+                    self.assertEqual(response.context["report"].framework_id, F)
+                for bad in ("000", "-007", "+7", "０７"):
+                    self.assertEqual(self.get(self.coordinator, f"{base}?framework={bad}").status_code, 400, bad)
         with self.subTest("CSV requires an explicit framework"):
             self.assertEqual(self.get(self.coordinator, csv_url).status_code, 400)
         for name, args in (("student_report_csv", [self.s7.pk, F]), ("offering_report_csv", [A]),
                            ("offering_report", [A])):
             with self.subTest(route=name, case="unexpected query parameter"):
                 self.assertEqual(self.get(self.coordinator, reverse(name, args=args) + "?x=1").status_code, 400)
+
+
+    def test_offering_with_a_student_from_another_program_fails_closed(self):
+        """#73 owner decision: no partial offering report; the workspace explains, direct URLs 404."""
+        Enrollment.objects.create(student=self.sq, offering=self.A)
+        report, download = reverse("offering_report", args=[self.A.pk]), reverse("offering_report_csv", args=[self.A.pk])
+        for user in (self.coordinator, self.ins_a_user):
+            with self.subTest(user=user.username):
+                for url in (report, download):
+                    self.assertEqual(self.get(user, url).status_code, 404)
+                workspace = self.get(user, reverse("offering_detail", args=[self.A.pk]))
+                self.assertContains(workspace, "include a student outside the framework")
+                self.assertNotContains(workspace, f'href="{report}"')
+        cohort = self.csv_rows(self.coordinator,
+                               reverse("program_report_csv") + f"?framework={self.F.pk}&offering={self.A.pk}")
+        self.assertNotIn("Q001", {r["student_number"] for r in cohort}, "another program never joins F's roster")
+        Enrollment.objects.filter(student=self.sq, offering=self.A).update(status="withdrawn")
+        self.assertEqual(self.get(self.ins_a_user, report).status_code, 200)
 
 
 class CalculationTests(ReportFixture):
@@ -403,6 +444,69 @@ class CalculationTests(ReportFixture):
         self.assertEqual((rows[0]["framework_id"], rows[0]["framework_version"]), (str(bare.pk), "9"))
 
 
+class ProgramHtmlTests(ReportFixture):
+    """Review P2: the program overview heatmap context, not only the canonical report or CSV."""
+
+    def page(self, query):
+        response = self.get(self.coordinator, reverse("program_overview") + f"?{query}")
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def cells(self, response):
+        return {(row["student"].student_number, cell["outcome"].code): (cell["score"], cell["state"])
+                for row in response.context["students"] for cell in row["cells"]}
+
+    def summary(self, response):
+        return {item["outcome"].code: (item["average"], item["scored"], item["incomplete"])
+                for item in response.context["summary"]}
+
+    def title(self, student, text):
+        return f'title="{escape(student.full_name)}, PO1: {text}"'
+
+    def test_heatmap_keeps_zero_partial_and_missing_apart(self):
+        Grade.objects.filter(enrollment=self.e["0007", "B48"]).update(score=0)    # cumulative 0007 = 0
+        response = self.page(f"framework={self.F.pk}&offering={self.A.pk}")
+        self.assertEqual(self.cells(response), {
+            ("0007", "PO1"): (D(0), "full"), ("0008", "PO1"): (D(80), "some"), ("0009", "PO1"): (None, "none"),
+            ("0007", "PO2"): (None, "unmeasured"), ("0008", "PO2"): (None, "unmeasured"),
+            ("0009", "PO2"): (None, "unmeasured"),
+        })
+        for (number, code), (score, _state) in self.cells(response).items():
+            result = calculate_student_po_achievement(Student.objects.get(student_number=number),
+                                                      ProgramOutcome.objects.get(framework=self.F, code=code))
+            self.assertEqual(score, result["score"], (number, code))
+        # (0 + 80) / 2 = 40 over the two measured students; the missing one is incomplete, not zero.
+        self.assertEqual(self.summary(response), {"PO1": (D(40), 2, 2), "PO2": (None, 0, 0)})
+        self.assertEqual(response.context["measured_count"], 1)
+        self.assertContains(response, self.title(self.s7, "0.00%"))
+        self.assertContains(response, self.title(self.s9, "not graded yet"))
+
+    def test_heatmap_shows_the_repeated_course_error_as_unscored(self):
+        repeat = CourseOffering.objects.create(course=self.A.course, curriculum=self.A.curriculum,
+                                               instructor=self.staff_instructor, po_framework=self.F,
+                                               year=2027, term="Spring")
+        Enrollment.objects.create(student=self.s8, offering=repeat)
+        response = self.page(f"framework={self.F.pk}&offering={self.A.pk}")
+        cells = self.cells(response)
+        self.assertEqual(cells["0008", "PO1"], (None, "error"))
+        self.assertEqual(cells["0007", "PO1"], (D(10), "full"))
+        self.assertEqual(cells["0009", "PO1"], (None, "none"))
+        self.assertEqual(self.summary(response)["PO1"], (D(10), 1, 1))   # error is neither scored nor zero
+        error_title = re.search(re.escape(f'title="{escape(self.s8.full_name)}, PO1: ') + r'([^"]*)"',
+                                response.content.decode())
+        self.assertIsNotNone(error_title)
+        self.assertNotRegex(error_title.group(1), r"\d", "an error cell must not render a number")
+
+    def test_unfiltered_heatmap_matches_hand_derived_cohort(self):
+        response = self.page(f"framework={self.F.pk}")
+        cells = self.cells(response)
+        self.assertEqual(cells["0007", "PO1"], (D(10), "full"))
+        self.assertEqual(cells["0010", "PO1"], (None, "unmeasured"))
+        self.assertEqual(self.summary(response)["PO1"], (D(45), 2, 2))
+        self.assertEqual([row["student"].pk for row in response.context["students"]],
+                         [s.pk for s in response.context["report"].students])
+
+
 class CsvContractTests(ReportFixture):
     """Acceptance 3: quoting, Turkish text, leading zeros, formula-like text, no sensitive fields."""
 
@@ -458,6 +562,17 @@ class CsvContractTests(ReportFixture):
                 self.assertEqual(Student.objects.get(pk=student.pk).full_name, name)
         self.assertEqual(by_id[number_case.pk]["student_number"], "'=7")
         self.assertEqual(ProgramOutcome.objects.get(pk=formula_code.pk).code, "-PO")
+
+    def test_quoted_multiline_field_round_trips(self):
+        multiline = Student.objects.create(program=self.program, student_number="0011",
+                                           full_name='Line one\nLine "two", end')
+        response = self.get(self.coordinator, reverse("program_report_csv") + f"?framework={self.F.pk}")
+        self.assertIn('"Line one\nLine ""two"", end"', response.content.decode("utf-8"))
+        rows = self.read_csv(response)       # quote-aware CRLF check accepts the embedded LF
+        names = {r["student_name"] for r in rows if r["student_id"] == str(multiline.pk)}
+        self.assertEqual(names, {'Line one\nLine "two", end'})
+        with self.assertRaises(AssertionError):
+            self.assert_crlf_records('a,b\r\nc,d\ne,f\r\n')   # a bare LF between records still fails
 
     def test_no_sensitive_fields(self):
         for url in self.urls().values():
