@@ -2,9 +2,10 @@
 
 Acıbadem is the pilot customer, so staff will type Turkish names (ç ğ ı İ ö ş ü)
 into forms and search boxes. These tests verify that stored spellings are
-preserved, Turkish case-folding search keeps i/İ distinct from ı/I on minimal
-pairs, NFC/NFD normalization works across storage and queries, and queries
-exceeding MAX_SEARCH_LENGTH (200 NFC code points) short-circuit before SQL.
+preserved, explicit İ vs ı/I stay strict while plain lowercase i still matches
+capital-I English words and names (e.g. instructor, introduction), NFC/NFD
+normalization works across storage and queries, and queries exceeding
+MAX_SEARCH_LENGTH (200 NFC code points) short-circuit before SQL.
 """
 from io import StringIO
 
@@ -42,6 +43,11 @@ class TurkishTextTests(TestCase):
     def search_names(self, query):
         return [student.full_name for student in self.search_students(query)]
 
+    def search_course_codes(self, query):
+        response = self.client.get(reverse("course_list"), {"q": query})
+        self.assertEqual(response.status_code, 200)
+        return [offering.course.code for offering in response.context["offerings"]]
+
     def test_registration_keeps_every_turkish_letter(self):
         response = self.client.post(reverse("student_register"), {
             "full_name": f"  {TURKISH_NAME}  ",
@@ -77,7 +83,7 @@ class TurkishTextTests(TestCase):
             with self.subTest(query=query):
                 self.assertIn("Şule Çelik", self.search_names(query))
 
-    def test_search_minimal_pairs_keep_dotted_and_dotless_i_distinct_and_normalize_nfd(self):
+    def test_search_minimal_pairs_keep_explicit_i_variants_strict_and_normalize_nfd(self):
         Student.objects.create(
             full_name="Çağrı Güneş Öztekin Ünal", student_number="TR0010", program=self.program,
         )
@@ -92,23 +98,33 @@ class TurkishTextTests(TestCase):
         Student.objects.create(
             full_name="I\u0307lknur Kaya", student_number="TR0013", program=self.program,
         )
+        Student.objects.create(
+            full_name="Isabel Duarte", student_number="TR0014", program=self.program,
+        )
 
         # All other Turkish pairs match across upper/lower case
         for query in ("çağrı", "ÇAĞRI", "güneş", "GÜNEŞ", "öztekin", "ÖZTEKİN", "ünal", "ÜNAL"):
             with self.subTest(query=query):
                 self.assertIn("Çağrı Güneş Öztekin Ünal", self.search_names(query))
 
-        # Dotted i / İ matches ONLY TR0011 (İpek), never TR0012 (Ipek)
-        for query in ("ipek", "İPEK", "I\u0307pek"):
+        # Explicit dotted İ matches ONLY TR0011 (İpek), never TR0012 (Ipek)
+        for query in ("İPEK", "I\u0307pek"):
             with self.subTest(query=query):
                 numbers = [s.student_number for s in self.search_students(query)]
                 self.assertEqual(numbers, ["TR0011"])
 
-        # Dotless ı / I matches ONLY TR0012 (Ipek), never TR0011 (İpek)
+        # Explicit dotless ı / I matches ONLY TR0012 (Ipek), never TR0011 (İpek)
         for query in ("ıpek", "IPEK"):
             with self.subTest(query=query):
                 numbers = [s.student_number for s in self.search_students(query)]
                 self.assertEqual(numbers, ["TR0012"])
+
+        # Plain lowercase i matches both dotted İ and capital-I forms
+        lowercase_i_numbers = [s.student_number for s in self.search_students("ipek")]
+        self.assertCountEqual(lowercase_i_numbers, ["TR0011", "TR0012"])
+        self.assertEqual(
+            [s.student_number for s in self.search_students("isabel")], ["TR0014"],
+        )
 
         # Stored decomposed NFD spelling matches precomposed NFC query
         nfd_numbers = [s.student_number for s in self.search_students("ilknur")]
@@ -118,6 +134,26 @@ class TurkishTextTests(TestCase):
         self.assertEqual(Student.objects.get(student_number="TR0011").full_name, "İpek Şahin")
         self.assertEqual(Student.objects.get(student_number="TR0012").full_name, "Ipek Şahin")
         self.assertEqual(Student.objects.get(student_number="TR0013").full_name, "I\u0307lknur Kaya")
+
+    def test_course_search_keeps_english_capital_i_queries_working(self):
+        # Seeded instructor "Fictional Pilot Instructor" teaches PILOT311 and PILOT321
+        instructor_hits = self.search_course_codes("instructor")
+        self.assertIn("PILOT311", instructor_hits)
+        self.assertIn("PILOT321", instructor_hits)
+
+        # English course title starting with capital I matches lowercase queries
+        course = Course.objects.create(
+            code="FIC101", title="Introduction to Programming", credits=3.0,
+        )
+        curriculum = CourseCurriculum.objects.create(course=course, version_number=1)
+        instructor = Instructor.objects.first()
+        CourseOffering.objects.create(
+            course=course, curriculum=curriculum, instructor=instructor,
+            year=2026, term="Fall", section="1",
+        )
+        for query in ("introduction", "intro"):
+            with self.subTest(query=query):
+                self.assertIn("FIC101", self.search_course_codes(query))
 
     def test_search_identifiers_negative_queries_and_length_bound(self):
         # Identifier and program code ASCII matching
@@ -159,4 +195,5 @@ class TurkishTextTests(TestCase):
                 self.assertEqual(list(resp.context[context_key]), [])
                 executed_sql = "\n".join(q["sql"] for q in ctx.captured_queries)
                 self.assertNotIn("tr_fold", executed_sql)
+                self.assertNotIn("plain_fold", executed_sql)
                 self.assertNotIn("INSTR", executed_sql)
