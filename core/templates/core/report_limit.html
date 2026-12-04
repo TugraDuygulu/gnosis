@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}Report selection{% endblock %}
+{% block content %}
+<h1>Report selection</h1>
+<p>{{ report_limit_message }}</p>
+{% if report_type == "program" %}
+<h2>{{ framework }} cohorts</h2>
+<ul>
+    <li><a href="{% url 'program_overview' %}?framework={{ framework.pk }}">All students in the program</a></li>
+    {% for item in cohort_offerings %}
+    <li><a href="{% url 'program_overview' %}?framework={{ framework.pk }}&amp;offering={{ item.pk }}"{% if selected_cohort_offering_id == item.pk %} aria-current="page"{% endif %}>{{ item }}</a></li>
+    {% endfor %}
+</ul>
+<h2>Frameworks</h2>
+<ul>{% for item in frameworks %}<li><a href="{% url 'program_overview' %}?framework={{ item.pk }}">{{ item }}</a></li>{% endfor %}</ul>
+{% elif report_type == "student" %}
+<h2>Student frameworks</h2>
+<ul>{% for item in frameworks %}<li><a href="{% url 'student_outcomes' student_id item.pk %}">{{ item }}</a></li>{% endfor %}</ul>
+<a href="{% url 'student_detail' student_id %}">Student workspace</a>
+{% else %}
+<h2>Offerings</h2>
+<ul>{% for item in offering_options %}<li><a href="{% url 'offering_report' item.pk %}">{{ item }}</a></li>{% endfor %}</ul>
+<a href="{% url 'offering_detail' offering_id %}">Course workspace</a>
+{% endif %}
+{% endblock %}

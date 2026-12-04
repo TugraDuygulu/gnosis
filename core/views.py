@@ -5,10 +5,11 @@ from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Count, Q
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from core.access import (
-    COURSES, DIRECTORY, GRADERS, INSTRUCTOR, STUDENT, enrollments_for,
+    COURSES, DIRECTORY, GRADERS, INSTRUCTOR, MANAGERS, STUDENT, enrollments_for,
     offerings_for, require_roles, students_for,
 )
 from core.grade_editor import (
@@ -31,9 +32,8 @@ from core.models import (
 )
 from core.services.lo_calculator import calculate_lo_achievement
 from core.services.po_calculator import calculate_course_po_achievement
-from core.services.student_po_calculator import (
-    calculate_student_po_achievement,
-)
+from core.reporting import ReportLimitExceeded, build_report, evidence_state, mixed_program_roster, report_frameworks, report_offerings
+from core.report_views import csv_url, query_ids, render_report_limit, report_request
 
 
 class SignOutView(LogoutView):
@@ -43,17 +43,6 @@ class SignOutView(LogoutView):
         response = super().post(request, *args, **kwargs)
         messages.success(request, "You’ve signed out.")
         return response
-
-
-def evidence_state(result, has_source):
-    """Display state for one result: full, some, none, unmeasured or error."""
-    if result.get("error"):
-        return "error"
-    if not has_source:
-        return "unmeasured"
-    if result.get("score") is None:
-        return "none"
-    return "full" if result.get("status") == "complete" else "some"
 
 
 def missing_assessments(enrollment):
@@ -239,18 +228,17 @@ def enrollment_outcomes(request, enrollment_id):
         "graded_count": len(assessment_results) - len(missing),
         "flow": build_flow(assessment_results, lo_results, po_results),
     })
-@require_roles(*DIRECTORY, STUDENT)
-@require_http_methods(["GET"])
+@report_request(*DIRECTORY, STUDENT)
 def student_outcomes(request, student_id, framework_id):
-    student = get_object_or_404(
-        students_for(request).select_related("program"),
-        pk=student_id,
-    )
-    framework = get_object_or_404(
-        POFramework,
-        pk=framework_id,
-        program=student.program,
-    )
+    query_ids(request)
+    try:
+        report = build_report(request, report_type="student", delivery="html",
+                              student_id=student_id, framework_id=framework_id)
+    except ReportLimitExceeded as exc:
+        return render_report_limit(request, exc, report_type="student", student_id=student_id,
+                                   frameworks=report_frameworks().filter(program_id=exc.framework.program_id))
+    student = report.students[0]
+    framework = get_object_or_404(POFramework, pk=report.framework_id)
 
     enrollments = student.enrollments.filter(
         status="active",
@@ -293,27 +281,15 @@ def student_outcomes(request, student_id, framework_id):
             })
 
     po_results = []
-    outcomes = sorted(
-        framework.program_outcomes.all(),
-        key=lambda outcome: (len(outcome.code), outcome.code),
-    )
-    for po in outcomes:
-        row = {"outcome": po}
-
-        try:
-            row.update(
-                calculate_student_po_achievement(student, po)
-            )
-        except ValueError as error:
-            row["error"] = str(error)
-
-        for course in row.get("courses", []):
-            course["missing"] = missing_by_course_po.get((course["enrollment"].pk, po.pk), [])
-        row["state"] = evidence_state(row, bool(row.get("courses")))
+    for po, detail, raw in zip(report.outcomes, report.details, report.student_breakdowns, strict=True):
+        row = {"outcome": po, **raw, "state": detail.state}
+        row["courses"] = [dict(course, missing=missing_by_course_po.get((course["enrollment"].pk, po.pk), []))
+                          for course in raw.get("courses", [])]
         po_results.append(row)
 
     states = [row["state"] for row in po_results]
     return render(request, "core/student_outcomes.html", {
+        "report": report, "report_csv_url": csv_url(report, request),
         "student": student,
         "framework": framework,
         "frameworks": student.program.po_frameworks.order_by("version_number", "pk"),
@@ -427,18 +403,24 @@ def course_list(request):
 @require_roles(*COURSES)
 @require_http_methods(["GET"])
 def offering_detail(request, offering_id):
-    offering = get_object_or_404(
-        offerings_for(request).select_related(
-            "course", "instructor", "curriculum", "po_framework__program",
-        ),
-        pk=offering_id,
-    )
+    offerings = offerings_for(request).select_related("course", "instructor", "curriculum", "po_framework__program")
+    can_report = request.academic_role in (*MANAGERS, INSTRUCTOR)
+    if can_report:
+        offerings = offerings.annotate(mixed_program=mixed_program_roster())
+    offering = get_object_or_404(offerings, pk=offering_id)
+    report_url = None
+    report_mixed = False
+    if can_report and offering.po_framework_id and offering.curriculum.course_id == offering.course_id:
+        report_mixed = offering.mixed_program
+        if not report_mixed:
+            report_url = reverse("offering_report", args=[offering.pk])
     enrollments = offering.enrollments.select_related(
         "student__program",
     ).annotate(
         graded_total=Count("grades", filter=Q(grades__score__isnull=False)),
     ).order_by("student__full_name", "student__student_number", "pk")
     return render(request, "core/offering_detail.html", {
+        "offering_report_url": report_url, "offering_report_mixed": report_mixed,
         "offering": offering,
         "enrollments": enrollments,
         "assessment_total": offering.assessments.count(),
@@ -513,62 +495,50 @@ def offering_gradebook(request, offering_id):
     })
 
 
-@require_roles(*DIRECTORY)
-@require_http_methods(["GET"])
+@report_request(*DIRECTORY)
 def program_overview(request):
-    """Program-wide PO scores for every student: the department head's view."""
-    frameworks = list(POFramework.objects.select_related("program").annotate(
-        active_enrollments=Count(
-            "offerings__enrollments",
-            filter=Q(offerings__enrollments__status="active"),
-            distinct=True,
-        ),
-    ).order_by("program__code", "version_number", "pk"))
-    if not frameworks:
-        return render(request, "core/program_overview.html", {"frameworks": []})
-    selected = request.GET.get("framework", "")
-    framework = next((item for item in frameworks if str(item.pk) == selected), None) or max(
-        frameworks, key=lambda item: item.active_enrollments,
-    )
-
-    outcomes = sorted(
-        framework.program_outcomes.all(),
-        key=lambda outcome: (len(outcome.code), outcome.code),
-    )
+    filters = query_ids(request, "framework", "offering")
+    frameworks = report_frameworks()
+    cohort_id = filters.get("offering")
+    if not filters and not frameworks.exists():
+        return render(request, "core/program_overview.html", {
+            "frameworks": [], "cohort_offerings": [], "selected_cohort_offering_id": None,
+            "report": None, "report_csv_url": None,
+        })
+    try:
+        report = build_report(request, report_type="program", delivery="html",
+                              framework_id=filters.get("framework"), cohort_offering_id=cohort_id)
+    except ReportLimitExceeded as exc:
+        return render_report_limit(request, exc, report_type="program", frameworks=frameworks,
+                                   selected_cohort_offering_id=cohort_id,
+                                   cohort_offerings=report_offerings(request).filter(po_framework=exc.framework))
+    framework = get_object_or_404(POFramework, pk=report.framework_id)
+    cohort_offerings = report_offerings(request).filter(po_framework=framework)
+    outcomes = report.outcomes
     students = []
-    for student in Student.objects.filter(program=framework.program).order_by("full_name", "pk"):
+    details = iter(report.details)
+    for student in report.students:
         cells = []
         for po in outcomes:
-            try:
-                result = calculate_student_po_achievement(student, po)
-            except ValueError:
-                result = {"error": True, "score": None}
-            cells.append({
-                "outcome": po,
-                "score": result.get("score"),
-                "state": evidence_state(result, bool(result.get("courses"))),
-            })
+            detail = next(details)
+            cells.append({"outcome": po, "score": detail.score_pct, "coverage": detail.coverage_pct, "state": detail.state})
         students.append({"student": student, "cells": cells})
-
-    summary = []
-    for index, po in enumerate(outcomes):
-        column = [row["cells"][index] for row in students]
-        scores = [cell["score"] for cell in column if cell["score"] is not None]
-        summary.append({
-            "outcome": po,
-            "average": sum(scores) / len(scores) if scores else None,
-            "scored": len(scores),
-            "incomplete": sum(1 for cell in column if cell["state"] in ("some", "none")),
-        })
+    summary = [{"outcome": po, "average": row.average_pct, "scored": row.measured_count,
+                "incomplete": row.state_counts["some"] + row.state_counts["none"]}
+               for po, row in zip(outcomes, report.summaries, strict=True)]
 
     classes = []
-    for offering in CourseOffering.objects.filter(po_framework=framework).select_related(
+    progress_offerings = cohort_offerings
+    if report.filters.cohort_offering_id:
+        progress_offerings = progress_offerings.filter(pk=report.filters.cohort_offering_id)
+    for offering in progress_offerings.select_related(
         "course", "instructor",
     ).order_by("course__code", "-year", "section", "pk"):
-        active = offering.enrollments.filter(status="active").count()
+        members = offering.enrollments.filter(status="active", student__program_id=framework.program_id)
+        active = members.count()
         assessments = offering.assessments.count()
         graded = Grade.objects.filter(
-            enrollment__offering=offering, enrollment__status="active", score__isnull=False,
+            enrollment__in=members, assessment__offering=offering, score__isnull=False,
         ).count()
         classes.append({
             "offering": offering,
@@ -579,8 +549,9 @@ def program_overview(request):
         })
 
     return render(request, "core/program_overview.html", {
-        "frameworks": frameworks,
-        "framework": framework,
+        "report": report, "report_csv_url": csv_url(report, request),
+        "frameworks": frameworks, "framework": framework,
+        "cohort_offerings": cohort_offerings, "selected_cohort_offering_id": cohort_id,
         "outcomes": outcomes,
         "students": students,
         "summary": summary,
