@@ -133,7 +133,7 @@
         <p class="panel-note">No program outcome framework assigned.</p>
     {% endif %}
     {% for result in po_results %}
-        <details class="outcome" id="{{ result.outcome.code|slugify }}">
+        <details class="outcome" id="outcome-{{ result.outcome.pk }}" data-code="{{ result.outcome.code|slugify }}">
             <summary>
                 <span class="badge">{{ result.outcome.code }}</span>
                 <span><span class="t">{{ result.outcome.description }}</span></span>

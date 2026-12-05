@@ -14,9 +14,14 @@
                 <th scope="row"><a href="{{ target }}"><b>{{ first.student_name }}</b></a><span class="sub num">{{ first.student_number }}</span></th>
                 {% for cell in row.list %}
                     <td>
-                        <a class="cell {{ cell.state }}" href="{{ target }}#{{ cell.outcome_code|slugify }}"{% if cell.score_pct is not None %} style="--c:{{ cell.score_pct|score_fill }};--t:{{ cell.score_pct|score_text }}"{% endif %} title="{{ cell.student_name }}, {{ cell.outcome_code }}: {% if cell.score_pct is not None %}{{ cell.score_pct|floatformat:2 }}%{% if cell.state == 'some' %}, {{ cell.coverage_pct|floatformat:'-1' }}% graded{% endif %}{% elif cell.state == 'none' %}not graded yet{% elif cell.state == 'error' %}can’t be calculated{% else %}not measured{% endif %}">
+                        {# The class evidence page lists only the POs this course measures, so these cells don't link. #}
+                        {% if link == "course" and cell.state == "unmeasured" %}
+                        <span class="cell unmeasured" title="{{ cell.student_name }}, {{ cell.outcome_code }}: not measured">–<span class="sr-only">not measured</span></span>
+                        {% else %}
+                        <a class="cell {{ cell.state }}" href="{{ target }}#outcome-{{ cell.outcome_id }}"{% if cell.score_pct is not None %} style="--c:{{ cell.score_pct|score_fill }};--t:{{ cell.score_pct|score_text }}"{% endif %} title="{{ cell.student_name }}, {{ cell.outcome_code }}: {% if cell.score_pct is not None %}{{ cell.score_pct|floatformat:2 }}%{% if cell.state == 'some' %}, {{ cell.coverage_pct|floatformat:'-1' }}% graded{% endif %}{% elif cell.state == 'none' %}not graded yet{% elif cell.state == 'error' %}can’t be calculated{% else %}not measured{% endif %}">
                             {% if cell.score_pct is not None %}{{ cell.score_pct|floatformat:0 }}{% if cell.state == "some" %}<svg aria-hidden="true"><use href="#i-some"/></svg><span class="sr-only">, grades missing</span>{% endif %}{% elif cell.state == "none" %}<span class="sr-only">not graded yet</span>{% elif cell.state == "error" %}<svg aria-hidden="true"><use href="#i-alert"/></svg><span class="sr-only">can’t be calculated</span>{% else %}–<span class="sr-only">not measured</span>{% endif %}
                         </a>
+                        {% endif %}
                     </td>
                 {% endfor %}
             </tr>

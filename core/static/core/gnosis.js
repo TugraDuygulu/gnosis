@@ -41,11 +41,22 @@
     });
   });
 
-  // Going to an outcome row (a chart bar, a heat-map cell, #po3 in the address):
-  // a filter that hides it goes back to "All", then the row opens.
+  // Going to an outcome row (a chart bar, a heat-map cell, #outcome-12 in the address):
+  // a filter that hides it goes back to "All", then the row opens. Rows are named
+  // by key because two codes can share a slug (PO1 and PÖ1 are both "po1"); an
+  // older #po1 link still finds its row while only one row has that code.
+  function find(id) {
+    if (!id) return null;
+    var row = document.getElementById(id);
+    if (row) return row.tagName === "DETAILS" ? row : null;
+    var named = Array.prototype.filter.call(document.querySelectorAll("details[data-code]"), function (each) {
+      return each.dataset.code === id;
+    });
+    return named.length === 1 ? named[0] : null;
+  }
   function reveal(id) {
-    var row = id && document.getElementById(id);
-    if (!row || row.tagName !== "DETAILS") return null;
+    var row = find(id);
+    if (!row) return null;
     if (row.hidden) {
       filterGroups.forEach(function (group) {
         if (document.getElementById(group.dataset.filters).contains(row)) {
@@ -69,7 +80,11 @@
   function revealFromAddress() {
     var id;
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (error) { return; }  // a malformed #%E0
-    reveal(id);
+    var row = reveal(id);
+    if (row && row.id !== id) {  // found by code: the browser had no element to scroll to
+      history.replaceState(null, "", "#" + row.id);
+      row.scrollIntoView({ block: "start" });
+    }
   }
   revealFromAddress();
   window.addEventListener("hashchange", revealFromAddress);

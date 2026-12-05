@@ -54,7 +54,7 @@
         </div>
         <div class="bars" style="--n:{{ po_results|length }}">
             {% for result in po_results %}
-            <a href="#{{ result.outcome.code|slugify }}" aria-label="{{ result.outcome.code }}: {% if result.score is not None %}{{ result.score|floatformat:2 }}%{% if result.state == 'some' %}, grades missing{% endif %}{% elif result.state == 'none' %}not graded yet{% elif result.state == 'error' %}can’t be calculated{% else %}not measured{% endif %}"{% if result.score is not None %} style="--c:{{ result.score|score_fill }};--t:{{ result.score|score_text }}"{% endif %}>
+            <a href="#outcome-{{ result.outcome.pk }}" aria-label="{{ result.outcome.code }}: {% if result.score is not None %}{{ result.score|floatformat:2 }}%{% if result.state == 'some' %}, grades missing{% endif %}{% elif result.state == 'none' %}not graded yet{% elif result.state == 'error' %}can’t be calculated{% else %}not measured{% endif %}"{% if result.score is not None %} style="--c:{{ result.score|score_fill }};--t:{{ result.score|score_text }}"{% endif %}>
                 {% if result.score is not None %}
                     <span class="v sc">{{ result.score|floatformat:1 }}%{% if result.state == "some" %}<svg aria-hidden="true"><use href="#i-some"/></svg>{% endif %}</span>
                     <span class="col{% if result.score == 0 %} zero{% endif %}"><span class="f sf" style="height:{{ result.score|pct }}%"></span></span>
@@ -105,7 +105,7 @@
         <div id="outcome-list">
         <p class="panel-note" data-filter-empty hidden>No outcomes in this group.</p>
         {% for result in po_results %}
-            <details class="outcome{% if result.state == 'unmeasured' %} quiet{% endif %}" id="{{ result.outcome.code|slugify }}" data-kind="{% if result.state == 'full' %}scored{% elif result.state == 'some' %}scored pending{% elif result.state == 'none' %}pending{% elif result.state == 'error' %}error{% else %}unmeasured{% endif %}">
+            <details class="outcome{% if result.state == 'unmeasured' %} quiet{% endif %}" id="outcome-{{ result.outcome.pk }}" data-code="{{ result.outcome.code|slugify }}" data-kind="{% if result.state == 'full' %}scored{% elif result.state == 'some' %}scored pending{% elif result.state == 'none' %}pending{% elif result.state == 'error' %}error{% else %}unmeasured{% endif %}">
                 <summary>
                     <span class="badge">{{ result.outcome.code }}</span>
                     <span>

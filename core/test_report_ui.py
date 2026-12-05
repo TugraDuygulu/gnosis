@@ -20,11 +20,11 @@ from .models import (Assessment, AssessmentLOMapping, Course, CourseCurriculum, 
 from .templatetags.gnosis_ui import share
 
 
-def outcome_row(response, slug):
-    """The <details> block of one outcome row on a page."""
-    html = response.content.decode()
-    match = re.search(rf'<details class="outcome[^"]*" id="{slug}".*?</details>', html, re.S)
-    assert match, f"no outcome row #{slug}"
+def outcome_row(page, target):
+    """The <details> block of one outcome row on a page, by its fragment (`outcome-12`)."""
+    html = page if isinstance(page, str) else page.content.decode()
+    match = re.search(rf'<details class="outcome[^"]*" id="{target}".*?</details>', html, re.S)
+    assert match, f"no outcome row #{target}"
     return match.group(0)
 
 
@@ -37,7 +37,7 @@ class ReportScreenTests(TestCase):
         program = Program.objects.create(code="P", name="Pilot Program")
         cls.framework = POFramework.objects.create(program=program, version_number=2)
         cls.po = ProgramOutcome.objects.create(framework=cls.framework, code="PO1")
-        ProgramOutcome.objects.create(framework=cls.framework, code="PO2")
+        cls.po2 = ProgramOutcome.objects.create(framework=cls.framework, code="PO2")
         instructor = Instructor.objects.create(full_name="Instructor", email="pilot@example.invalid", user=cls.teacher)
         offerings = []
         for code in ("A", "B"):
@@ -81,7 +81,8 @@ class ReportScreenTests(TestCase):
         self.assertContains(response, "data-print hidden")
         evidence = reverse("enrollment_outcomes", args=[self.enrollment.pk])
         # A recorded zero stays a visible 0; partial, missing and unmeasured each keep their own look.
-        self.assertRegex(response.content.decode(), rf'class="cell full" href="{evidence}#po1"[^>]*>\s*0\s*</a>')
+        self.assertRegex(response.content.decode(),
+                         rf'class="cell full" href="{evidence}#outcome-{self.po.pk}"[^>]*>\s*0\s*</a>')
         self.assertContains(response, "Deniz, PO1: 80.00%, 50% graded")
         self.assertContains(response, 'title="Ece, PO1: not graded yet"')
         self.assertContains(response, 'title="Ece, PO2: not measured"')
@@ -129,7 +130,7 @@ class ReportScreenTests(TestCase):
         self.assertContains(overview, '<td class="num">1 of 3</td>')
 
         profile = self.client.get(reverse("student_outcomes", args=[self.students[1].pk, self.framework.pk]))
-        row = outcome_row(profile, "po1")
+        row = outcome_row(profile, f"outcome-{self.po.pk}")
         self.assertIn('data-kind="error"', row)
         self.assertIn("Can’t calculate", row)
         self.assertIn("Can’t be calculated: a course is taken twice", row)
@@ -140,7 +141,7 @@ class ReportScreenTests(TestCase):
         self.assertContains(profile, '<span class="col error"></span>', html=True)
         self.assertContains(profile, "PO1: can’t be calculated")
         self.assertContains(profile, "1 not covered by any course yet; 1 can’t be calculated")
-        self.assertIn("Not measured", outcome_row(profile, "po2"))
+        self.assertIn("Not measured", outcome_row(profile, f"outcome-{self.po2.pk}"))
 
     def test_profile_without_errors_has_no_error_filter(self):
         profile = self.client.get(reverse("student_outcomes", args=[self.students[0].pk, self.framework.pk]))
@@ -179,7 +180,7 @@ class ReportScreenTests(TestCase):
 
     def test_relative_weights_show_their_share(self):
         profile = self.client.get(reverse("student_outcomes", args=[self.students[0].pk, self.framework.pk]))
-        row = outcome_row(profile, "po1")
+        row = outcome_row(profile, f"outcome-{self.po.pk}")
         self.assertEqual(row.count("<b>50%</b><small>weight 1</small>"), 2)
         self.assertIn("as a share of the total weight (2)", row)
         self.assertNotIn("Weight 1<", row)
@@ -191,7 +192,72 @@ class ReportScreenTests(TestCase):
         self.assertContains(evidence, "share of the total weight (2)")
         self.assertContains(evidence, "<b>100%</b><small>strength 1/5</small>")
         self.assertContains(evidence, "share of the total strength (1)")
-        self.assertContains(evidence, '<details class="outcome" id="po1">')
+        self.assertContains(evidence, f'<details class="outcome" id="outcome-{self.po.pk}" data-code="po1">')
+
+
+class OutcomeLinkTests(TestCase):
+    """Every chart bar and heat-map cell lands on exactly one row, and it is the outcome that was picked.
+
+    PO1 and PÖ1 are both legal codes but share the slug "po1". Course C measures them; nothing measures PO2.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.manager = get_user_model().objects.create_superuser("report-link-reader")
+        program = Program.objects.create(code="L", name="Link Program")
+        cls.framework = POFramework.objects.create(program=program, version_number=1)
+        outcomes = [ProgramOutcome.objects.create(framework=cls.framework, code=code)
+                    for code in ("PO1", "PÖ1", "PO2")]
+        course = Course.objects.create(code="C", credits=3)
+        curriculum = CourseCurriculum.objects.create(course=course, version_number=1)
+        cls.offering = CourseOffering.objects.create(
+            course=course, curriculum=curriculum, po_framework=cls.framework, year=2026, term="Fall",
+            instructor=Instructor.objects.create(full_name="Link Instructor", email="link@example.invalid"))
+        cls.student = Student.objects.create(program=program, full_name="Lale", student_number="0100")
+        cls.enrollment = Enrollment.objects.create(student=cls.student, offering=cls.offering)
+        for po, score in zip(outcomes[:2], (70, 30)):
+            lo = LearningOutcome.objects.create(curriculum=curriculum, code=f"LO-{po.code}")
+            LOPOMapping.objects.create(learning_outcome=lo, program_outcome=po, strength=1)
+            CoursePOContribution.objects.create(curriculum=curriculum, program_outcome=po, weight=1)
+            assessment = Assessment.objects.create(offering=cls.offering, name=f"Task {po.code}", max_score=100)
+            AssessmentLOMapping.objects.create(assessment=assessment, learning_outcome=lo, weight=1)
+            Grade.objects.create(enrollment=cls.enrollment, assessment=assessment, score=score)
+
+    def setUp(self):
+        self.client.force_login(self.manager)
+
+    def landing(self, html, target, code):
+        """Exactly one element on the page carries the link's target, and it is `code`'s outcome row."""
+        self.assertEqual(html.count(f'id="{target}"'), 1)
+        self.assertIn(f'<span class="badge">{code}</span>', outcome_row(html, target))
+
+    def test_chart_bars_open_their_own_outcome(self):
+        html = self.client.get(reverse("student_outcomes", args=[self.student.pk, self.framework.pk])).content.decode()
+        bars = re.findall(r'<a href="#([^"]+)" aria-label="([^":]+):', html)
+        self.assertEqual([code for _, code in bars], ["PO1", "PO2", "PÖ1"])
+        for target, code in bars:
+            with self.subTest(code=code):
+                self.landing(html, target, code)
+
+    def test_heat_map_cells_open_their_own_outcome_on_the_page_they_link_to(self):
+        program = (reverse("program_overview"), {"framework": self.framework.pk}, ["PO1", "PO2", "PÖ1"])
+        offering = (reverse("offering_report", args=[self.offering.pk]), {}, ["PO1", "PÖ1"])  # PO2: see below
+        for url, query, linked in (program, offering):
+            html = self.client.get(url, query).content.decode()
+            cells = re.findall(r'<a class="cell [a-z]+" href="([^"#]+)#([^"]+)"[^>]*title="Lale, ([^":]+):', html)
+            self.assertEqual([code for *_, code in cells], linked)
+            for path, target, code in cells:
+                with self.subTest(url=url, code=code):
+                    self.landing(self.client.get(path).content.decode(), target, code)
+
+    def test_unmeasured_class_cell_is_labelled_text_beside_the_student_link(self):
+        html = self.client.get(reverse("offering_report", args=[self.offering.pk])).content.decode()
+        self.assertInHTML('<span class="cell unmeasured" title="Lale, PO2: not measured">'
+                          '–<span class="sr-only">not measured</span></span>', html)
+        evidence = reverse("enrollment_outcomes", args=[self.enrollment.pk])
+        self.assertIn(f'<a href="{evidence}"><b>Lale</b></a>', html)
+        # There is nothing to link to: the evidence page lists only the POs course C measures.
+        self.assertNotIn("PO2", self.client.get(evidence).content.decode())
 
 
 class PilotWeightTests(TestCase):
