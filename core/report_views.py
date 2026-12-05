@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from .access import INSTRUCTOR, LEGACY, MANAGERS, STUDENT, require_roles
+from .models import CourseOffering
 from .report_csv import write_report_csv
 from .reporting import ReportLimitExceeded, ReportSelectionError, build_report, offering_report_choices
 
@@ -79,7 +80,11 @@ def offering_report(request, offering_id):
     except ReportLimitExceeded as exc:
         return render_report_limit(request, exc, report_type="offering", offering_id=offering_id,
                                    offering_options=offering_report_choices(request))
-    return render(request, "core/offering_report.html", {"report": report, "report_csv_url": csv_url(report, request)})
+    # build_report has authorized this offering; the page only needs its labels.
+    offering = CourseOffering.objects.select_related("course", "po_framework__program").get(pk=report.filters.offering_id)
+    return render(request, "core/offering_report.html", {
+        "report": report, "report_csv_url": csv_url(report, request), "offering": offering,
+    })
 
 
 @report_request(*MANAGERS, INSTRUCTOR)

@@ -11,30 +11,101 @@
     if (search) { event.preventDefault(); search.focus(); }
   });
 
-  // Outcome list filters: buttons carry data-filter, rows carry data-kind.
-  document.querySelectorAll("[data-filters]").forEach(function (group) {
+  // Outcome list filters: buttons carry data-filter, rows carry data-kind. The
+  // status line (data-filter-status) tells screen readers, and paper, what is shown.
+  var filterGroups = [];
+  function applyFilter(group, button) {
     var list = document.getElementById(group.dataset.filters);
-    if (!list) return;
+    var rows = list.querySelectorAll("[data-kind]"), filter = button.dataset.filter, shown = 0;
+    group.querySelectorAll("button").forEach(function (other) {
+      other.setAttribute("aria-pressed", String(other === button));
+    });
+    rows.forEach(function (row) {
+      row.hidden = filter !== "all" && row.dataset.kind.split(" ").indexOf(filter) < 0;
+      if (!row.hidden) shown++;
+    });
+    var empty = list.querySelector("[data-filter-empty]");
+    if (empty) empty.hidden = shown > 0;
+    var status = document.querySelector("[data-filter-status='" + list.id + "']");
+    if (status) {
+      status.textContent = filter === "all" ? "Showing all " + rows.length + " outcomes."
+        : "Showing " + shown + " of " + rows.length + " outcomes: " + button.firstChild.textContent.trim() + ".";
+    }
+  }
+  document.querySelectorAll("[data-filters]").forEach(function (group) {
+    if (!document.getElementById(group.dataset.filters)) return;
     group.hidden = false;
+    filterGroups.push(group);
     group.querySelectorAll("button").forEach(function (button) {
-      button.addEventListener("click", function () {
-        group.querySelectorAll("button").forEach(function (other) {
-          other.setAttribute("aria-pressed", String(other === button));
-        });
-        var filter = button.dataset.filter;
-        list.querySelectorAll("[data-kind]").forEach(function (row) {
-          row.hidden = filter !== "all" && row.dataset.kind.split(" ").indexOf(filter) < 0;
-        });
-      });
+      button.addEventListener("click", function () { applyFilter(group, button); });
     });
   });
 
-  // Chart bars open the outcome they point at.
-  document.querySelectorAll(".bars a[href^='#']").forEach(function (bar) {
-    bar.addEventListener("click", function () {
-      var row = document.getElementById(bar.getAttribute("href").slice(1));
-      if (row && row.tagName === "DETAILS") row.open = true;
+  // Going to an outcome row (a chart bar, a heat-map cell, #outcome-12 in the address):
+  // a filter that hides it goes back to "All", then the row opens. Rows are named
+  // by key because two codes can share a slug (PO1 and PÖ1 are both "po1"); an
+  // older #po1 link still finds its row while only one row has that code.
+  function find(id) {
+    if (!id) return null;
+    var row = document.getElementById(id);
+    if (row) return row.tagName === "DETAILS" ? row : null;
+    var named = Array.prototype.filter.call(document.querySelectorAll("details[data-code]"), function (each) {
+      return each.dataset.code === id;
     });
+    return named.length === 1 ? named[0] : null;
+  }
+  function reveal(id) {
+    var row = find(id);
+    if (!row) return null;
+    if (row.hidden) {
+      filterGroups.forEach(function (group) {
+        if (document.getElementById(group.dataset.filters).contains(row)) {
+          applyFilter(group, group.querySelector("[data-filter='all']"));
+        }
+      });
+    }
+    row.open = true;
+    return row;
+  }
+  document.querySelectorAll(".bars a[href^='#']").forEach(function (bar) {
+    bar.addEventListener("click", function (event) {
+      var id = bar.getAttribute("href").slice(1), row = reveal(id);
+      if (!row) return;
+      event.preventDefault();
+      if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+      row.scrollIntoView({ block: "start" });
+      row.querySelector("summary").focus({ preventScroll: true });
+    });
+  });
+  function revealFromAddress() {
+    var id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (error) { return; }  // a malformed #%E0
+    var row = reveal(id);
+    if (row && row.id !== id) {  // found by code: the browser had no element to scroll to
+      history.replaceState(null, "", "#" + row.id);
+      row.scrollIntoView({ block: "start" });
+    }
+  }
+  revealFromAddress();
+  window.addEventListener("hashchange", revealFromAddress);
+  window.addEventListener("popstate", revealFromAddress);
+
+  // Print: the button needs this file, and every visible outcome row with a
+  // calculation prints open (a "Not measured" row says all it has on one line).
+  document.querySelectorAll("[data-print]").forEach(function (button) {
+    button.hidden = false;
+    button.addEventListener("click", function () { window.print(); });
+  });
+  var openedForPrint = [];
+  window.addEventListener("beforeprint", function () {
+    openedForPrint = Array.prototype.filter.call(document.querySelectorAll("details.outcome:not([open]):not(.quiet)"), function (row) {
+      row.open = true;
+      return true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    openedForPrint.forEach(function (row) { row.open = false; });
+    openedForPrint = [];
   });
 
   // Buttons with data-busy say the request is on its way, and a second submit is ignored.

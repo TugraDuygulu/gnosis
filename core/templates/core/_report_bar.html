@@ -1,0 +1,7 @@
+<div class="report-bar">
+    <p class="report-context">Framework v{{ report.framework_version }} · {% if report.report_type == "student" %}All of the student’s active courses in this framework{% elif report.report_type == "offering" %}Scores from this class’s grades only{% elif cohort %}Students taking {{ cohort.course.code }} ({{ cohort.term }} {{ cohort.year }}, section {{ cohort.section }}). Their PO scores still use all their courses in this framework{% else %}Everyone in {{ framework.program.name }}{% endif %} · Generated {{ report.generated_at_utc|date:"j M Y, H:i" }} UTC</p>
+    <div class="report-actions">
+        {% if report_csv_url %}<a class="btn btn-ghost btn-sm" href="{{ report_csv_url }}"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download CSV</a>{% endif %}
+        <button type="button" class="btn btn-ghost btn-sm" data-print hidden><svg class="i" aria-hidden="true"><use href="#i-print"/></svg>Print</button>
+    </div>
+</div>
