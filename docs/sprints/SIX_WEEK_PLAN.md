@@ -116,8 +116,11 @@ Use **1, 2, 3, 5, 8 relative points** and record the method the team actually
 used. When using Planning Poker, choose independently, reveal together, discuss
 differences and agree an estimate. Sprint 3 used team discussion informed by
 repository analysis. [#34](https://github.com/TugraDuygulu/gnosis/issues/34)
-retains #47 as one 8-point issue. Retrospective estimates belong separately
-from original commitments and velocity.
+retains #47 as one 8-point issue. Sprint 1 delivered **16 retrospectively
+estimated points with zero carryover**. Its original point commitment was
+unrecorded and its estimation date is uncertain. The [Sprint 1 record](SPRINT_01.md)
+links the four board values and instructor permission. In velocity tables, label
+Sprint 1 retrospective. Use prospectively estimated sprints for forecast averages.
 
 One primary In progress issue per person is the initial work-in-progress limit.
 Help blocked work and review queued PRs before starting more. A PR links its issue;
@@ -136,7 +139,7 @@ and remaining work in the sprint thread. At review sum original points only for
 leaf items that met Done in that sprint. No partial points for nearly finished
 work; cancelled work is not completed; carryover counts once in the sprint it
 finishes. Track planned/completed/added/removed points, goal outcome and defects.
-The first sprint is a baseline, not a quota or ranking of individual teammates.
+Use the first prospectively estimated sprint as the forecasting baseline.
 A small daily remaining-points table can support a burndown; its values must come
 from actual issue state, not a fabricated smooth curve.
 
@@ -155,6 +158,15 @@ method, indexes/scalability/fault tolerance, transactions/actual isolation and
 explicit contributions. Complete both six-section drafts in Sprint 5; refresh at
 release in Sprint 6. The checkpoint's three-page/six-slide limits are not assumed
 final limits. Existing issues #6/#9/#13/#14 retain their history.
+
+Use the [96-item academic requirements checklist](../reports/academic-requirements.md)
+for both drafts and both final reports. Reference the applicable IDs and evidence
+at each review. The [7 December planning brief](https://github.com/TugraDuygulu/gnosis/issues/35#issuecomment-7459341453)
+records two release blockers adjacent to #53. Every supported Admin surface
+must prevent a maximum lower than a recorded grade, and an older Admin edit
+must preserve any newer grade. Prefer the existing revision-checked editor.
+#53 verifies these cases independently. Implementation allocation and Sprint 4
+commitments await team planning.
 
 ## Setup status and references
 

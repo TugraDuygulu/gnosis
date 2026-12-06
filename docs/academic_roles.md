@@ -28,6 +28,12 @@ logins. Use a trusted channel to convey initial credentials. Reset passwords
 through the coordinator workflow. Disabling a login clears its password and
 invalidates prior sessions. To restore access, set a new password and enable it.
 
+When a grader leaves, **deactivate the account** to end access and retain
+attribution. Grade history uses Django Admin log entries tied to the user.
+Deleting that user can remove those entries. The project owner has left any
+additional deletion guard open for discussion in
+[#35](https://github.com/TugraDuygulu/gnosis/issues/35#issuecomment-7459341453).
+
 The coordinator's curriculum configuration area permits academic changes and
 excludes account administration. Coordinators can add and update records,
 withdraw or reactivate enrollments, and reassign an offering's instructor.
