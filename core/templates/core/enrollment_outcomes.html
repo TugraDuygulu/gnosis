@@ -70,8 +70,8 @@
                         {% endif %}
                     </td>
                     <td class="feeds">
-                        {% for mapping in row.mappings %}
-                            <span title="{{ mapping.learning_outcome.description }}"><b>{{ mapping.learning_outcome.code }}</b> · weight {{ mapping.weight|floatformat:"-2" }}</span>{% if not forloop.last %}<br>{% endif %}
+                        {% for link in row.links %}
+                            <span title="{{ link.mapping.learning_outcome.description }}"><b>{{ link.mapping.learning_outcome.code }}</b> · {{ link.mapping.weight|share:link.total }} of its score <span class="weight-raw">(weight {{ link.mapping.weight|floatformat:"-2" }} of {{ link.total|floatformat:"-2" }})</span></span>{% if not forloop.last %}<br>{% endif %}
                         {% empty %}
                             Not linked to an LO
                         {% endfor %}
@@ -109,7 +109,7 @@
                 {% for source in result.sources %}
                     <div class="line{% if source.score is None %} missing{% endif %}">
                         <span><b>{{ source.assessment.name }}</b><br><span class="s">{% if source.score is not None %}{{ source.score|floatformat:2 }} / {{ source.assessment.max_score|floatformat:2 }}{% else %}Not graded yet{% endif %}</span></span>
-                        <span class="w">Weight {{ source.weight|floatformat:"-2" }}</span>
+                        <span class="w"><b>{{ source.weight|share:result.weight_total }}</b><small>weight {{ source.weight|floatformat:"-2" }}</small></span>
                         <span></span>
                         <span>{% if source.score is not None %}{% include "core/_state.html" with state="full" %}{% elif academic_can_grade %}<a class="btn btn-primary btn-sm" href="{% url 'enrollment_grade_editor' enrollment.pk %}#id_score_{{ source.assessment.pk }}">Enter grade</a>{% else %}{% include "core/_state.html" with state="none" %}{% endif %}</span>
                     </div>
@@ -117,6 +117,9 @@
                     <p class="full">No assessment in this course counts toward {{ result.outcome.code }}.</p>
                 {% endfor %}
                 </div>
+                {% if result.sources %}
+                    <p class="foot">Each grade counts by its share of the total weight ({{ result.weight_total|floatformat:"-2" }}). Weights are relative, so they don’t need to add up to 100.{% if result.status != "complete" %} While a grade is missing, only the graded ones count, so each of them counts for more until all grades are in.{% endif %}</p>
+                {% endif %}
             </div>
         </details>
     {% empty %}
@@ -130,7 +133,7 @@
         <p class="panel-note">No program outcome framework assigned.</p>
     {% endif %}
     {% for result in po_results %}
-        <details class="outcome">
+        <details class="outcome" id="outcome-{{ result.outcome.pk }}" data-code="{{ result.outcome.code|slugify }}">
             <summary>
                 <span class="badge">{{ result.outcome.code }}</span>
                 <span><span class="t">{{ result.outcome.description }}</span></span>
@@ -144,13 +147,13 @@
                 {% for source in result.sources %}
                     <div class="line{% if source.lo.score is None %} missing{% endif %}">
                         <span><b>{{ source.mapping.learning_outcome.code }}</b> {{ source.mapping.learning_outcome.description|truncatechars:70 }}</span>
-                        <span class="w">Strength {{ source.mapping.strength }}/5</span>
+                        <span class="w"><b>{{ source.mapping.strength|share:result.strength_total }}</b><small>strength {{ source.mapping.strength }}/5</small></span>
                         <span class="p sc" {% if source.lo.score is not None %}style="--t:{{ source.lo.score|score_text }}"{% endif %}>{% if source.lo.score is not None %}{{ source.lo.score|floatformat:2 }}%{% else %}–{% endif %}</span>
                         <span>{% include "core/_state.html" with state=source.lo.state %}</span>
                     </div>
                 {% endfor %}
                 </div>
-                <p class="foot">Each LO counts by its strength (1–5). LOs without grades are left out.</p>
+                <p class="foot">Each LO counts by its strength (1–5) as a share of the total strength ({{ result.strength_total }}). An LO that’s only partly graded counts less, in proportion to how much of it is graded, and an LO with no grades is left out until it has one.</p>
             </div>
         </details>
     {% endfor %}

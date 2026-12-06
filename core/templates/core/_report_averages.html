@@ -1,0 +1,19 @@
+{% load gnosis_ui %}<div class="bars" style="--n:{{ report.summaries|length }}">
+    {% for outcome, row in report.outcomes|zip_with:report.summaries %}
+    <a href="#heatmap" aria-label="{{ outcome.code }}: {% if row.average_pct is not None %}average {{ row.average_pct|floatformat:2 }}% over {{ row.measured_count }} student{{ row.measured_count|pluralize }}{% else %}no average yet{% endif %}{% if row.excluded_count %}, {{ row.excluded_count }} left out{% endif %}"{% if row.average_pct is not None %} style="--c:{{ row.average_pct|score_fill }};--t:{{ row.average_pct|score_text }}"{% endif %}>
+        {% if row.average_pct is not None %}
+            <span class="v sc">{{ row.average_pct|floatformat:1 }}%</span>
+            <span class="col{% if row.average_pct == 0 %} zero{% endif %}"><span class="f sf" style="height:{{ row.average_pct|pct }}%"></span></span>
+        {% else %}
+            <span class="v na">–</span>
+            <span class="col unmeasured"></span>
+        {% endif %}
+        <span class="c">{{ outcome.code }}<span class="n">{% if row.measured_count %}n={{ row.measured_count }}{% else %}&nbsp;{% endif %}</span></span>
+        <span class="tip" aria-hidden="true"><b>{{ outcome.code }} · {% if row.average_pct is not None %}{{ row.average_pct|floatformat:2 }}% average of {{ row.measured_count }}{% else %}No average yet{% endif %}{% if row.excluded_count %}, {{ row.excluded_count }} left out{% endif %}</b>{{ outcome.description|truncatechars:120 }}</span>
+    </a>
+    {% endfor %}
+</div>
+<div class="key">
+    <span><span>0%</span><span class="grad"></span><span>100%</span></span>
+    <span><span class="sw unmeasured"></span>No student has a score yet</span>
+</div>

@@ -177,6 +177,13 @@ def enrollment_outcomes(request, enrollment_id):
                 "weight": mapping.weight,
             })
 
+    # Weights are relative: the page shows each one as a share of its LO's total.
+    lo_weight_totals = {lo_id: sum(source["weight"] for source in sources)
+                        for lo_id, sources in lo_sources.items()}
+    for row in assessment_results:
+        row["links"] = [{"mapping": mapping, "total": lo_weight_totals[mapping.learning_outcome_id]}
+                        for mapping in row["mappings"]]
+
     lo_results = []
     lo_by_id = {}
     for lo in LearningOutcome.objects.filter(
@@ -188,6 +195,7 @@ def enrollment_outcomes(request, enrollment_id):
             "outcome": lo,
             **result,
             "sources": sources,
+            "weight_total": lo_weight_totals.get(lo.pk, 0),
             "state": evidence_state(result, bool(sources)),
         }
         lo_results.append(row)
@@ -217,6 +225,7 @@ def enrollment_outcomes(request, enrollment_id):
                     {"mapping": mapping, "lo": lo_by_id.get(mapping.learning_outcome_id)}
                     for mapping in mappings
                 ],
+                "strength_total": sum(mapping.strength for mapping in mappings),
                 "state": evidence_state(result, True),
             })
     missing = missing_assessments(enrollment)
@@ -287,6 +296,7 @@ def student_outcomes(request, student_id, framework_id):
         row = {"outcome": po, **raw, "state": detail.state}
         row["courses"] = [dict(course, missing=missing_by_course_po.get((course["enrollment"].pk, po.pk), []))
                           for course in raw.get("courses", [])]
+        row["weight_total"] = sum(course["weight"] for course in row["courses"])
         po_results.append(row)
 
     states = [row["state"] for row in po_results]
@@ -303,6 +313,7 @@ def student_outcomes(request, student_id, framework_id):
         "scored_count": states.count("full") + states.count("some"),
         "pending_count": states.count("some") + states.count("none"),
         "unmeasured_count": states.count("unmeasured"),
+        "error_count": states.count("error"),
     })
 @require_roles(*COURSES, STUDENT)
 @require_http_methods(["GET"])

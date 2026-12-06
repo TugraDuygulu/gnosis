@@ -1,7 +1,7 @@
 {% load gnosis_ui %}<section class="panel flow">
     <div class="panel-head">
         <h2>How the scores flow</h2>
-        <span class="hint">Grades feed learning outcomes, which feed program outcomes. Numbers on the lines are the weights.</span>
+        <span class="hint">Grades feed learning outcomes, which feed program outcomes. A percentage on a line is that grade’s share of its LO; n/5 is the LO’s strength toward the PO.</span>
     </div>
     <div class="flow-scroll">
         <svg viewBox="0 0 {{ flow.width }} {{ flow.height }}" width="{{ flow.width }}" role="img" aria-labelledby="flow-title flow-desc">

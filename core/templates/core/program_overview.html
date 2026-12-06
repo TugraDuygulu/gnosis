@@ -10,7 +10,7 @@
         <p>Program outcome frameworks are set up in Django Admin.</p>
     </div>
 </section>
-{% else %}
+{% else %}{% with cohort=cohort_offerings|pick:selected_cohort_offering_id %}
 <div class="page-title">
     <div>
         <h1>Program overview</h1>
@@ -33,77 +33,50 @@
     {% endif %}
 </div>
 
+{% if cohort_offerings %}
+<form class="report-filter" method="get" action="{% url 'program_overview' %}">
+    <input type="hidden" name="framework" value="{{ framework.pk }}">
+    <label for="cohort-pick">Students</label>
+    <select id="cohort-pick" name="offering">
+        <option value="" disabled{% if not cohort %} selected{% endif %}>Everyone in {{ framework.program.name }}</option>
+        {% for option in cohort_offerings %}<option value="{{ option.pk }}"{% if option == cohort %} selected{% endif %}>Taking {{ option.course.code }}, {{ option.term }} {{ option.year }}, section {{ option.section }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-ghost btn-sm">Show</button>
+    {% if cohort %}<a href="?framework={{ framework.pk }}">Show everyone</a>{% endif %}
+</form>
+{% endif %}
+
+{% include "core/_report_bar.html" %}
+
 <section class="panel overview">
     <div class="chart">
         <div class="chart-top">
             <h2>Average score per PO</h2>
             <span class="info"><button aria-label="How averages are calculated">?</button>
                 <span class="pop" role="tooltip">
-                    <p>Each bar is the average PO score of the students who have one. Students without a score for a PO are left out of its average.</p>
+                    <p>Each bar is the average PO score of the students who have one, including a real 0. Students without a score for a PO are left out of its average; the table below says why.</p>
                     <p>The number under a bar is how many students it includes.</p>
                 </span>
             </span>
         </div>
-        <div class="bars" style="--n:{{ summary|length }}">
-            {% for item in summary %}
-            <a href="#heatmap" aria-label="{{ item.outcome.code }}: {% if item.average is not None %}average {{ item.average|floatformat:2 }}% over {{ item.scored }} student{{ item.scored|pluralize }}{% else %}no scores yet{% endif %}"{% if item.average is not None %} style="--c:{{ item.average|score_fill }};--t:{{ item.average|score_text }}"{% endif %}>
-                {% if item.average is not None %}
-                    <span class="v sc">{{ item.average|floatformat:1 }}%</span>
-                    <span class="col{% if item.average == 0 %} zero{% endif %}"><span class="f sf" style="height:{{ item.average|pct }}%"></span></span>
-                {% else %}
-                    <span class="v na">–</span>
-                    <span class="col unmeasured"></span>
-                {% endif %}
-                <span class="c">{{ item.outcome.code }}<span class="n">{% if item.scored %}n={{ item.scored }}{% else %}&nbsp;{% endif %}</span></span>
-                <span class="tip" aria-hidden="true"><b>{{ item.outcome.code }} · {% if item.average is not None %}{{ item.average|floatformat:2 }}% average{% else %}No scores yet{% endif %}</b>{{ item.outcome.description|truncatechars:120 }}</span>
-            </a>
-            {% endfor %}
-        </div>
-        <div class="key">
-            <span><span>0%</span><span class="grad"></span><span>100%</span></span>
-            <span><span class="sw unmeasured"></span>No student has a score yet</span>
-        </div>
+        {% include "core/_report_averages.html" %}
     </div>
     <div class="facts">
         <div class="fact"><div class="k">POs measured</div><div class="v num">{{ measured_count }} <small>of {{ summary|length }}</small></div><div class="d">at least one student has a score</div></div>
-        <div class="fact{% if missing_total %} warn{% endif %}"><div class="k">Missing grades</div><div class="v num">{{ missing_total }}</div><div class="d">{% if missing_total %}across {{ classes|length }} class{{ classes|length|pluralize:"es" }}{% else %}All grades are in{% endif %}</div></div>
-        <div class="fact"><div class="k">Students</div><div class="v num">{{ students|length }}</div><div class="d">{{ framework.program.code }}</div></div>
+        <div class="fact{% if missing_total %} warn{% endif %}"><div class="k">Missing grades</div><div class="v num">{{ missing_total }}</div><div class="d">{% if not missing_total %}All grades are in{% elif cohort %}in {{ cohort.course.code }}{% else %}across {{ classes|length }} class{{ classes|length|pluralize:"es" }}{% endif %}</div></div>
+        <div class="fact"><div class="k">Students</div><div class="v num">{{ students|length }}</div><div class="d">{% if cohort %}{{ framework.program.code }}, taking {{ cohort.course.code }}{% else %}{{ framework.program.code }}{% endif %}</div></div>
     </div>
 </section>
 
 <div class="cols">
     <section class="panel" id="heatmap">
-        <div class="panel-head"><h2>Students by PO</h2><span class="hint">Click a cell to open that student’s PO scores.</span></div>
-        {% if students %}
-        <div class="table-scroll">
-            <table class="list heat">
-                <thead>
-                    <tr>
-                        <th scope="col">Student</th>
-                        {% for outcome in outcomes %}<th scope="col" title="{{ outcome.description }}">{{ outcome.code }}</th>{% endfor %}
-                    </tr>
-                </thead>
-                <tbody>
-                {% for row in students %}
-                    <tr>
-                        <th scope="row"><a href="{% url 'student_outcomes' row.student.pk framework.pk %}"><b>{{ row.student.full_name }}</b></a><span class="sub num">{{ row.student.student_number }}</span></th>
-                        {% for cell in row.cells %}
-                            <td>
-                                <a class="cell {{ cell.state }}" href="{% url 'student_outcomes' row.student.pk framework.pk %}#{{ cell.outcome.code|slugify }}"{% if cell.score is not None %} style="--c:{{ cell.score|score_fill }};--t:{{ cell.score|score_text }}"{% endif %} title="{{ row.student.full_name }}, {{ cell.outcome.code }}: {% if cell.score is not None %}{{ cell.score|floatformat:2 }}%{% if cell.state == 'some' %}, grades missing{% endif %}{% elif cell.state == 'none' %}not graded yet{% else %}not measured{% endif %}">
-                                    {% if cell.score is not None %}{{ cell.score|floatformat:0 }}{% if cell.state == "some" %}<svg aria-hidden="true"><use href="#i-some"/></svg>{% endif %}{% elif cell.state == "none" %}<span class="sr-only">not graded yet</span>{% else %}–{% endif %}
-                                </a>
-                            </td>
-                        {% endfor %}
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="key key-inline">
-            <span><svg aria-hidden="true"><use href="#i-some"/></svg>Grades missing</span>
-            <span><span class="sw missing"></span>Not graded yet</span>
-            <span>– Not measured</span>
-        </div>
+        <div class="panel-head"><h2>Students by PO</h2><span class="hint screen-only">Click a cell to open that student’s PO scores.</span></div>
+        {% if report.details %}
+            {% include "core/_report_heat.html" with link="student" %}
+        {% elif students %}
+            <p class="panel-note">This framework has no program outcomes yet.</p>
+        {% elif cohort %}
+            <p class="panel-note">No {{ framework.program.name }} student is taking {{ cohort.course.code }} right now.</p>
         {% else %}
             <p class="panel-note">No students in {{ framework.program.name }} yet.</p>
         {% endif %}
@@ -111,11 +84,11 @@
 
     <aside class="side-col">
         <section class="panel">
-            <div class="panel-head"><h2>Grading progress</h2></div>
+            <div class="panel-head"><h2>Grading progress</h2>{% if cohort %}<span class="hint">{{ cohort.course.code }} only</span>{% endif %}</div>
             {% for item in classes %}
                 <a class="course" href="{% if academic_can_grade %}{% url 'offering_gradebook' item.offering.pk %}{% else %}{% url 'offering_detail' item.offering.pk %}{% endif %}">
                     <span class="top"><span><b>{{ item.offering.course.code }}</b> {{ item.offering.course.title }}</span><span class="g{% if item.missing %} warn{% endif %}">{% if item.missing %}{{ item.missing }} missing{% else %}Done{% endif %}</span></span>
-                    <span class="meta">{{ item.offering.term }} {{ item.offering.year }}, {{ item.students }} student{{ item.students|pluralize }}</span>
+                    <span class="meta">{{ item.offering.term }} {{ item.offering.year }}, section {{ item.offering.section }}, {{ item.students }} student{{ item.students|pluralize }}</span>
                     <span class="track"><span class="f" style="width:{% widthratio item.graded item.expected|default:1 100 %}%"></span></span>
                 </a>
             {% empty %}
@@ -124,5 +97,5 @@
         </section>
     </aside>
 </div>
-{% endif %}
+{% endwith %}{% endif %}
 {% endblock %}
