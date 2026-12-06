@@ -10,6 +10,18 @@ Use that thread for planning, daily updates, scope changes, review and retrospec
 This Markdown is the starting brief, not a second task-status ledger.
 [Six-week plan](SIX_WEEK_PLAN.md) / [roadmap #27](https://github.com/TugraDuygulu/gnosis/issues/27).
 
+### Reporting clarification, 6 December
+
+The [Planning view](https://github.com/users/TugraDuygulu/projects/1/views/2)
+shows four Done items in Sprint 1. The team retrospectively estimated #38 at
+5 points, #39 at 3, #40 at 5 and #41 at 3. That gives **16 completed points
+and zero carryover**. No prospective point commitment was recorded. The
+[23 November decision](https://github.com/TugraDuygulu/gnosis/issues/33#issuecomment-7097720736)
+records the instructor's permission for retrospective Planning Poker. The exact
+estimation date is uncertain. Report this historical result separately and
+exclude it from prospective velocity averages and forecasts. The planning and
+review instructions below describe the original brief.
+
 ## Goal
 
 Complete a fictional coordinator → assigned instructor → own-record student
