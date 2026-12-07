@@ -1,14 +1,16 @@
 import sqlite3
 
+from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.models import Group
 from django.db import OperationalError, transaction
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 
 from core.access import MANAGERS, role_for
 from core.admin_sites import academic_admin
+from core.grade_editor import GradeRevisionError, revision_token, save_admin_grade, snapshot
 from core.grade_history import grade_state, record_grade_change
 from .models import (
     Program, Course, Instructor, Student,
@@ -50,6 +52,24 @@ class AssessmentAdmin(admin.ModelAdmin):
             return HttpResponseRedirect(request.path)
 
 
+class GradeCorrectionForm(forms.ModelForm):
+    # Missing revisions take the same recovery path as expired or invalid ones.
+    revision = forms.CharField(widget=forms.HiddenInput, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound:
+            enrollment = self.instance.enrollment
+            _, grades, revision = snapshot(enrollment)
+            presented = grades.get(self.instance.assessment_id)
+            if presented is None or presented.pk != self.instance.pk:
+                raise Http404("This grade no longer exists.")
+            self.initial["score"] = presented.score
+            self.initial["revision"] = revision_token(
+                enrollment, self.editor, revision, grade_id=presented.pk,
+            )
+
+
 @admin.register(Grade)
 class GradeAdmin(admin.ModelAdmin):
     list_display = ("enrollment", "assessment", "score")
@@ -59,11 +79,37 @@ class GradeAdmin(admin.ModelAdmin):
         # A correction changes a score, not the student or assessment identity.
         return ("enrollment", "assessment") if obj else ()
 
+    def get_form(self, request, obj=None, **kwargs):
+        if obj is not None and self.has_change_permission(request, obj):
+            class CorrectionForm(GradeCorrectionForm):
+                editor = request.user
+
+            kwargs["form"] = CorrectionForm
+        return super().get_form(request, obj, **kwargs)
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except GradeRevisionError as error:
+            message = error.messages[0]
+        except OperationalError as error:
+            code = getattr(error.__cause__, "sqlite_errorcode", 0) & 0xff
+            if request.method != "POST" or object_id is None or code not in (
+                sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED,
+            ):
+                raise
+            message = "Another grade save overlapped this correction. Nothing was saved."
+        # Django's outer Admin POST transaction has rolled back. A fresh GET
+        # shows the surviving value and requires a deliberate new submission.
+        self.message_user(request, message + " Review the current grade below.", messages.WARNING)
+        return HttpResponseRedirect(request.path)
+
     def save_model(self, request, obj, form, change):
-        before = grade_state(Grade.objects.select_for_update().get(pk=obj.pk)) if change else None
+        if change:
+            save_admin_grade(obj, request.user, form.cleaned_data["score"], form.cleaned_data["revision"])
+            return
         super().save_model(request, obj, form, change)
-        record_grade_change(request.user, obj, before, source="Django Admin",
-                            operation="change" if change else "create")
+        record_grade_change(request.user, obj, None, source="Django Admin", operation="create")
 
     def log_addition(self, request, obj, message):
         pass  # Structured history was saved in save_model's Admin transaction.

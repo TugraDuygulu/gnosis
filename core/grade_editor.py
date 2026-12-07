@@ -8,10 +8,11 @@ from django import forms
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Subquery
 
 from core.access import ADMIN, INSTRUCTOR, LEGACY, role_for
 from core.models import Assessment, CourseOffering, Enrollment, Grade
-from core.grade_history import grade_state, record_grade_change
+from core.grade_history import grade_state, history_entries, record_grade_change
 
 
 SALT = "gnosis.enrollment-grade-editor.v1"
@@ -21,11 +22,20 @@ STALE_MESSAGE = (
 )
 
 
+class GradeRevisionError(ValidationError):
+    """The submitted edit is no longer valid for this actor and record."""
+
+
 def snapshot(enrollment, *, lock=False):
     assessments = Assessment.objects.filter(
         offering_id=enrollment.offering_id
     ).order_by("pk")
-    grades = Grade.objects.filter(enrollment=enrollment).order_by("pk")
+    # Read the audit watermark and scores in the same SELECT. An audited edit
+    # that restores a previous score must still invalidate the old form.
+    last_edit = history_entries(enrollment.pk).order_by("-pk").values("pk")[:1]
+    grades = Grade.objects.filter(enrollment=enrollment).annotate(
+        last_edit=Subquery(last_edit),
+    ).order_by("pk")
     if lock:
         assessments = assessments.select_for_update()
         grades = grades.select_for_update()
@@ -35,7 +45,7 @@ def snapshot(enrollment, *, lock=False):
         "enrollment": [enrollment.pk, enrollment.student_id,
                        enrollment.offering_id, enrollment.status],
         "assessments": [(a.pk, a.name, str(a.max_score)) for a in assessments],
-        "grades": [(g.pk, g.assessment_id, str(g.score)) for g in grades.values()],
+        "grades": [(g.pk, g.assessment_id, str(g.score), g.last_edit) for g in grades.values()],
     }
     revision = hashlib.sha256(
         json.dumps(payload, sort_keys=True).encode()
@@ -84,19 +94,25 @@ class EnrollmentGradeForm(forms.Form):
         return cleaned
 
 
-def revision_token(enrollment, user, revision):
-    return signing.dumps(
-        [enrollment.pk, user.pk, revision], salt=SALT
-    )
+def _revision_payload(enrollment, user, revision, grade_id):
+    payload = [enrollment.pk, user.pk, revision]
+    if grade_id is not None:
+        payload.append(grade_id)
+    return payload
 
 
-@transaction.atomic
-def save_grades(enrollment_id, user, form):
+def revision_token(enrollment, user, revision, *, grade_id=None):
+    return signing.dumps(_revision_payload(enrollment, user, revision, grade_id), salt=SALT)
+
+
+def _checked_snapshot(enrollment_id, user, token, *, grade_id=None):
     # Parent locks serialize this editor on databases supporting row locks.
     # SQLite instead rejects competing snapshot writes; the view handles that.
     enrollment = Enrollment.objects.get(pk=enrollment_id)
     offering = CourseOffering.objects.select_for_update().get(pk=enrollment.offering_id)
     role = role_for(user)
+    if grade_id is not None and not (user.is_staff and role in (ADMIN, LEGACY)):
+        raise PermissionDenied
     if role == INSTRUCTOR:
         if offering.instructor.user_id != user.pk:
             raise PermissionDenied
@@ -104,18 +120,44 @@ def save_grades(enrollment_id, user, form):
         raise PermissionDenied
     enrollment = Enrollment.objects.select_for_update().get(pk=enrollment_id)
     if enrollment.offering_id != offering.pk:
-        raise ValidationError(STALE_MESSAGE)
+        raise GradeRevisionError(STALE_MESSAGE)
     assessments, grades, revision = snapshot(enrollment, lock=True)
     try:
-        expected = signing.loads(form.cleaned_data["revision"], salt=SALT, max_age=7200)
-    except signing.BadSignature:
-        raise ValidationError(
+        expected = signing.loads(token, salt=SALT, max_age=7200)
+    except signing.BadSignature as error:
+        raise GradeRevisionError(
             "This editing session is invalid or expired. Nothing was saved. "
             "Reload grades before trying again."
-        )
-    if expected != [enrollment.pk, user.pk, revision]:
-        raise ValidationError(STALE_MESSAGE)
+        ) from error
+    if expected != _revision_payload(enrollment, user, revision, grade_id):
+        raise GradeRevisionError(STALE_MESSAGE)
 
+    return enrollment, assessments, grades
+
+
+@transaction.atomic
+def save_admin_grade(grade, user, score, token):
+    enrollment, assessments, grades = _checked_snapshot(
+        grade.enrollment_id, user, token, grade_id=grade.pk,
+    )
+    current = grades.get(grade.assessment_id)
+    assessment = next((a for a in assessments if a.pk == grade.assessment_id), None)
+    if current is None or current.pk != grade.pk or assessment is None:
+        raise GradeRevisionError(STALE_MESSAGE)
+    # Recheck the model's score rules against the locked maximum before the
+    # conditional update, which intentionally bypasses Model.save().
+    grade.assessment = assessment
+    grade.score = score
+    grade.clean()
+    current.assessment = assessment
+    write_grade(enrollment, assessment, current, score, user, source="Django Admin")
+
+
+@transaction.atomic
+def save_grades(enrollment_id, user, form):
+    enrollment, assessments, grades = _checked_snapshot(
+        enrollment_id, user, form.cleaned_data["revision"],
+    )
     for assessment in assessments:
         score = form.cleaned_data[f"score_{assessment.pk}"]
         grade = grades.get(assessment.pk)
@@ -137,6 +179,6 @@ def write_grade(enrollment, assessment, grade, score, user, *, source):
             score=score
         )
         if updated != 1:
-            raise ValidationError(STALE_MESSAGE)
+            raise GradeRevisionError(STALE_MESSAGE)
         grade.score = score
         record_grade_change(user, grade, before, source=source, operation="change")
