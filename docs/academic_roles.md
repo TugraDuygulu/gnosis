@@ -42,6 +42,28 @@ changing them would rewrite those relationships. Destructive operations are
 reserved for administrators. The role work does not change the LO/PO formulas,
 coverage rules, or existing grade history.
 
+### Changing an assessment maximum
+
+In full Django Admin and academic configuration, an authorized editor may set
+the maximum to the highest recorded grade or above it. The maximum must still
+be positive. Grades on withdrawn enrollments count toward this check. A
+recorded zero remains graded evidence. A blank grade or an absent grade row
+contributes no score. For coordinators, the existing maximum is read-only as
+soon as any grade row exists.
+
+For example, with a grade of 65 out of 100, entering 50 returns an error on the
+maximum field. Reopening the assessment still shows 100, and the report and CSV
+still use 65/100. Entering 65 instead is a valid edit for an authorized
+administrator. Existing grade values and grade-history entries are preserved.
+
+The model checks the recorded grades inside the assessment save transaction.
+Grade saves read the current maximum, including when the caller holds an older
+copy of the assessment. If a competing SQLite write prevents the assessment
+save, the Admin reopens the form with a warning so the editor can review and
+resubmit. Direct SQL and bulk ORM updates bypass model validation. For the
+database behavior behind the two-connection tests, see
+[SQLite isolation](https://www.sqlite.org/isolation.html).
+
 ## Navigation by role
 
 | Role | After sign-in | Sidebar | Main routes |
