@@ -163,7 +163,7 @@ aborts the write. See the role matrix for current access.
 
 ## Development Status
 
-Gnosis supports role-scoped workspaces, enrollment, LO/PO calculations and coverage, native grade editing, bounded CSV grade imports and transactional grade history. For planned reporting and search changes see [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34).
+Gnosis supports role-scoped workspaces, enrollment, LO/PO calculations and coverage, native grade editing, bounded CSV grade imports and transactional grade history. [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) delivered scoped student, offering and program reports, CSV export, print views and Turkish-aware search. The [Sprint 4 plan](docs/sprints/SPRINT_04.md) covers reporting performance, large-class grade entry and two administrative grade protections.
 
 The fictional two-course demo currently covers one PO.
 The separate representative pilot contains all eleven official PO definitions;

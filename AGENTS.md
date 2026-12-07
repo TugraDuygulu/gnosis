@@ -21,10 +21,10 @@ agent does not automatically load this file, the operator should supply it.
 The [Project](https://github.com/users/TugraDuygulu/projects/1) holds current
 assignments, reviewers, points, status, iteration and dates. Read the sprint
 control issue for the original commitment, dependencies, check-ins and agreed
-changes. Work issues hold acceptance criteria and evidence. As of 30 November,
-[Sprint 2](https://github.com/TugraDuygulu/gnosis/issues/33) delivered CSV grade
-import. [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) committed
-to reporting and search. Verify live state before starting work.
+changes. Work issues hold acceptance criteria and evidence. The team accepted
+[Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) on 7 December. Read the
+[Sprint 4 commitment](docs/sprints/SPRINT_04.md) for the six agreed issues,
+shared measurement fixtures and independent verification responsibilities.
 
 Owner–reviewer pairs arrange their review times. Check dependencies before
 promising a handoff, notify the reviewer directly when work is ready, and
@@ -82,6 +82,11 @@ Run applicable checks in [development_workflow.md](docs/development_workflow.md)
 Record commands, revision, results, expected failures and unrun checks. Local
 runs, CI, browser walkthroughs and human review are different evidence. Never
 weaken assertions or add expected failures just to obtain green CI.
+
+For a navigation change, the reviewer follows the affected journey and checks
+the actual destination. Where keyboard use matters, activate the control from
+the keyboard and verify where focus lands. Record the journey and result in
+the review so a link to the wrong record cannot pass on its presence alone.
 
 Before completion, link the issue/PR and verification; satisfy the roadmap's
 Definition of Done. For unfinished work or a meaningful continuation point, use

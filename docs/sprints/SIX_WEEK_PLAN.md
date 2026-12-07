@@ -6,8 +6,8 @@ This is a forward plan, not a retrospective relabelling of earlier commits.
 
 **Live entry point:** [roadmap #27](https://github.com/TugraDuygulu/gnosis/issues/27).
 Issues own live work/evidence; this document records the release forecast and
-operating defaults. All work items exist with an assignee, reviewer and acceptance
-criteria. The live sprint thread records each agreed estimate and how the team reached it.
+operating defaults. The live sprint thread records the committed issues, how
+the team estimated them and which reviewer assignments still need confirmation.
 
 ## Product goal and weekly increments
 
@@ -20,7 +20,7 @@ reproducible installation/recovery and accurate course evidence.
 | 1 | 16-22 Nov | Coordinator provisions accounts; instructor grades assigned offerings; student sees own results; forbidden access rejected | [#32](https://github.com/TugraDuygulu/gnosis/issues/32) |
 | 2 | 23-29 Nov | Upload one offering's CSV, inspect preview, reject invalid/stale files or atomically commit grades with history | [#33](https://github.com/TugraDuygulu/gnosis/issues/33) |
 | 3 | 30 Nov-6 Dec | Inspect/print/export scoped student/cohort reports with truthful score/coverage/error states and reliable Turkish search | [#34](https://github.com/TugraDuygulu/gnosis/issues/34) |
-| 4 | 7-13 Dec | Demonstrate measured query improvements and bounded gradebook saves with a larger fictional class | [#35](https://github.com/TugraDuygulu/gnosis/issues/35) |
+| 4 | 7-13 Dec | Measure reporting on shared fixtures, bound large-class gradebook saves and verify both Admin grade protections | [#35](https://github.com/TugraDuygulu/gnosis/issues/35) |
 | 5 | 14-20 Dec | Another teammate installs/restores a release candidate; both final-report first drafts are complete | [#36](https://github.com/TugraDuygulu/gnosis/issues/36) |
 | 6 | 21-27 Dec | Accept and rehearse the exact final release; finalize reports and six-sprint evidence | [#37](https://github.com/TugraDuygulu/gnosis/issues/37) |
 
@@ -45,12 +45,12 @@ The four epic trackers are [roles #28](https://github.com/TugraDuygulu/gnosis/is
 | 1 | [#38](https://github.com/TugraDuygulu/gnosis/issues/38) Role integration/migration | [#39](https://github.com/TugraDuygulu/gnosis/issues/39) Role navigation/UI | [#40](https://github.com/TugraDuygulu/gnosis/issues/40) Permission matrix | [#41](https://github.com/TugraDuygulu/gnosis/issues/41) Independent pilot |
 | 2 | [#42](https://github.com/TugraDuygulu/gnosis/issues/42) CSV validation/atomic import | [#43](https://github.com/TugraDuygulu/gnosis/issues/43) Preview/confirmation UI | [#44](https://github.com/TugraDuygulu/gnosis/issues/44) Import integrity tests | [#45](https://github.com/TugraDuygulu/gnosis/issues/45) Fixtures/instructions/browser acceptance |
 | 3 | [#46](https://github.com/TugraDuygulu/gnosis/issues/46) Report data/CSV export | [#47](https://github.com/TugraDuygulu/gnosis/issues/47) Evidence/print/chart UI | [#48](https://github.com/TugraDuygulu/gnosis/issues/48) Report/export tests | [#49](https://github.com/TugraDuygulu/gnosis/issues/49) Turkish search fix/acceptance |
-| 4 | [#50](https://github.com/TugraDuygulu/gnosis/issues/50) Query optimization | [#51](https://github.com/TugraDuygulu/gnosis/issues/51) Bounded gradebook | [#52](https://github.com/TugraDuygulu/gnosis/issues/52) Performance/table metrics | [#53](https://github.com/TugraDuygulu/gnosis/issues/53) Consistency/failure probes |
+| 4 | [#50](https://github.com/TugraDuygulu/gnosis/issues/50) Reporting performance, [#78](https://github.com/TugraDuygulu/gnosis/issues/78) Assessment maximum and [#79](https://github.com/TugraDuygulu/gnosis/issues/79) Stale Admin edit | [#51](https://github.com/TugraDuygulu/gnosis/issues/51) Bounded gradebook | [#52](https://github.com/TugraDuygulu/gnosis/issues/52) Performance/table metrics | [#53](https://github.com/TugraDuygulu/gnosis/issues/53) Consistency/failure probes |
 | 5 | [#54](https://github.com/TugraDuygulu/gnosis/issues/54) Backup/restore/RC | [#55](https://github.com/TugraDuygulu/gnosis/issues/55) Release UI/design evidence | [#56](https://github.com/TugraDuygulu/gnosis/issues/56) Clean delivery/CSE311 draft | [#57](https://github.com/TugraDuygulu/gnosis/issues/57) Restore/CSE321 draft |
 | 6 | [#58](https://github.com/TugraDuygulu/gnosis/issues/58) Release stabilization | [#59](https://github.com/TugraDuygulu/gnosis/issues/59) Demo/fallback/UX acceptance | [#60](https://github.com/TugraDuygulu/gnosis/issues/60) Final CSE311 report | [#61](https://github.com/TugraDuygulu/gnosis/issues/61) Final CSE321 report/acceptance |
 
 These are initial accountable assignments, not completed contributions or recorded
-availability agreement. Each issue names a reviewer. Teammates raise capacity
+availability agreement. Confirm a reviewer before moving a work item to Ready. Teammates raise capacity
 conflicts before planning; Tuğra coordinates reassignment rather than leaving all
 work pending. Pair across roles, and split oversized issues into independently
 verifiable leaves. Replace rather than double-count a split parent's estimate.
@@ -146,7 +146,7 @@ from actual issue state, not a fabricated smooth curve.
 ## Scope and evidence boundaries
 
 Preserve existing formulas, coverage, missing-vs-zero semantics, framework
-isolation, audit/atomicity and stale protection. Sprint 2 delivered CSV grade import. The Sprint 3 baseline covers reporting and search. No compulsory new frontend/API, cloud spend, real
+isolation, audit/atomicity and stale protection. Sprint 2 delivered CSV grade import. Sprint 3 delivered reporting and search. No compulsory new frontend/API, cloud spend, real
 institutional data, syllabus-AI import or retake-policy redesign. Changes to the
 release forecast are recorded with a reason; do not silently sacrifice quality.
 
@@ -161,12 +161,14 @@ final limits. Existing issues #6/#9/#13/#14 retain their history.
 
 Use the [96-item academic requirements checklist](../reports/academic-requirements.md)
 for both drafts and both final reports. Reference the applicable IDs and evidence
-at each review. The [7 December planning brief](https://github.com/TugraDuygulu/gnosis/issues/35#issuecomment-7459341453)
-records two release blockers adjacent to #53. Every supported Admin surface
-must prevent a maximum lower than a recorded grade, and an older Admin edit
-must preserve any newer grade. Prefer the existing revision-checked editor.
-#53 verifies these cases independently. Implementation allocation and Sprint 4
-commitments await team planning.
+at each review. On 7 December the team accepted Sprint 3 with **21/21 points,
+velocity 21 and zero carryover**. The integrated revision passed 232 tests with
+no expected failures. Reviewers agreed to follow changed navigation to its
+actual destination and check keyboard behavior where relevant.
+
+The [Sprint 4 record](SPRINT_04.md) lists six committed work items totaling
+**34 points with zero incoming carryover**. Tuğra implements both Admin release
+blockers (#78 and #79). Ramazan independently verifies them in #53.
 
 ## Setup status and references
 

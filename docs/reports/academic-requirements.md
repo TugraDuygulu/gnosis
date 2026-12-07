@@ -13,7 +13,9 @@ Page references use the **physical PDF page**, starting at one. B = CSE311/CSE32
 | Academic responsibilities and design choices | Q01–Q13 |
 | Final delivery and human evidence | D01–D03, D05–D17, A04, T22 |
 
-[Board evidence](https://github.com/users/TugraDuygulu/projects/1/views/2) and the [23 November decision](https://github.com/TugraDuygulu/gnosis/issues/33#issuecomment-7097720736) support 16 retrospectively estimated Sprint 1 completed points, zero carryover and no recorded original point commitment. The exact estimation date is uncertain. Keep this result outside prospective velocity averages and forecasts. The [Sprint 4 planning proposal](https://github.com/TugraDuygulu/gnosis/issues/35#issuecomment-7459341453) records the two release-blocking Admin protections and the outstanding planning decisions.
+[Board evidence](https://github.com/users/TugraDuygulu/projects/1/views/2) and the [23 November decision](https://github.com/TugraDuygulu/gnosis/issues/33#issuecomment-7097720736) support 16 retrospectively estimated Sprint 1 completed points, zero carryover and no recorded original point commitment. The exact estimation date is uncertain. Keep this result outside prospective velocity averages and forecasts.
+
+The [Sprint 3 review](https://github.com/TugraDuygulu/gnosis/issues/34) records 21/21 delivered points, velocity 21 and zero carryover. The [Sprint 4 commitment](https://github.com/TugraDuygulu/gnosis/issues/35) records 34 original points and zero incoming carryover. Use #78 and #79 for the two Admin implementations and #53 for independent results when available. For P10, discussion of a further distinguishing feature remains open. No new feature has been selected or included in this commitment.
 
 ## Product requirements
 
@@ -28,7 +30,7 @@ Page references use the **physical PDF page**, starting at one. B = CSE311/CSE32
 | P07 | Combine contributing courses using distinct weights 1–5 | B 18–20 · G 7 | 321 §1, §3 | #8, #12, #46 |
 | P08 | Produce distinguishable profiles for multiple students and outcomes | B 16–17 · G 4, 7 | 311 §1 · 321 §1 | #46, #47, #48 |
 | P09 | Build in Python and Django and keep code in the team repository | B 22 · G 3, 9, 12, 19 | 311 §1, §4–5 · 321 §2 | #1, #7 |
-| P10 | Demonstrate a functioning product and a useful differentiator | B 22 · G 9–10, 15 | 311 §1 · 321 §1 · demo | #42–49, #58, #59 |
+| P10 | Demonstrate a functioning product and a useful differentiator | B 22 · G 9–10, 15 | 311 §1 · 321 §1 · demo | #42–49, #58, #59, #35 |
 
 ## Department outcomes
 
@@ -54,7 +56,7 @@ Page references use the **physical PDF page**, starting at one. B = CSE311/CSE32
 | Q02 | Who creates courses? | B 21 · G 8 | 321 §1–2 | #18, #38, #40 |
 | Q03 | Who creates learning outcomes? | B 3, 21 · G 8 | 321 §2–3 | #2, #38, #40 |
 | Q04 | Who enters percentages and mappings? | B 6–9, 21 · G 5, 8 | 321 §2–3 | #5, #8, #38 |
-| Q05 | Who enters or corrects grades? | B 11, 21 · G 6, 8 | 321 §1–2, §5 | #11, #38, #42, #53 |
+| Q05 | Who enters or corrects grades? | B 11, 21 · G 6, 8 | 321 §1–2, §5 | #11, #38, #42, #53, #78, #79 |
 | Q06 | When and how are grades entered? | B 21 · G 6, 8 | 321 §1, §5 | #11, #42–45 |
 | Q07 | What academic roles exist? | B 21 · G 8 | 321 §1–2 | #38–41 |
 | Q08 | What can students see? | B 21 · G 8 | 321 §1–2 | #38–41, #46, #48 |
@@ -104,7 +106,7 @@ Page references use the **physical PDF page**, starting at one. B = CSE311/CSE32
 | A02 | State the punchline and key ingredient | F311 1 · G 17 | 311 §1 | #14, #56, #60 |
 | A03 | Explain initial backlog formation and subsequent management | F311 1 · G 14, 17, 19 | 311 §1 | #14, #27, #56, #60 |
 | A04 | Attribute actual completed work to each person | F311 1 · G 14, 17 | 311 §2 · 321 §6 | #32–34, #56, #60 |
-| A05 | Explain how difficulty was estimated | F311 1 · G 14, 17 | 311 §2 | #32–34, #56, #60 |
+| A05 | Explain how difficulty was estimated | F311 1 · G 14, 17 | 311 §2 | #32–35, #56, #60 |
 | A06 | State sprint duration | F311 1 · G 14, 17 | 311 §2 | #27, #32–37, #60 |
 | A07 | State how many sprints were completed | F311 1 · G 14, 17 | 311 §2 | #27, #32–37, #60 |
 | A08 | State velocity and the basis of the measure | F311 1 · G 14, 17 | 311 §2 | #32–34, #56, #60 |
@@ -140,8 +142,8 @@ Page references use the **physical PDF page**, starting at one. B = CSE311/CSE32
 | T15 | State whether data is partitioned | F321 1 · G 18 | 321 §4 | #57, #61 |
 | T16 | State whether data is replicated | F321 1 · G 18 | 321 §4 | #54, #57, #61 |
 | T17 | Support scalability claims with measurements and limits | F321 1 · G 18 | 321 §4 | #50–52, #57, #61 |
-| T18 | Explain fault tolerance in the different components | F321 1 · G 18 | 321 §4 | #35, #53, #54, #57, #61 |
+| T18 | Explain fault tolerance in the different components | F321 1 · G 18 | 321 §4 | #35, #53, #54, #57, #61, #78, #79 |
 | T19 | Demonstrate evidence for any backup/recovery claim | F321 1 · G 18 (fault-tolerance discussion) | 321 §4 · final demo fallback | #54, #57, #58, #61 |
-| T20 | Explain where and how transactions are used | F321 1 · G 18 | 321 §5 | #11, #42, #44, #53, #57, #61 |
-| T21 | Name the actual isolation level and verified concurrency behavior | F321 1 · G 18 | 321 §5 | #13, #53, #57, #61 |
+| T20 | Explain where and how transactions are used | F321 1 · G 18 | 321 §5 | #11, #42, #44, #53, #57, #61, #78, #79 |
+| T21 | Name the actual isolation level and verified concurrency behavior | F321 1 · G 18 | 321 §5 | #13, #53, #57, #61, #79 |
 | T22 | Explain explicit per-member teamwork | F321 2 · G 18 | 321 §6 | #27, #56, #57, #60, #61 |
