@@ -186,16 +186,35 @@ class ToolRunTests(SimpleTestCase):
 
     def test_performance_tool_measures_the_pinned_fixture(self):
         files = self.run_tool(str(TOOLS / "measure_performance.py"), "--sizes", "10", "--warmup", "0",
-                              "--repeat", "1", "--endpoints", "overview_html", "gradebook_post_one_change")
-        result = json.loads(files["performance.json"])
-        size = result["sizes"][0]
+                              "--repeat", "1", "--details",
+                              "--endpoints", "overview_html", "gradebook_post_one_change")
+        size = json.loads(files["performance.json"])["sizes"][0]
         self.assertEqual(size["fixture_digest"], DIGEST_10_V1)
         self.assertEqual(size["endpoints"]["overview_html"]["statuses"], [200])
         self.assertEqual(size["endpoints"]["gradebook_post_one_change"]["statuses"], [302])
         self.assertEqual(size["endpoints"]["gradebook_post_one_change"]["submitted_fields"], 31)
         self.assertGreater(size["endpoints"]["overview_html"]["queries"][0], 0)
-        self.assertTrue(size["endpoints"]["overview_html"]["plans"])
-        self.assertIn("table_metrics.md", files)
+        details = json.loads(files["details.json"])["sizes"][0]
+        self.assertTrue(details["endpoints"]["overview_html"]["plans"])
+        self.assertIn("core_grade", {t["table"] for t in details["tables"]["tables"]})
+        self.assertIn("SEARCH core_grade USING INDEX", files["query_plans.md"])
+        self.assertIn("`core_grade`", files["table_metrics.md"])
+
+    def test_compare_matches_sizes_by_fixture_digest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            common = [sys.executable, str(TOOLS / "measure_performance.py"), "--warmup", "0", "--repeat", "1",
+                      "--no-plans", "--endpoints", "student_list"]
+            first = subprocess.run([*common, "--sizes", "4", "--output-dir", str(base / "before")],
+                                   capture_output=True, text=True, timeout=300)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            second = subprocess.run([*common, "--sizes", "4", "5", "--output-dir", str(base / "after"),
+                                     "--compare", str(base / "before" / "performance.json")],
+                                    capture_output=True, text=True, timeout=300)
+            self.assertEqual(second.returncode, 0, second.stderr)
+            comparison = (base / "after" / "comparison.md").read_text()
+        self.assertRegex(comparison, r"\| 4 \| `student_list` \| \d+ \| \d+ \|")
+        self.assertIn("| 5 | not comparable: different fixture digest |", comparison)
 
     def test_unknown_endpoint_names_are_rejected(self):
         completed = subprocess.run(
