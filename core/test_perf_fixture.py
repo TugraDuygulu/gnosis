@@ -158,6 +158,44 @@ class DbstatFallbackTests(TestCase):
         self.assertIsInstance(grade["logical_payload_bytes"], int)
         self.assertIn("unavailable", "\n".join(sqlite_inventory.markdown_table(measured["tables"])))
 
+    def test_a_failing_cli_reports_why_instead_of_guessing(self):
+        from unittest import mock
+        from django.db import connection
+        import sqlite_inventory
+        failure = subprocess.CalledProcessError(1, "sqlite3", stderr="Error: no such table: dbstat")
+        with self.missing_dbstat(), mock.patch("shutil.which", return_value="/usr/bin/sqlite3"), \
+                mock.patch("subprocess.check_output", side_effect=failure), \
+                mock.patch.object(connection, "close"):
+            stats, reason = sqlite_inventory.dbstat(connection)
+        self.assertIsNone(stats)
+        self.assertIn("sqlite3 CLI:", reason)
+
+
+class ComparisonTests(SimpleTestCase):
+    """--compare reports every size and endpoint; nothing is silently dropped."""
+
+    def test_each_mismatch_is_named(self):
+        sys.path.insert(0, str(TOOLS))
+        self.addCleanup(sys.path.remove, str(TOOLS))
+        from measure_performance import comparison_markdown
+
+        def size(students, digest, **endpoints):
+            return {"students": students, "fixture_digest": digest, "endpoints": {
+                name: {"queries": [queries], "ms_median": ms} for name, (queries, ms) in endpoints.items()}}
+
+        before = {"source_revision": "base", "sizes": [
+            size(10, "same", student_list=(7, 4.0)), size(100, "old-fixture", student_list=(7, 5.0))]}
+        after = {"source_revision": "change", "sizes": [
+            size(10, "same", student_list=(5, 3.0), search_name=(6, 2.0)),
+            size(100, "new-fixture", student_list=(5, 3.0)), size(350, "any", student_list=(5, 3.0))]}
+        rows = comparison_markdown(before, after).splitlines()
+        self.assertIn("Before `base` → after `change`.", rows)
+        self.assertIn("| 10 | `student_list` | 7 | 5 | 4.0 | 3.0 |", rows)
+        self.assertIn("| 10 | `search_name` | not measured | 6 | | 2.0 |", rows)
+        self.assertIn("| 100 | not comparable: different fixture digest | | | | |", rows)
+        self.assertIn("| 350 | not comparable: size not in the baseline | | | | |", rows)
+        self.assertEqual(len([row for row in rows if row.startswith("| 1") or row.startswith("| 3")]), 4)
+
 
 class ToolRunTests(SimpleTestCase):
     """Run the tools as an operator would, in a separate process."""
@@ -214,7 +252,7 @@ class ToolRunTests(SimpleTestCase):
             self.assertEqual(second.returncode, 0, second.stderr)
             comparison = (base / "after" / "comparison.md").read_text()
         self.assertRegex(comparison, r"\| 4 \| `student_list` \| \d+ \| \d+ \|")
-        self.assertIn("| 5 | not comparable: different fixture digest |", comparison)
+        self.assertIn("| 5 | not comparable: size not in the baseline |", comparison)
 
     def test_unknown_endpoint_names_are_rejected(self):
         completed = subprocess.run(
@@ -240,3 +278,100 @@ class ToolRunTests(SimpleTestCase):
             self.assertIsInstance(table["logical_payload_bytes"], int)
             if inventory["dbstat_available"]:
                 self.assertGreaterEqual(table["table_pages"], 1)
+
+
+class ToolGuardTests(SimpleTestCase):
+    """Refusals and aborts leave no measurement behind."""
+
+    def tool(self, script, *arguments, before_get=None, cwd=None):
+        """Run a tool in a separate process; ``before_get`` is Python run inside Client.get."""
+        env = {key: value for key, value in os.environ.items() if key != "DJANGO_SETTINGS_MODULE"}
+        code = ["import runpy, sys", f"sys.argv = {[str(script), *map(str, arguments)]!r}"]
+        if before_get:
+            code += ["import django.test", "real_get = django.test.Client.get",
+                     "def get(self, path, *args, **kwargs):",
+                     *("    " + line for line in before_get.splitlines()),
+                     "django.test.Client.get = get"]
+        code.append(f"runpy.run_path({str(script)!r}, run_name='__main__')")
+        return subprocess.run([sys.executable, "-c", "\n".join(code)], cwd=cwd or tempfile.gettempdir(),
+                              env=env, capture_output=True, text=True, timeout=300)
+
+    def test_invalid_arguments_are_refused_before_any_work(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output, kept = Path(temporary) / "out", Path(temporary) / "kept"
+            kept.mkdir()
+            cases = {
+                ("--sizes", "0"): "sizes and --repeat must be positive",
+                ("--repeat", "0"): "sizes and --repeat must be positive",
+                ("--warmup", "-1"): "--warmup non-negative",
+                ("--keep-databases", kept): "--keep-databases must name a new directory",
+            }
+            for arguments, message in cases.items():
+                with self.subTest(arguments=arguments):
+                    completed = self.tool(TOOLS / "measure_performance.py", *arguments, "--output-dir", output)
+                    self.assertEqual(completed.returncode, 2)
+                    self.assertIn(message, completed.stderr)
+                    self.assertFalse(output.exists())
+            completed = self.tool(TOOLS / "measure_schema.py", "--recipe", "perf", "--students", "0",
+                                  "--output-dir", output)
+            self.assertEqual(completed.returncode, 2)
+            self.assertIn("--students must be positive", completed.stderr)
+            self.assertFalse(output.exists())
+
+    def test_a_changed_fixture_discards_the_results(self):
+        changes = ("from core.models import Student\n"
+                   "Student.objects.filter(student_number='PERF0001').update(full_name='Changed')\n"
+                   "return real_get(self, path, *args, **kwargs)")
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "out"
+            completed = self.tool(TOOLS / "measure_performance.py", "--sizes", "3", "--warmup", "0",
+                                  "--repeat", "1", "--no-plans", "--endpoints", "student_list",
+                                  "--output-dir", output, before_get=changes)
+            self.assertEqual(completed.returncode, 1, completed.stderr)
+            self.assertIn("Fixture changed during measurement at 3 students; results discarded.",
+                          completed.stderr)
+            self.assertFalse(output.exists())
+
+    def test_a_gradebook_without_exactly_one_grade_form_stops_the_run(self):
+        hides_form = ("response = real_get(self, path, *args, **kwargs)\n"
+                      "response.content = response.content.replace(b'data-grade-form', b'data-other')\n"
+                      "return response")
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "out"
+            completed = self.tool(TOOLS / "measure_performance.py", "--sizes", "3", "--warmup", "0",
+                                  "--repeat", "1", "--no-plans", "--endpoints", "gradebook_post_unchanged",
+                                  "--output-dir", output, before_get=hides_form)
+            self.assertEqual(completed.returncode, 1, completed.stderr)
+            self.assertIn("Expected one grade form on the gradebook page, found 0.", completed.stderr)
+            self.assertFalse(output.exists())
+
+    def test_kept_databases_hold_the_measured_fixture(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as temporary:
+            output, kept = Path(temporary) / "out", Path(temporary) / "kept"
+            completed = self.tool(TOOLS / "measure_performance.py", "--sizes", "3", "--warmup", "0",
+                                  "--repeat", "1", "--no-plans", "--endpoints", "student_list",
+                                  "--keep-databases", kept, "--output-dir", output)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual([path.name for path in kept.iterdir()], ["fixture-3.sqlite3"])
+            copy = sqlite3.connect(f"file:{kept / 'fixture-3.sqlite3'}?mode=ro", uri=True)
+            try:
+                numbers = [row[0] for row in copy.execute(
+                    "SELECT student_number FROM core_student ORDER BY student_number")]
+                usable = copy.execute("SELECT COUNT(*) FROM auth_user WHERE password NOT LIKE '!%'").fetchone()[0]
+            finally:
+                copy.close()
+            self.assertEqual(numbers, ["PERF0001", "PERF0002", "PERF0003"])
+            self.assertEqual(usable, 0)
+
+    def test_schema_tool_measures_the_performance_fixture(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "out"
+            completed = self.tool(TOOLS / "measure_schema.py", "--recipe", "perf", "--students", "10",
+                                  "--output-dir", output)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            inventory = json.loads((output / "schema_inventory.json").read_text())
+        self.assertEqual(inventory["fixture_digest"], DIGEST_10_V1)
+        self.assertIn("core.perf_fixture.build_fixture(10) v1", inventory["recipe"])
+        rows = {table["table"]: table["row_count"] for table in inventory["tables"]}
+        self.assertEqual(rows["core_student"], 10)
