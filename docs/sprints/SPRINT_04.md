@@ -6,7 +6,8 @@ All four issues (#46–49) closed, delivering **21/21 points, velocity 21 and ze
 carryover**. The [integrated application](https://github.com/TugraDuygulu/gnosis/actions/runs/47661322080)
 passed 232 tests with no expected failures. Reviewers agreed to follow changed
 navigation to its actual destination and verify keyboard behavior where relevant.
-The meeting report supplied no individual feedback or named improvement owner.
+Each reviewer owns that check for the changes they review. The project leader
+confirmed the shared responsibility and closed the Sprint 3 record on 7 December.
 
 ## Goal and original commitment
 
@@ -41,8 +42,8 @@ on **34 points with zero incoming carryover**.
    #78 and #79. Capture the revision, fixture and observed SQLite behavior for
    the [academic requirements checklist](../reports/academic-requirements.md).
 
-The [control issue](https://github.com/TugraDuygulu/gnosis/issues/35) distinguishes
-confirmed timing from proposed handoffs, dates and reviewers. The
+The [control issue](https://github.com/TugraDuygulu/gnosis/issues/35) records
+the approved handoffs and target dates. Omar reviews #78 and Emir reviews #79. The
 [Project](https://github.com/users/TugraDuygulu/projects/1/views/2) holds live
 assignments and status. The team will continue discussing a distinctive new
 feature. It has selected no feature or estimate for the 34-point commitment.
