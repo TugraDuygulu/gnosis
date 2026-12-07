@@ -1,0 +1,2800 @@
+{
+  "measured_at_utc": "2026-12-07T17:44:54+00:00",
+  "source_revision": "26c4d32acdd1c91738245297b8b5088555adab3c",
+  "recipe": [
+    "migrate",
+    "seed_pilot (once)"
+  ],
+  "fixture_digest": null,
+  "runtime": {
+    "python": "3.14.6",
+    "django": "6.1.2",
+    "sqlite": "3.53.1",
+    "os": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39"
+  },
+  "application_models": 16,
+  "tables_by_scope": {
+    "application": 16,
+    "Django infrastructure": 10,
+    "SQLite internal": 1
+  },
+  "applied_core_migrations": [
+    "0001_initial",
+    "0002_student_coursecurriculum",
+    "0003_courseoffering_enrollment_and_more",
+    "0004_assessment_grade_learningoutcome",
+    "0005_assessmentlomapping",
+    "0006_poframework_programoutcome_lopomapping_and_more",
+    "0007_courseoffering_po_framework",
+    "0008_coursepocontribution",
+    "0009_assessment_positive_assessment_max_score",
+    "0010_academic_accounts",
+    "0011_grade_import_receipt"
+  ],
+  "integrity_check": "ok",
+  "foreign_key_check": [],
+  "database_file_bytes": 368640,
+  "source_sha256": {
+    "core/models.py": "aca1e3da8912c51fa4cb16af5debb3ce0a1d4b950b98f24df9d73bfeb7989b4e",
+    "core/perf_fixture.py": "8abf694e0fd4c8a4c91f12724a05f7648eecd9a555815b6275253d0e310938d0",
+    "core/management/commands/seed_pilot.py": "b916cdf76c97b2ec49a4e5eab31205aef15a0d84027f9099feedec3223a50ff9",
+    "core/migrations/0001_initial.py": "cebce2cbcd09b90bd58d4010aae3ee020ffd9a2659a39fbda0a6ea13c4e6ccbf",
+    "core/migrations/0002_student_coursecurriculum.py": "6d76c91dad2a538f88231eb3cf60ae6799e57e8cff90abe04ab6487c95782ff7",
+    "core/migrations/0003_courseoffering_enrollment_and_more.py": "6f2a77b00cbf6cdd3ab995cfc0a6b13bcc40e9877dbeb92eba1d0c73cde5d993",
+    "core/migrations/0004_assessment_grade_learningoutcome.py": "9adcc931c1aecfb37943039c7ed063e45e158521b81e0cd28f477b149c44af24",
+    "core/migrations/0005_assessmentlomapping.py": "c3f0480c209a9fc01b030b2e2f8e1ee0771b3d68be3b635aab12efb07ce2c167",
+    "core/migrations/0006_poframework_programoutcome_lopomapping_and_more.py": "4af631c92542c9b526335b76a667cd061bac6cdb17c0837cbe541e26a7f02f15",
+    "core/migrations/0007_courseoffering_po_framework.py": "77787dbef60d4b879b938b352f9e98816bfb453e05b44bda6ffac071a8f6feac",
+    "core/migrations/0008_coursepocontribution.py": "d6651dd56cfb5c1a451a9442ae70090c0788d3c762535d30dbff8dcd72472ab8",
+    "core/migrations/0009_assessment_positive_assessment_max_score.py": "ed8b9be11918f7a86b4ddc09d867b8691aa746e0ff7982ed4795477f9b5e7881",
+    "core/migrations/0010_academic_accounts.py": "ee14a80130ac763f7264db842f0b268c1ace6d29e76dd5747c13a317899999f5",
+    "core/migrations/0011_grade_import_receipt.py": "a7d0b4505948f6ed1d450294f44d9833232f4cea358fe16a61644805c0cfdf78",
+    "core/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core/services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core/services/lo_calculator.py": "6a1b8cc0dd2ae7971ada7ad23ab4e87d1778d1e593767eae89a39df46f781ecf",
+    "core/services/po_calculator.py": "ab3fcb18a7a38b6961cce458eb814ccffd5b788c9dbf4e8c18f355cd5aecb111",
+    "core/services/student_po_calculator.py": "2b46516823d5aca8b6e4ffe93784d6310ea3bab9a154c7ee5cfeb73fd53cd471"
+  },
+  "calculation_trace": {
+    "PILOT311.LO1": {
+      "score": "86.0",
+      "coverage": "100",
+      "status": "complete"
+    },
+    "PILOT311.LO2": {
+      "score": "82.85714285714285714285714286",
+      "coverage": "100",
+      "status": "complete"
+    },
+    "PILOT311.PO2": {
+      "score": "84.95238095238095238095238097",
+      "coverage": "100",
+      "status": "complete"
+    },
+    "PILOT321.LO1": {
+      "score": "0",
+      "coverage": "100",
+      "status": "complete"
+    },
+    "PILOT321.LO2": {
+      "score": null,
+      "coverage": "0E+2",
+      "status": "no_data"
+    },
+    "PILOT321.PO2": {
+      "score": "0",
+      "coverage": "66.66666666666666666666666667",
+      "status": "provisional"
+    },
+    "student.PO2": {
+      "score": "60.6802721088435374149659864",
+      "coverage": "87.50000000000000000000000000",
+      "status": "provisional"
+    }
+  },
+  "pragmas": {
+    "page_size": 4096,
+    "page_count": 90,
+    "freelist_count": 0,
+    "journal_mode": "delete",
+    "foreign_keys": 1
+  },
+  "dbstat_available": true,
+  "dbstat_reader": {
+    "engine": "Python sqlite3",
+    "version": "3.53.1"
+  },
+  "dbstat_error": null,
+  "other_dbstat_objects": [
+    {
+      "name": "sqlite_schema",
+      "pages": 6,
+      "allocated_bytes": 24576,
+      "payload_bytes": 16994,
+      "unused_bytes": 7013
+    }
+  ],
+  "tables": [
+    {
+      "table": "auth_group",
+      "scope": "Django infrastructure",
+      "app_label": "auth",
+      "row_count": 0,
+      "column_count": 2,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "name"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 1,
+      "index_allocated_bytes": 4096,
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_auth_group_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "name"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"auth_group\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" varchar(150) NOT NULL UNIQUE)",
+      "foreign_keys": [],
+      "model": null
+    },
+    {
+      "table": "auth_group_permissions",
+      "scope": "Django infrastructure",
+      "app_label": "auth",
+      "row_count": 0,
+      "column_count": 3,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "group_id",
+        "permission_id"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "auth_group_permissions_permission_id_84c5c92e",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "permission_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "auth_group_permissions_group_id_b120cbf9",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "group_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "auth_group_permissions_group_id_permission_id_0cd325b0_uniq",
+          "unique": true,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "group_id",
+            "permission_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"auth_group_permissions\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"group_id\" integer NOT NULL REFERENCES \"auth_group\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"permission_id\" integer NOT NULL REFERENCES \"auth_permission\" (\"id\") DEFERRABLE INITIALLY DEFERRED)",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "auth_permission",
+          "from": "permission_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "auth_group",
+          "from": "group_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": null
+    },
+    {
+      "table": "auth_permission",
+      "scope": "Django infrastructure",
+      "app_label": "auth",
+      "row_count": 88,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "content_type_id",
+        "codename",
+        "name"
+      ],
+      "logical_payload_bytes": 4732,
+      "record_payload_bytes": 3848,
+      "table_pages": 3,
+      "table_allocated_bytes": 12288,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "auth_permission_content_type_id_2f476e4b",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "content_type_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "auth_permission_content_type_id_codename_01ab375a_uniq",
+          "unique": true,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "content_type_id",
+            "codename"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"auth_permission\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"content_type_id\" integer NOT NULL REFERENCES \"django_content_type\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"codename\" varchar(100) NOT NULL, \"name\" varchar(255) NOT NULL)",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "django_content_type",
+          "from": "content_type_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": null
+    },
+    {
+      "table": "auth_user",
+      "scope": "Django infrastructure",
+      "app_label": "auth",
+      "row_count": 0,
+      "column_count": 11,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "password",
+        "last_login",
+        "is_superuser",
+        "username",
+        "last_name",
+        "email",
+        "is_staff",
+        "is_active",
+        "date_joined",
+        "first_name"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 1,
+      "index_allocated_bytes": 4096,
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_auth_user_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "username"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"auth_user\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"password\" varchar(128) NOT NULL, \"last_login\" datetime NULL, \"is_superuser\" bool NOT NULL, \"username\" varchar(150) NOT NULL UNIQUE, \"last_name\" varchar(150) NOT NULL, \"email\" varchar(254) NOT NULL, \"is_staff\" bool NOT NULL, \"is_active\" bool NOT NULL, \"date_joined\" datetime NOT NULL, \"first_name\" varchar(150) NOT NULL)",
+      "foreign_keys": [],
+      "model": null
+    },
+    {
+      "table": "auth_user_groups",
+      "scope": "Django infrastructure",
+      "app_label": "auth",
+      "row_count": 0,
+      "column_count": 3,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "user_id",
+        "group_id"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "auth_user_groups_group_id_97559544",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "group_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "auth_user_groups_user_id_6a12ed8b",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "user_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "auth_user_groups_user_id_group_id_94350c0c_uniq",
+          "unique": true,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "user_id",
+            "group_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"auth_user_groups\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"user_id\" integer NOT NULL REFERENCES \"auth_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"group_id\" integer NOT NULL REFERENCES \"auth_group\" (\"id\") DEFERRABLE INITIALLY DEFERRED)",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "auth_group",
+          "from": "group_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "auth_user",
+          "from": "user_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": null
+    },
+    {
+      "table": "auth_user_user_permissions",
+      "scope": "Django infrastructure",
+      "app_label": "auth",
+      "row_count": 0,
+      "column_count": 3,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "user_id",
+        "permission_id"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "auth_user_user_permissions_permission_id_1fbb5f2c",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "permission_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "auth_user_user_permissions_user_id_a95ead1b",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "user_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "auth_user_user_permissions_user_id_permission_id_14a6b632_uniq",
+          "unique": true,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "user_id",
+            "permission_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"auth_user_user_permissions\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"user_id\" integer NOT NULL REFERENCES \"auth_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"permission_id\" integer NOT NULL REFERENCES \"auth_permission\" (\"id\") DEFERRABLE INITIALLY DEFERRED)",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "auth_permission",
+          "from": "permission_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "auth_user",
+          "from": "user_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": null
+    },
+    {
+      "table": "core_assessment",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 4,
+      "column_count": 5,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "name",
+        "max_score",
+        "course_grade_weight",
+        "offering_id"
+      ],
+      "logical_payload_bytes": 152,
+      "record_payload_bytes": 58,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 1,
+      "index_allocated_bytes": 4096,
+      "indexes": [
+        {
+          "name": "core_assessment_offering_id_3e279ed1",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "offering_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_assessment\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" varchar(100) NOT NULL, \"max_score\" decimal NOT NULL, \"course_grade_weight\" decimal NOT NULL, \"offering_id\" bigint NOT NULL REFERENCES \"core_courseoffering\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"positive_assessment_max_score\" CHECK (\"max_score\" > '0'))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_courseoffering",
+          "from": "offering_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "Assessment",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "offering",
+          "column": "offering_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_courseoffering",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 100,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "max_score",
+          "column": "max_score",
+          "django_type": "DecimalField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": 7,
+          "decimal_places": 2,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "course_grade_weight",
+          "column": "course_grade_weight",
+          "django_type": "DecimalField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": 5,
+          "decimal_places": 2,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": "0"
+        }
+      ]
+    },
+    {
+      "table": "core_assessmentlomapping",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 6,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "weight",
+        "assessment_id",
+        "learning_outcome_id"
+      ],
+      "logical_payload_bytes": 192,
+      "record_payload_bytes": 44,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "core_assessmentlomapping_learning_outcome_id_7c0a66b7",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "learning_outcome_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_assessmentlomapping_assessment_id_d56c4af7",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "assessment_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_assessmentlomapping_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "assessment_id",
+            "learning_outcome_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_assessmentlomapping\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"weight\" decimal NOT NULL, \"assessment_id\" bigint NOT NULL REFERENCES \"core_assessment\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"learning_outcome_id\" bigint NOT NULL REFERENCES \"core_learningoutcome\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_assessment_lo_mapping\" UNIQUE (\"assessment_id\", \"learning_outcome_id\"), CONSTRAINT \"positive_assessment_lo_weight\" CHECK (\"weight\" > '0'))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_learningoutcome",
+          "from": "learning_outcome_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "core_assessment",
+          "from": "assessment_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "AssessmentLOMapping",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "assessment",
+          "column": "assessment_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_assessment",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "learning_outcome",
+          "column": "learning_outcome_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_learningoutcome",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "weight",
+          "column": "weight",
+          "django_type": "DecimalField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": 5,
+          "decimal_places": 2,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_course",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 2,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "code",
+        "title",
+        "credits"
+      ],
+      "logical_payload_bytes": 116,
+      "record_payload_bytes": 96,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 1,
+      "index_allocated_bytes": 4096,
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_core_course_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "code"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_course\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"code\" varchar(20) NOT NULL UNIQUE, \"title\" varchar(200) NOT NULL, \"credits\" decimal NOT NULL)",
+      "foreign_keys": [],
+      "model": "Course",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "code",
+          "column": "code",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": true,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "title",
+          "column": "title",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 200,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "credits",
+          "column": "credits",
+          "django_type": "DecimalField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": 4,
+          "decimal_places": 1,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_coursecurriculum",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 2,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "version_number",
+        "status",
+        "course_id"
+      ],
+      "logical_payload_bytes": 58,
+      "record_payload_bytes": 21,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "core_coursecurriculum_course_id_18a1867e",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "course_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_coursecurriculum_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "course_id",
+            "version_number"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_coursecurriculum\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"version_number\" integer unsigned NOT NULL CHECK (\"version_number\" >= 0), \"status\" varchar(20) NOT NULL, \"course_id\" bigint NOT NULL REFERENCES \"core_course\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_course_curriculum_version\" UNIQUE (\"course_id\", \"version_number\"))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_course",
+          "from": "course_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "CourseCurriculum",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "course",
+          "column": "course_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_course",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "version_number",
+          "column": "version_number",
+          "django_type": "PositiveIntegerField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": "draft"
+        }
+      ]
+    },
+    {
+      "table": "core_courseoffering",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 2,
+      "column_count": 9,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "year",
+        "term",
+        "section",
+        "status",
+        "course_id",
+        "curriculum_id",
+        "instructor_id",
+        "po_framework_id"
+      ],
+      "logical_payload_bytes": 124,
+      "record_payload_bytes": 54,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 5,
+      "index_allocated_bytes": 20480,
+      "indexes": [
+        {
+          "name": "core_courseoffering_po_framework_id_9729f169",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "po_framework_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_courseoffering_instructor_id_7a8603ff",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "instructor_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_courseoffering_curriculum_id_f20e5d4e",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "curriculum_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_courseoffering_course_id_17cf7317",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "course_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_courseoffering_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "course_id",
+            "year",
+            "term",
+            "section"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_courseoffering\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"year\" integer unsigned NOT NULL CHECK (\"year\" >= 0), \"term\" varchar(20) NOT NULL, \"section\" varchar(10) NOT NULL, \"status\" varchar(20) NOT NULL, \"course_id\" bigint NOT NULL REFERENCES \"core_course\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"curriculum_id\" bigint NOT NULL REFERENCES \"core_coursecurriculum\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"instructor_id\" bigint NOT NULL REFERENCES \"core_instructor\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"po_framework_id\" bigint NULL REFERENCES \"core_poframework\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_course_offering\" UNIQUE (\"course_id\", \"year\", \"term\", \"section\"))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_poframework",
+          "from": "po_framework_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "core_instructor",
+          "from": "instructor_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 2,
+          "seq": 0,
+          "table": "core_coursecurriculum",
+          "from": "curriculum_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 3,
+          "seq": 0,
+          "table": "core_course",
+          "from": "course_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "CourseOffering",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "course",
+          "column": "course_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_course",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "curriculum",
+          "column": "curriculum_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_coursecurriculum",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "instructor",
+          "column": "instructor_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_instructor",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "po_framework",
+          "column": "po_framework_id",
+          "django_type": "ForeignKey",
+          "null": true,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_poframework",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "year",
+          "column": "year",
+          "django_type": "PositiveIntegerField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "term",
+          "column": "term",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "section",
+          "column": "section",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 10,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": "1"
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": "draft"
+        }
+      ]
+    },
+    {
+      "table": "core_coursepocontribution",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 5,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "weight",
+        "curriculum_id",
+        "program_outcome_id"
+      ],
+      "logical_payload_bytes": 160,
+      "record_payload_bytes": 38,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "core_coursepocontribution_program_outcome_id_67c6910c",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "program_outcome_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_coursepocontribution_curriculum_id_df1bff12",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "curriculum_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_coursepocontribution_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "curriculum_id",
+            "program_outcome_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_coursepocontribution\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"weight\" smallint unsigned NOT NULL CHECK (\"weight\" >= 0), \"curriculum_id\" bigint NOT NULL REFERENCES \"core_coursecurriculum\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"program_outcome_id\" bigint NOT NULL REFERENCES \"core_programoutcome\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_course_po_contribution\" UNIQUE (\"curriculum_id\", \"program_outcome_id\"), CONSTRAINT \"course_po_weight_between_1_and_5\" CHECK ((\"weight\" >= 1 AND \"weight\" <= 5)))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_programoutcome",
+          "from": "program_outcome_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "core_coursecurriculum",
+          "from": "curriculum_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "CoursePOContribution",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "curriculum",
+          "column": "curriculum_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_coursecurriculum",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "program_outcome",
+          "column": "program_outcome_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_programoutcome",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "weight",
+          "column": "weight",
+          "django_type": "PositiveSmallIntegerField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_enrollment",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 4,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "status",
+        "offering_id",
+        "student_id"
+      ],
+      "logical_payload_bytes": 120,
+      "record_payload_bytes": 48,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "core_enrollment_student_id_e42e49b3",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "student_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_enrollment_offering_id_3bc3e4fc",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "offering_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_enrollment_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "student_id",
+            "offering_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_enrollment\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"status\" varchar(20) NOT NULL, \"offering_id\" bigint NOT NULL REFERENCES \"core_courseoffering\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"student_id\" bigint NOT NULL REFERENCES \"core_student\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_student_enrollment\" UNIQUE (\"student_id\", \"offering_id\"))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_student",
+          "from": "student_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "core_courseoffering",
+          "from": "offering_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "Enrollment",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "student",
+          "column": "student_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_student",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "offering",
+          "column": "offering_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_courseoffering",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": "active"
+        }
+      ]
+    },
+    {
+      "table": "core_grade",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 8,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "score",
+        "assessment_id",
+        "enrollment_id"
+      ],
+      "logical_payload_bytes": 240,
+      "record_payload_bytes": 57,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "core_grade_enrollment_id_022947b3",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "enrollment_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_grade_assessment_id_aa4db391",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "assessment_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_grade_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "enrollment_id",
+            "assessment_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_grade\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"score\" decimal NULL, \"assessment_id\" bigint NOT NULL REFERENCES \"core_assessment\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"enrollment_id\" bigint NOT NULL REFERENCES \"core_enrollment\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_enrollment_assessment_grade\" UNIQUE (\"enrollment_id\", \"assessment_id\"))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_enrollment",
+          "from": "enrollment_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "core_assessment",
+          "from": "assessment_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "Grade",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "enrollment",
+          "column": "enrollment_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_enrollment",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "assessment",
+          "column": "assessment_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_assessment",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "score",
+          "column": "score",
+          "django_type": "DecimalField",
+          "null": true,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": 7,
+          "decimal_places": 2,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_gradeimportreceipt",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 0,
+      "column_count": 2,
+      "hidden_columns": [],
+      "columns": [
+        "nonce",
+        "confirmed_at"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 1,
+      "index_allocated_bytes": 4096,
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_core_gradeimportreceipt_1",
+          "unique": true,
+          "origin": "pk",
+          "partial": false,
+          "columns": [
+            "nonce"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_gradeimportreceipt\" (\"nonce\" char(32) NOT NULL PRIMARY KEY, \"confirmed_at\" datetime NOT NULL)",
+      "foreign_keys": [],
+      "model": "GradeImportReceipt",
+      "fields": [
+        {
+          "name": "nonce",
+          "column": "nonce",
+          "django_type": "UUIDField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": 32,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "confirmed_at",
+          "column": "confirmed_at",
+          "django_type": "DateTimeField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_instructor",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 1,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "full_name",
+        "email",
+        "user_id"
+      ],
+      "logical_payload_bytes": 66,
+      "record_payload_bytes": 63,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_core_instructor_2",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "user_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_instructor_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "email"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_instructor\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"full_name\" varchar(200) NOT NULL, \"email\" varchar(254) NOT NULL UNIQUE, \"user_id\" integer NULL UNIQUE REFERENCES \"auth_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED)",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "auth_user",
+          "from": "user_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "Instructor",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "django_type": "OneToOneField",
+          "null": true,
+          "primary_key": false,
+          "unique": true,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "auth_user",
+          "on_delete": "SET_NULL",
+          "python_default": null
+        },
+        {
+          "name": "full_name",
+          "column": "full_name",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 200,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "email",
+          "column": "email",
+          "django_type": "EmailField",
+          "null": false,
+          "primary_key": false,
+          "unique": true,
+          "db_index": false,
+          "max_length": 254,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_learningoutcome",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 4,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "code",
+        "description",
+        "curriculum_id"
+      ],
+      "logical_payload_bytes": 266,
+      "record_payload_bytes": 224,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "core_learningoutcome_curriculum_id_856a4c62",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "curriculum_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_learningoutcome_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "curriculum_id",
+            "code"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_learningoutcome\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"code\" varchar(20) NOT NULL, \"description\" text NOT NULL, \"curriculum_id\" bigint NOT NULL REFERENCES \"core_coursecurriculum\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_learning_outcome_per_curriculum\" UNIQUE (\"curriculum_id\", \"code\"))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_coursecurriculum",
+          "from": "curriculum_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "LearningOutcome",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "curriculum",
+          "column": "curriculum_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_coursecurriculum",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "code",
+          "column": "code",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "description",
+          "column": "description",
+          "django_type": "TextField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_lopomapping",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 7,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "strength",
+        "learning_outcome_id",
+        "program_outcome_id"
+      ],
+      "logical_payload_bytes": 224,
+      "record_payload_bytes": 53,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "core_lopomapping_program_outcome_id_757c9376",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "program_outcome_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "core_lopomapping_learning_outcome_id_40bbe6c3",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "learning_outcome_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_lopomapping_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "learning_outcome_id",
+            "program_outcome_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_lopomapping\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"strength\" smallint unsigned NOT NULL CHECK (\"strength\" >= 0), \"learning_outcome_id\" bigint NOT NULL REFERENCES \"core_learningoutcome\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"program_outcome_id\" bigint NOT NULL REFERENCES \"core_programoutcome\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_lo_po_mapping\" UNIQUE (\"learning_outcome_id\", \"program_outcome_id\"), CONSTRAINT \"lo_po_strength_between_1_and_5\" CHECK ((\"strength\" >= 1 AND \"strength\" <= 5)))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_programoutcome",
+          "from": "program_outcome_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "core_learningoutcome",
+          "from": "learning_outcome_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "LOPOMapping",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "learning_outcome",
+          "column": "learning_outcome_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_learningoutcome",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "program_outcome",
+          "column": "program_outcome_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_programoutcome",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "strength",
+          "column": "strength",
+          "django_type": "PositiveSmallIntegerField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_poframework",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 1,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "version_number",
+        "status",
+        "program_id"
+      ],
+      "logical_payload_bytes": 29,
+      "record_payload_bytes": 10,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "core_poframework_program_id_867444d4",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "program_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_poframework_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "program_id",
+            "version_number"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_poframework\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"version_number\" integer unsigned NOT NULL CHECK (\"version_number\" >= 0), \"status\" varchar(20) NOT NULL, \"program_id\" bigint NOT NULL REFERENCES \"core_program\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_program_po_framework_version\" UNIQUE (\"program_id\", \"version_number\"))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_program",
+          "from": "program_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "POFramework",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "program",
+          "column": "program_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_program",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "version_number",
+          "column": "version_number",
+          "django_type": "PositiveIntegerField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "status",
+          "column": "status",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": "draft"
+        }
+      ]
+    },
+    {
+      "table": "core_program",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 1,
+      "column_count": 3,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "code",
+        "name"
+      ],
+      "logical_payload_bytes": 49,
+      "record_payload_bytes": 45,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 1,
+      "index_allocated_bytes": 4096,
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_core_program_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "code"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_program\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"code\" varchar(20) NOT NULL UNIQUE, \"name\" varchar(200) NOT NULL)",
+      "foreign_keys": [],
+      "model": "Program",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "code",
+          "column": "code",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": true,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "name",
+          "column": "name",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 200,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_programoutcome",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 11,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "code",
+        "description",
+        "framework_id"
+      ],
+      "logical_payload_bytes": 2335,
+      "record_payload_bytes": 2225,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "core_programoutcome_framework_id_e5357323",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "framework_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_programoutcome_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "framework_id",
+            "code"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_programoutcome\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"code\" varchar(20) NOT NULL, \"description\" text NOT NULL, \"framework_id\" bigint NOT NULL REFERENCES \"core_poframework\" (\"id\") DEFERRABLE INITIALLY DEFERRED, CONSTRAINT \"unique_program_outcome_code_per_framework\" UNIQUE (\"framework_id\", \"code\"))",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "core_poframework",
+          "from": "framework_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "ProgramOutcome",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "framework",
+          "column": "framework_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_poframework",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "code",
+          "column": "code",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "description",
+          "column": "description",
+          "django_type": "TextField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "core_student",
+      "scope": "application",
+      "app_label": "core",
+      "row_count": 2,
+      "column_count": 5,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "student_number",
+        "full_name",
+        "program_id",
+        "user_id"
+      ],
+      "logical_payload_bytes": 78,
+      "record_payload_bytes": 58,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 3,
+      "index_allocated_bytes": 12288,
+      "indexes": [
+        {
+          "name": "core_student_program_id_4836c078",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "program_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_student_2",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "user_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_core_student_1",
+          "unique": true,
+          "origin": "u",
+          "partial": false,
+          "columns": [
+            "student_number"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"core_student\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"student_number\" varchar(20) NOT NULL UNIQUE, \"full_name\" varchar(200) NOT NULL, \"program_id\" bigint NOT NULL REFERENCES \"core_program\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"user_id\" integer NULL UNIQUE REFERENCES \"auth_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED)",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "auth_user",
+          "from": "user_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "core_program",
+          "from": "program_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": "Student",
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "django_type": "BigAutoField",
+          "null": false,
+          "primary_key": true,
+          "unique": true,
+          "db_index": false,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "django_type": "OneToOneField",
+          "null": true,
+          "primary_key": false,
+          "unique": true,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "auth_user",
+          "on_delete": "SET_NULL",
+          "python_default": null
+        },
+        {
+          "name": "program",
+          "column": "program_id",
+          "django_type": "ForeignKey",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": true,
+          "max_length": null,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": "core_program",
+          "on_delete": "PROTECT",
+          "python_default": null
+        },
+        {
+          "name": "student_number",
+          "column": "student_number",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": true,
+          "db_index": false,
+          "max_length": 20,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        },
+        {
+          "name": "full_name",
+          "column": "full_name",
+          "django_type": "CharField",
+          "null": false,
+          "primary_key": false,
+          "unique": false,
+          "db_index": false,
+          "max_length": 200,
+          "max_digits": null,
+          "decimal_places": null,
+          "related_table": null,
+          "on_delete": null,
+          "python_default": null
+        }
+      ]
+    },
+    {
+      "table": "django_admin_log",
+      "scope": "Django infrastructure",
+      "app_label": "admin",
+      "row_count": 0,
+      "column_count": 8,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "object_id",
+        "object_repr",
+        "action_flag",
+        "change_message",
+        "content_type_id",
+        "user_id",
+        "action_time"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "django_admin_log_user_id_c564eba6",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "user_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "django_admin_log_content_type_id_c4bce8eb",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "content_type_id"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"django_admin_log\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"object_id\" text NULL, \"object_repr\" varchar(200) NOT NULL, \"action_flag\" smallint unsigned NOT NULL CHECK (\"action_flag\" >= 0), \"change_message\" text NOT NULL, \"content_type_id\" integer NULL REFERENCES \"django_content_type\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"user_id\" integer NOT NULL REFERENCES \"auth_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED, \"action_time\" datetime NOT NULL)",
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "auth_user",
+          "from": "user_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "django_content_type",
+          "from": "content_type_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "model": null
+    },
+    {
+      "table": "django_content_type",
+      "scope": "Django infrastructure",
+      "app_label": "contenttypes",
+      "row_count": 22,
+      "column_count": 3,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "app_label",
+        "model"
+      ],
+      "logical_payload_bytes": 515,
+      "record_payload_bytes": 427,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 1,
+      "index_allocated_bytes": 4096,
+      "indexes": [
+        {
+          "name": "django_content_type_app_label_model_76bd3d3b_uniq",
+          "unique": true,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "app_label",
+            "model"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"django_content_type\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"app_label\" varchar(100) NOT NULL, \"model\" varchar(100) NOT NULL)",
+      "foreign_keys": [],
+      "model": null
+    },
+    {
+      "table": "django_migrations",
+      "scope": "Django infrastructure",
+      "app_label": null,
+      "row_count": 29,
+      "column_count": 4,
+      "hidden_columns": [],
+      "columns": [
+        "id",
+        "app",
+        "name",
+        "applied"
+      ],
+      "logical_payload_bytes": 1978,
+      "record_payload_bytes": 1891,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 0,
+      "index_allocated_bytes": 0,
+      "indexes": [],
+      "ddl": "CREATE TABLE \"django_migrations\" (\"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT, \"app\" varchar(255) NOT NULL, \"name\" varchar(255) NOT NULL, \"applied\" datetime NOT NULL)",
+      "foreign_keys": [],
+      "model": null
+    },
+    {
+      "table": "django_session",
+      "scope": "Django infrastructure",
+      "app_label": "sessions",
+      "row_count": 0,
+      "column_count": 3,
+      "hidden_columns": [],
+      "columns": [
+        "session_key",
+        "session_data",
+        "expire_date"
+      ],
+      "logical_payload_bytes": 0,
+      "record_payload_bytes": 0,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 2,
+      "index_allocated_bytes": 8192,
+      "indexes": [
+        {
+          "name": "django_session_expire_date_a5c62663",
+          "unique": false,
+          "origin": "c",
+          "partial": false,
+          "columns": [
+            "expire_date"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        },
+        {
+          "name": "sqlite_autoindex_django_session_1",
+          "unique": true,
+          "origin": "pk",
+          "partial": false,
+          "columns": [
+            "session_key"
+          ],
+          "pages": 1,
+          "allocated_bytes": 4096
+        }
+      ],
+      "ddl": "CREATE TABLE \"django_session\" (\"session_key\" varchar(40) NOT NULL PRIMARY KEY, \"session_data\" text NOT NULL, \"expire_date\" datetime NOT NULL)",
+      "foreign_keys": [],
+      "model": null
+    },
+    {
+      "table": "sqlite_sequence",
+      "scope": "SQLite internal",
+      "app_label": null,
+      "row_count": 21,
+      "column_count": 2,
+      "hidden_columns": [],
+      "columns": [
+        "name",
+        "seq"
+      ],
+      "logical_payload_bytes": 504,
+      "record_payload_bytes": 414,
+      "table_pages": 1,
+      "table_allocated_bytes": 4096,
+      "index_pages": 0,
+      "index_allocated_bytes": 0,
+      "indexes": [],
+      "ddl": "CREATE TABLE sqlite_sequence(name,seq)",
+      "foreign_keys": [],
+      "model": null
+    }
+  ]
+}
