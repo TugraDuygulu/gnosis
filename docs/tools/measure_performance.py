@@ -325,6 +325,16 @@ def tables_markdown(result):
     return "\n".join(out)
 
 
+def compact(result):
+    """What --compare needs: counts, statuses, times and digests. Plans and tables live in the Markdown."""
+    keep = ("method", "expected_status", "statuses", "queries", "ms_min", "ms_median", "ms_max",
+            "response_bytes", "submitted_fields")
+    return {**{key: value for key, value in result.items() if key != "sizes"}, "sizes": [
+        {"students": r["students"], "fixture_digest": r["fixture_digest"], "ids": r["ids"],
+         "endpoints": {name: {key: e[key] for key in keep if key in e} for name, e in r["endpoints"].items()}}
+        for r in result["sizes"]]}
+
+
 def comparison_markdown(before, after):
     out = ["# Before/after comparison", "",
            f"Before `{before['source_revision']}` → after `{after['source_revision']}`.", ""]
@@ -356,6 +366,8 @@ def main(argv=None):
     parser.add_argument("--keep-databases", type=Path,
                         help="New directory that receives a copy of each fixture database.")
     parser.add_argument("--compare", type=Path, help="Earlier performance.json to compare against.")
+    parser.add_argument("--details", action="store_true",
+                        help="Also write details.json with every run, statement template, plan and table.")
     parser.add_argument("--source-ref", help="Explicit source revision when measuring a source-only copy.")
     args = parser.parse_args(argv)
     if args.output_dir.exists():
@@ -390,7 +402,9 @@ def main(argv=None):
         "limits": limits(sizes), "sizes": sizes,
     }
     args.output_dir.mkdir(parents=True)
-    (args.output_dir / "performance.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    (args.output_dir / "performance.json").write_text(json.dumps(compact(result), indent=1, ensure_ascii=False) + "\n")
+    if args.details:
+        (args.output_dir / "details.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
     (args.output_dir / "performance.md").write_text(summary_markdown(result))
     (args.output_dir / "table_metrics.md").write_text(tables_markdown(result))
     if args.plans:
