@@ -1,0 +1,554 @@
+{
+ "measured_at_utc": "2026-12-07T18:09:19+00:00",
+ "source_revision": "26c4d32acdd1c91738245297b8b5088555adab3c",
+ "source_dirty": true,
+ "fixture_version": 1,
+ "tool_sha256": {
+  "core/perf_fixture.py": "8abf694e0fd4c8a4c91f12724a05f7648eecd9a555815b6275253d0e310938d0",
+  "docs/tools/measure_performance.py": "2829b48a23282a65bc2bf99f0308632605447c1e565544a991d6650b7158da7a",
+  "docs/tools/sqlite_inventory.py": "5ed962777d0ca227a785970ebdea8e30d9863b5711ecd5afcd8ee71fa418b98c"
+ },
+ "runtime": {
+  "python": "3.14.6",
+  "django": "6.1.2",
+  "sqlite": "3.53.1",
+  "os": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu_count": 2,
+  "client": "django.test.Client, in-process, DEBUG=False",
+  "timer": "time.perf_counter"
+ },
+ "warmup": 1,
+ "repeat": 5,
+ "limits": {
+  "DATA_UPLOAD_MAX_NUMBER_FIELDS": 1000,
+  "gradebook_fields_formula": "1 CSRF token + students × (assessments + 1 revision)",
+  "gradebook_max_students_one_submission_with_2_assessments": 333,
+  "report_MAX_STUDENTS": 500,
+  "report_MAX_OUTCOMES": 25,
+  "report_MAX_CELLS": 10000,
+  "report_MAX_SOURCE_PAIRS": 50000,
+  "largest_measured_class": 350
+ },
+ "sizes": [
+  {
+   "students": 10,
+   "fixture_digest": "968270a4bf3f5586d3623ddca9329d4f858db3f127263b89f44979d8bd592e62",
+   "ids": {
+    "framework": 1,
+    "offering": 1,
+    "first_student": 1,
+    "users": {
+     "administrator": 1,
+     "coordinator": 2,
+     "instructor": 3,
+     "student": 4
+    }
+   },
+   "endpoints": {
+    "overview_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      352
+     ],
+     "ms_min": 235.95,
+     "ms_median": 360.06,
+     "ms_max": 369.18,
+     "response_bytes": 66294
+    },
+    "overview_csv": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      344
+     ],
+     "ms_min": 263.91,
+     "ms_median": 339.56,
+     "ms_max": 346.42,
+     "response_bytes": 14279
+    },
+    "offering_report_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      217
+     ],
+     "ms_min": 104.9,
+     "ms_median": 108.33,
+     "ms_max": 123.17,
+     "response_bytes": 54752
+    },
+    "offering_report_csv": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      216
+     ],
+     "ms_min": 104.72,
+     "ms_median": 112.9,
+     "ms_max": 134.27,
+     "response_bytes": 14523
+    },
+    "student_report_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      56
+     ],
+     "ms_min": 35.49,
+     "ms_median": 36.23,
+     "ms_max": 46.39,
+     "response_bytes": 35643
+    },
+    "gradebook_get": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      28
+     ],
+     "ms_min": 24.72,
+     "ms_median": 27.05,
+     "ms_max": 33.35,
+     "response_bytes": 29411
+    },
+    "gradebook_post_unchanged": {
+     "method": "POST",
+     "expected_status": 302,
+     "statuses": [
+      302
+     ],
+     "queries": [
+      31
+     ],
+     "ms_min": 22.75,
+     "ms_median": 25.86,
+     "ms_max": 26.97,
+     "response_bytes": 0,
+     "submitted_fields": 31
+    },
+    "gradebook_post_one_change": {
+     "method": "POST",
+     "expected_status": 302,
+     "statuses": [
+      302
+     ],
+     "queries": [
+      45
+     ],
+     "ms_min": 30.95,
+     "ms_median": 32.03,
+     "ms_max": 36.38,
+     "response_bytes": 0,
+     "submitted_fields": 31
+    },
+    "student_list": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 7.6,
+     "ms_median": 8.41,
+     "ms_max": 9.25,
+     "response_bytes": 15352
+    },
+    "search_name": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 7.25,
+     "ms_median": 7.37,
+     "ms_max": 8.13,
+     "response_bytes": 8666
+    },
+    "search_number": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 6.03,
+     "ms_median": 6.59,
+     "ms_max": 6.74,
+     "response_bytes": 8662
+    }
+   }
+  },
+  {
+   "students": 100,
+   "fixture_digest": "2d0ff8eae26641b272ee71c61876b0257b866d3879733938f46d065e2098a7a2",
+   "ids": {
+    "framework": 1,
+    "offering": 1,
+    "first_student": 1,
+    "users": {
+     "administrator": 1,
+     "coordinator": 2,
+     "instructor": 3,
+     "student": 4
+    }
+   },
+   "endpoints": {
+    "overview_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      3322
+     ],
+     "ms_min": 2523.06,
+     "ms_median": 3080.47,
+     "ms_max": 3348.82,
+     "response_bytes": 478779
+    },
+    "overview_csv": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      3314
+     ],
+     "ms_min": 2367.55,
+     "ms_median": 2767.91,
+     "ms_max": 3058.95,
+     "response_bytes": 131269
+    },
+    "offering_report_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      2017
+     ],
+     "ms_min": 936.2,
+     "ms_median": 1018.15,
+     "ms_max": 1477.0,
+     "response_bytes": 382535
+    },
+    "offering_report_csv": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      2016
+     ],
+     "ms_min": 1165.79,
+     "ms_median": 1235.02,
+     "ms_max": 1398.07,
+     "response_bytes": 133496
+    },
+    "student_report_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      56
+     ],
+     "ms_min": 50.79,
+     "ms_median": 51.93,
+     "ms_max": 53.65,
+     "response_bytes": 35643
+    },
+    "gradebook_get": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      208
+     ],
+     "ms_min": 164.94,
+     "ms_median": 165.94,
+     "ms_max": 172.16,
+     "response_bytes": 221279
+    },
+    "gradebook_post_unchanged": {
+     "method": "POST",
+     "expected_status": 302,
+     "statuses": [
+      302
+     ],
+     "queries": [
+      211
+     ],
+     "ms_min": 111.59,
+     "ms_median": 112.81,
+     "ms_max": 120.29,
+     "response_bytes": 0,
+     "submitted_fields": 301
+    },
+    "gradebook_post_one_change": {
+     "method": "POST",
+     "expected_status": 302,
+     "statuses": [
+      302
+     ],
+     "queries": [
+      225
+     ],
+     "ms_min": 118.09,
+     "ms_median": 121.1,
+     "ms_max": 127.02,
+     "response_bytes": 0,
+     "submitted_fields": 301
+    },
+    "student_list": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 15.7,
+     "ms_median": 15.93,
+     "ms_max": 16.45,
+     "response_bytes": 82469
+    },
+    "search_name": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 5.83,
+     "ms_median": 5.94,
+     "ms_max": 5.98,
+     "response_bytes": 13889
+    },
+    "search_number": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 4.84,
+     "ms_median": 4.99,
+     "ms_max": 5.5,
+     "response_bytes": 8662
+    }
+   }
+  },
+  {
+   "students": 350,
+   "fixture_digest": "c32650b4c6638513aa281bd5884ac5d76d66001cbf2f97acabdc89b7d15cdbc0",
+   "ids": {
+    "framework": 1,
+    "offering": 1,
+    "first_student": 1,
+    "users": {
+     "administrator": 1,
+     "coordinator": 2,
+     "instructor": 3,
+     "student": 4
+    }
+   },
+   "endpoints": {
+    "overview_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      11572
+     ],
+     "ms_min": 8624.34,
+     "ms_median": 9151.4,
+     "ms_max": 10097.56,
+     "response_bytes": 1627545
+    },
+    "overview_csv": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      11564
+     ],
+     "ms_min": 7578.27,
+     "ms_median": 8333.07,
+     "ms_max": 9218.66,
+     "response_bytes": 461894
+    },
+    "offering_report_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7017
+     ],
+     "ms_min": 3623.7,
+     "ms_median": 3828.67,
+     "ms_max": 4674.47,
+     "response_bytes": 1293799
+    },
+    "offering_report_csv": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7016
+     ],
+     "ms_min": 3939.64,
+     "ms_median": 4242.45,
+     "ms_max": 4313.96,
+     "response_bytes": 469627
+    },
+    "student_report_html": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      56
+     ],
+     "ms_min": 33.17,
+     "ms_median": 33.64,
+     "ms_max": 34.68,
+     "response_bytes": 35643
+    },
+    "gradebook_get": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      708
+     ],
+     "ms_min": 558.61,
+     "ms_median": 606.48,
+     "ms_max": 849.44,
+     "response_bytes": 757748
+    },
+    "gradebook_post_unchanged": {
+     "method": "POST",
+     "expected_status": 302,
+     "statuses": [
+      400
+     ],
+     "queries": [
+      11
+     ],
+     "ms_min": 43.97,
+     "ms_median": 44.44,
+     "ms_max": 48.13,
+     "response_bytes": 143,
+     "submitted_fields": 1051
+    },
+    "gradebook_post_one_change": {
+     "method": "POST",
+     "expected_status": 302,
+     "statuses": [
+      400
+     ],
+     "queries": [
+      11
+     ],
+     "ms_min": 44.33,
+     "ms_median": 44.94,
+     "ms_max": 46.09,
+     "response_bytes": 143,
+     "submitted_fields": 1051
+    },
+    "student_list": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 43.71,
+     "ms_median": 44.66,
+     "ms_max": 48.37,
+     "response_bytes": 269412
+    },
+    "search_name": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 8.49,
+     "ms_median": 8.95,
+     "ms_max": 9.34,
+     "response_bytes": 29598
+    },
+    "search_number": {
+     "method": "GET",
+     "expected_status": 200,
+     "statuses": [
+      200
+     ],
+     "queries": [
+      7
+     ],
+     "ms_min": 5.44,
+     "ms_median": 5.54,
+     "ms_max": 5.69,
+     "response_bytes": 8662
+    }
+   }
+  }
+ ]
+}
