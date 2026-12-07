@@ -71,8 +71,10 @@ python docs/tools/measure_schema.py --output-dir /tmp/gnosis-schema
 python docs/tools/measure_schema.py --recipe perf --students 350 --output-dir /tmp/gnosis-schema-350
 ```
 
-`--compare` writes `comparison.md` and marks a size as "not comparable" when its fixture digest
-differs from the baseline's. The fixture accounts in a kept database copy have no usable
+`performance.json` holds the counts, statuses, times and digests that `--compare` needs. Add
+`--details` for a `details.json` with every run, statement template, query plan and table
+inventory. `--compare` writes `comparison.md` and marks a size as "not comparable" when its
+fixture digest differs from the baseline's. The fixture accounts in a kept database copy have no usable
 password. To browse a copy, point a disposable settings module at it and set a password there.
 Never repoint a server whose database you want to keep.
 
@@ -84,7 +86,7 @@ Never repoint a server whose database you want to keep.
 - **Statements:** counted with a connection execute wrapper. This includes session, role and
   transaction statements and has no 9,000-query cap.
 - **Times:** wall-clock `time.perf_counter()` around one request, after a warm-up. The JSON keeps
-  every run and the min/median/max. Repeat runs on the same machine differed by about 10%. These
+  the min/median/max (`details.json` keeps every run). Repeat runs on the same machine differed by about 10%. These
   numbers compare revisions on the same machine and are not HTTP or load benchmarks.
 - **Gradebook POSTs:** the tool submits every field the page's form contains, as a browser would.
   The one-change submission edits one score. Each POST runs inside a transaction that is rolled
@@ -104,13 +106,13 @@ results are in [performance.md](data/performance_2026-12-07/performance.md) and
 
 | Page (role) | Statements at 10 / 100 / 350 | Median ms at 350 |
 | --- | --- | ---: |
-| Program overview HTML (coordinator) | 352 / 3,322 / 11,572 | 8,819 |
-| Program report CSV (coordinator) | 344 / 3,314 / 11,564 | 8,974 |
-| Class report HTML (instructor) | 217 / 2,017 / 7,017 | 3,984 |
-| Class report CSV (instructor) | 216 / 2,016 / 7,016 | 4,175 |
-| Student report (student) | 56 / 56 / 56 | 47 |
-| Gradebook page (instructor) | 28 / 208 / 708 | 697 |
-| Student list and searches (coordinator) | 7 / 7 / 7 | 66 list, 7–13 search |
+| Program overview HTML (coordinator) | 352 / 3,322 / 11,572 | 9,151 |
+| Program report CSV (coordinator) | 344 / 3,314 / 11,564 | 8,333 |
+| Class report HTML (instructor) | 217 / 2,017 / 7,017 | 3,829 |
+| Class report CSV (instructor) | 216 / 2,016 / 7,016 | 4,242 |
+| Student report (student) | 56 / 56 / 56 | 34 |
+| Gradebook page (instructor) | 28 / 208 / 708 | 607 |
+| Student list and searches (coordinator) | 7 / 7 / 7 | 45 list, 6–9 search |
 
 - **Overview and program CSV: 33 statements per student.** For each student and each of the 11
   POs, one curriculum-contribution and one enrollment lookup make 22. The grade (6),
