@@ -343,14 +343,20 @@ def comparison_markdown(before, after):
             "| ---: | --- | ---: | ---: | ---: | ---: |"]
     for r in after["sizes"]:
         old = previous.get(r["students"])
-        if old is None or old["fixture_digest"] != r["fixture_digest"]:
+        if old is None:
+            out.append(f"| {r['students']} | not comparable: size not in the baseline | | | | |")
+            continue
+        if old["fixture_digest"] != r["fixture_digest"]:
             out.append(f"| {r['students']} | not comparable: different fixture digest | | | | |")
             continue
         for name, e in r["endpoints"].items():
             o = old["endpoints"].get(name)
-            if o:
-                out.append(f"| {r['students']} | `{name}` | {'/'.join(map(str, o['queries']))} | "
-                           f"{'/'.join(map(str, e['queries']))} | {o['ms_median']:.1f} | {e['ms_median']:.1f} |")
+            if o is None:
+                out.append(f"| {r['students']} | `{name}` | not measured | {'/'.join(map(str, e['queries']))} "
+                           f"| | {e['ms_median']:.1f} |")
+                continue
+            out.append(f"| {r['students']} | `{name}` | {'/'.join(map(str, o['queries']))} | "
+                       f"{'/'.join(map(str, e['queries']))} | {o['ms_median']:.1f} | {e['ms_median']:.1f} |")
     return "\n".join(out) + "\n"
 
 
