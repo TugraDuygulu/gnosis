@@ -32,7 +32,7 @@ When a grader leaves, **deactivate the account** to end access and retain
 attribution. Grade history uses Django Admin log entries tied to the user.
 Deleting that user can remove those entries. The project owner has left any
 additional deletion guard open for discussion in
-[#35](https://github.com/TugraDuygulu/gnosis/issues/35#issuecomment-7459341453).
+[the Sprint 4 control issue](https://github.com/TugraDuygulu/gnosis/issues/35).
 
 The coordinator's curriculum configuration area permits academic changes and
 excludes account administration. Coordinators can add and update records,
