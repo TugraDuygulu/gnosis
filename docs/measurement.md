@@ -73,8 +73,9 @@ python docs/tools/measure_schema.py --recipe perf --students 350 --output-dir /t
 
 `performance.json` holds the counts, statuses, times and digests that `--compare` needs. Add
 `--details` for a `details.json` with every run, statement template, query plan and table
-inventory. `--compare` writes `comparison.md` and marks a size as "not comparable" when its
-fixture digest differs from the baseline's. The fixture accounts in a kept database copy have no usable
+inventory. `--compare` writes `comparison.md`. It marks a size as "not comparable" when the
+baseline lacks that size or its fixture digest differs, and an endpoint as "not measured" when
+the baseline did not measure it. The fixture accounts in a kept database copy have no usable
 password. To browse a copy, point a disposable settings module at it and set a password there.
 Never repoint a server whose database you want to keep.
 
