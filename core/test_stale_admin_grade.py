@@ -1,4 +1,6 @@
 import csv
+import sqlite3
+from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from io import StringIO
@@ -7,11 +9,13 @@ from unittest.mock import patch
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.db import connection
 from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 
+from .grade_editor import revision_token, save_admin_grade, snapshot
 from .grade_history import history_entries, history_row
 from .models import Assessment, Grade, Instructor
 
@@ -177,6 +181,18 @@ class StaleAdminGradeTests(TestCase):
         self.assertEqual(self.teacher.post(self.native, data).status_code, 404)
         self.assertEqual(all_records(), before)
 
+    def test_admin_service_rejects_assigned_staff_instructor_with_valid_revision(self):
+        # Call beneath the Admin site gate with an otherwise valid signed revision.
+        self.instructor.is_staff = True
+        self.instructor.save(update_fields=["is_staff"])
+        enrollment = self.grade.enrollment
+        _, _, revision = snapshot(enrollment)
+        token = revision_token(enrollment, self.instructor, revision, grade_id=self.grade.pk)
+        before = all_records()
+        with self.assertRaises(PermissionDenied):
+            save_admin_grade(self.grade, self.instructor, Decimal("65"), token)
+        self.assertEqual(all_records(), before)
+
     def test_new_assessment_maximum_invalidates_old_revision(self):
         token = admin_revision(self.client, self.url)
         assessment = self.grade.assessment
@@ -191,6 +207,36 @@ class StaleAdminGradeTests(TestCase):
 
 
 class OverlappingAdminCorrectionTests(TransactionTestCase):
+    def test_admin_reopens_unchanged_grade_while_another_connection_holds_writer_lock(self):
+        if connection.vendor != "sqlite":
+            self.skipTest("Exercises SQLite writer locking.")
+        grade, admin, _ = prepare_editors()
+        self.client.force_login(admin)
+        url = reverse("admin:core_grade_change", args=[grade.pk])
+        data = {"revision": admin_revision(self.client, url), "score": "65", "_save": "Save"}
+        before = all_records()
+        # Both connections are controlled by this thread: the lock is acquired
+        # before POST and cannot be released early by a worker or a timeout.
+        with connection.cursor() as cursor:
+            cursor.execute("PRAGMA busy_timeout")
+            previous_timeout = cursor.fetchone()[0]
+            try:
+                cursor.execute("PRAGMA busy_timeout = 100")
+                with closing(sqlite3.connect(connection.settings_dict["NAME"], uri=True,
+                                             timeout=0.1)) as writer:
+                    writer.execute("BEGIN IMMEDIATE")
+                    try:
+                        response = self.client.post(url, data)
+                    finally:
+                        writer.rollback()
+            finally:
+                cursor.execute(f"PRAGMA busy_timeout = {previous_timeout}")
+        self.assertRedirects(response, url, fetch_redirect_response=False)
+        reopened = self.client.get(url)
+        self.assertContains(reopened, "Another grade save overlapped this correction. Nothing was saved.")
+        self.assertEqual(reopened.context["adminform"].form["score"].value(), 80)
+        self.assertEqual(all_records(), before)
+
     def test_instructor_and_admin_transactions_share_one_winning_grade_and_audit(self):
         if connection.vendor != "sqlite":
             self.skipTest("Exercises the SQLite writer/snapshot boundary.")
