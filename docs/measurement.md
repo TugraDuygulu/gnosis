@@ -24,8 +24,9 @@ counts are refreshed in Sprint 6 (#57, #61).
   `perf-instructor` (the offering's instructor) and `perf-student` (linked to `PERF0001`).
   None of them has a usable password; the tools sign in with `force_login`.
 
-The builder refuses a database that already contains programs, students, courses, instructors
-or user accounts. It therefore cannot reseed a developer's working database. The tools below
+The builder refuses a database in which any application (`core`) table or the user table holds a
+row, and leaves such a database unchanged. It therefore cannot reseed a developer's working
+database, even one that holds only an import receipt. The tools below
 create a new temporary SQLite file for every class size and never open the configured
 `DATABASES` entry. The fixture writes no grade-history entries, so `django_admin_log` stays
 empty.
@@ -75,7 +76,12 @@ python docs/tools/measure_schema.py --recipe perf --students 350 --output-dir /t
 `--details` for a `details.json` with every run, statement template, query plan and table
 inventory. `--compare` writes `comparison.md`. It marks a size as "not comparable" when the
 baseline lacks that size or its fixture digest differs, and an endpoint as "not measured" when
-the baseline did not measure it. The fixture accounts in a kept database copy have no usable
+the baseline did not measure it. Each row shows the HTTP status before and after. The check
+column reads `same` only when both runs returned one, unchanged, expected status. Otherwise it
+names the problem: mixed status, a changed status (for example the #51 gradebook POST at 334
+students going from 400 to 302), or an unexpected status on either side. Such a row describes a
+functional change, so its query and time differences are not an optimization. A line above the
+table names any difference in fixture version, runtime, warmup or repetitions. The fixture accounts in a kept database copy have no usable
 password. To browse a copy, point a disposable settings module at it and set a password there.
 Never repoint a server whose database you want to keep.
 

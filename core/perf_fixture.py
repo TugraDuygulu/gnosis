@@ -91,8 +91,10 @@ def planned_score(kind, number, maximum):
 
 
 def _require_empty_database():
-    occupied = [model.__name__ for model in (Program, Student, Course, Instructor)
-                if model.objects.exists()]
+    """Refuse unless every concrete core table and the user table are empty."""
+    tables = [model for model in apps.get_app_config("core").get_models()
+              if model._meta.managed and not model._meta.proxy]
+    occupied = sorted(model.__name__ for model in tables if model._default_manager.exists())
     if User.objects.exists():
         occupied.append("User")
     if occupied:

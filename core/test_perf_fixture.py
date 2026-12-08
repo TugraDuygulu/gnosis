@@ -40,6 +40,39 @@ class FixtureTests(TestCase):
             build_fixture(5)
         self.assertFalse(Program.objects.exists())
 
+    def test_refuses_any_occupied_core_table_and_changes_nothing(self):
+        import uuid
+        from django.apps import apps
+        from core.models import GradeImportReceipt
+        receipt = GradeImportReceipt.objects.create(nonce=uuid.UUID(int=7))
+        tables = [model for model in apps.get_app_config("core").get_models()
+                  if model._meta.managed and not model._meta.proxy]
+
+        def snapshot():
+            return {model.__name__: list(model._default_manager.order_by("pk").values())
+                    for model in [*tables, User]}
+
+        before = snapshot()
+        with self.assertRaisesMessage(DisposableDatabaseRequired, "GradeImportReceipt"):
+            build_fixture(3)
+        self.assertEqual(snapshot(), before)
+        self.assertEqual(before["GradeImportReceipt"], [{"nonce": receipt.nonce,
+                                                         "confirmed_at": receipt.confirmed_at}])
+        self.assertTrue(all(rows == [] for name, rows in before.items() if name != "GradeImportReceipt"))
+
+    def test_every_core_table_is_guarded(self):
+        from unittest import mock
+        from django.apps import apps
+        for model in apps.get_app_config("core").get_models():
+            if not model._meta.managed or model._meta.proxy:
+                continue
+            with self.subTest(table=model.__name__):
+                with mock.patch.object(type(model._default_manager), "exists", autospec=True,
+                                       side_effect=lambda manager, m=model: manager.model is m), \
+                        self.assertRaisesMessage(DisposableDatabaseRequired, model.__name__):
+                    build_fixture(1)
+                self.assertFalse(Student.objects.exists())
+
     def test_rejects_non_positive_sizes(self):
         for size in (0, -1, 2.5, "10"):
             with self.subTest(size=size), self.assertRaises(ValueError):
@@ -174,27 +207,64 @@ class DbstatFallbackTests(TestCase):
 class ComparisonTests(SimpleTestCase):
     """--compare reports every size and endpoint; nothing is silently dropped."""
 
-    def test_each_mismatch_is_named(self):
+    def setUp(self):
         sys.path.insert(0, str(TOOLS))
         self.addCleanup(sys.path.remove, str(TOOLS))
+
+    @staticmethod
+    def measurement(students, digest, settings=None, **endpoints):
+        """endpoints: name=(queries, ms, statuses, expected_status)."""
+        return {"source_revision": "rev", "fixture_version": 1, "warmup": 1, "repeat": 5,
+                "runtime": {"python": "3.14.6"}, **(settings or {}), "sizes": [
+                    {"students": students, "fixture_digest": digest, "endpoints": {
+                        name: {"queries": [queries], "ms_median": ms, "statuses": statuses,
+                               "expected_status": expected}
+                        for name, (queries, ms, statuses, expected) in endpoints.items()}}]}
+
+    def rows(self, before, after):
         from measure_performance import comparison_markdown
+        return comparison_markdown(before, after).splitlines()
 
-        def size(students, digest, **endpoints):
-            return {"students": students, "fixture_digest": digest, "endpoints": {
-                name: {"queries": [queries], "ms_median": ms} for name, (queries, ms) in endpoints.items()}}
-
-        before = {"source_revision": "base", "sizes": [
-            size(10, "same", student_list=(7, 4.0)), size(100, "old-fixture", student_list=(7, 5.0))]}
-        after = {"source_revision": "change", "sizes": [
-            size(10, "same", student_list=(5, 3.0), search_name=(6, 2.0)),
-            size(100, "new-fixture", student_list=(5, 3.0)), size(350, "any", student_list=(5, 3.0))]}
-        rows = comparison_markdown(before, after).splitlines()
+    def test_each_mismatch_is_named(self):
+        before = self.measurement(10, "same", student_list=(7, 4.0, [200], 200))
+        before["sizes"].append(self.measurement(100, "old-fixture", student_list=(7, 5.0, [200], 200))["sizes"][0])
+        after = self.measurement(10, "same", student_list=(5, 3.0, [200], 200), search_name=(6, 2.0, [200], 200))
+        after["sizes"] += [self.measurement(100, "new-fixture", student_list=(5, 3.0, [200], 200))["sizes"][0],
+                           self.measurement(350, "any", student_list=(5, 3.0, [200], 200))["sizes"][0]]
+        before["source_revision"], after["source_revision"] = "base", "change"
+        rows = self.rows(before, after)
         self.assertIn("Before `base` → after `change`.", rows)
-        self.assertIn("| 10 | `student_list` | 7 | 5 | 4.0 | 3.0 |", rows)
-        self.assertIn("| 10 | `search_name` | not measured | 6 | | 2.0 |", rows)
-        self.assertIn("| 100 | not comparable: different fixture digest | | | | |", rows)
-        self.assertIn("| 350 | not comparable: size not in the baseline | | | | |", rows)
-        self.assertEqual(len([row for row in rows if row.startswith("| 1") or row.startswith("| 3")]), 4)
+        self.assertIn("Same fixture version, runtime, warmup and repetitions.", rows)
+        self.assertIn("| 10 | `student_list` | 200 | 200 | 7 | 5 | 4.0 | 3.0 | same |", rows)
+        self.assertIn("| 10 | `search_name` | not measured | 200 | | 6 | | 2.0 | **no baseline** |", rows)
+        self.assertIn("| 100 | not comparable: different fixture digest | | | | | | | |", rows)
+        self.assertIn("| 350 | not comparable: size not in the baseline | | | | | | | |", rows)
+        self.assertEqual(len([row for row in rows if row[:3] in ("| 1", "| 3")]), 4)
+
+    def test_a_refused_request_is_not_an_optimization(self):
+        rows = self.rows(self.measurement(10, "d", overview_html=(352, 90.0, [200], 200)),
+                         self.measurement(10, "d", overview_html=(3, 2.0, [403], 200)))
+        self.assertIn("| 10 | `overview_html` | 200 | 403 | 352 | 3 | 90.0 | 2.0 | "
+                      "**status changed 200 → 403; unexpected after (expected 200)** |", rows)
+
+    def test_a_changed_functional_outcome_is_flagged(self):
+        """The #51 case: the 334-student POST is rejected before and saves after."""
+        rows = self.rows(self.measurement(334, "d", gradebook_post_one_change=(5, 3.0, [400], 302)),
+                         self.measurement(334, "d", gradebook_post_one_change=(40, 30.0, [302], 302)))
+        self.assertIn("| 334 | `gradebook_post_one_change` | 400 | 302 | 5 | 40 | 3.0 | 30.0 | "
+                      "**status changed 400 → 302; unexpected before (expected 302)** |", rows)
+
+    def test_mixed_and_unexpected_statuses_are_flagged(self):
+        rows = self.rows(self.measurement(10, "d", student_list=(7, 4.0, [200, 500], 200)),
+                         self.measurement(10, "d", student_list=(7, 4.0, [200, 500], 200)))
+        self.assertIn("| 10 | `student_list` | 200/500 | 200/500 | 7 | 7 | 4.0 | 4.0 | "
+                      "**mixed status; unexpected before (expected 200); unexpected after (expected 200)** |", rows)
+
+    def test_different_settings_are_named(self):
+        rows = self.rows(self.measurement(10, "d", student_list=(7, 4.0, [200], 200)),
+                         self.measurement(10, "d", {"warmup": 0, "runtime": {"python": "3.13.1"}},
+                                  student_list=(7, 4.0, [200], 200)))
+        self.assertIn("**Settings differ:** warmup 1 → 0; runtime.python '3.14.6' → '3.13.1'.", rows)
 
 
 class ToolRunTests(SimpleTestCase):
@@ -251,7 +321,7 @@ class ToolRunTests(SimpleTestCase):
                                     capture_output=True, text=True, timeout=300)
             self.assertEqual(second.returncode, 0, second.stderr)
             comparison = (base / "after" / "comparison.md").read_text()
-        self.assertRegex(comparison, r"\| 4 \| `student_list` \| \d+ \| \d+ \|")
+        self.assertRegex(comparison, r"\| 4 \| `student_list` \| 200 \| 200 \| \d+ \| \d+ \| [\d.]+ \| [\d.]+ \| same \|")
         self.assertIn("| 5 | not comparable: size not in the baseline |", comparison)
 
     def test_unknown_endpoint_names_are_rejected(self):

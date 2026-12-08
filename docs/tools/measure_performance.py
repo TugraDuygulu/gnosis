@@ -335,28 +335,67 @@ def compact(result):
         for r in result["sizes"]]}
 
 
+COMPARED_SETTINGS = ("fixture_version", "warmup", "repeat", "runtime")
+
+
+def _statuses(endpoint):
+    return "/".join(map(str, endpoint["statuses"]))
+
+
+def outcome_check(before, after):
+    """Why a row's numbers are not a like-for-like comparison; "same" when nothing changed."""
+    notes = []
+    if len(before["statuses"]) > 1 or len(after["statuses"]) > 1:
+        notes.append("mixed status")
+    if before["statuses"] != after["statuses"]:
+        notes.append(f"status changed {_statuses(before)} → {_statuses(after)}")
+    for side, endpoint in (("before", before), ("after", after)):
+        if endpoint["statuses"] != [endpoint["expected_status"]]:
+            notes.append(f"unexpected {side} (expected {endpoint['expected_status']})")
+    return "**" + "; ".join(notes) + "**" if notes else "same"
+
+
+def setting_differences(before, after):
+    """(name, before, after) for each measurement setting that differs, runtime split by field."""
+    for key in COMPARED_SETTINGS:
+        old, new = before.get(key), after.get(key)
+        if isinstance(old, dict) and isinstance(new, dict):
+            for field in sorted(old.keys() | new.keys()):
+                if old.get(field) != new.get(field):
+                    yield f"{key}.{field}", old.get(field), new.get(field)
+        elif old != new:
+            yield key, old, new
+
+
 def comparison_markdown(before, after):
     out = ["# Before/after comparison", "",
            f"Before `{before['source_revision']}` → after `{after['source_revision']}`.", ""]
+    changed = [f"{key} {old!r} → {new!r}" for key, old, new in setting_differences(before, after)]
+    out += [("**Settings differ:** " + "; ".join(changed) + "." if changed
+             else "Same fixture version, runtime, warmup and repetitions."), "",
+            "A row whose check is not `same` changed or failed functionally. Do not read its query or "
+            "time difference as an optimization.", ""]
     previous = {r["students"]: r for r in before["sizes"]}
-    out += ["| Students | Endpoint | Queries before | Queries after | Median ms before | Median ms after |",
-            "| ---: | --- | ---: | ---: | ---: | ---: |"]
+    out += ["| Students | Endpoint | HTTP before | HTTP after | Queries before | Queries after "
+            "| Median ms before | Median ms after | Check |",
+            "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | --- |"]
     for r in after["sizes"]:
         old = previous.get(r["students"])
         if old is None:
-            out.append(f"| {r['students']} | not comparable: size not in the baseline | | | | |")
+            out.append(f"| {r['students']} | not comparable: size not in the baseline | | | | | | | |")
             continue
         if old["fixture_digest"] != r["fixture_digest"]:
-            out.append(f"| {r['students']} | not comparable: different fixture digest | | | | |")
+            out.append(f"| {r['students']} | not comparable: different fixture digest | | | | | | | |")
             continue
         for name, e in r["endpoints"].items():
             o = old["endpoints"].get(name)
             if o is None:
-                out.append(f"| {r['students']} | `{name}` | not measured | {'/'.join(map(str, e['queries']))} "
-                           f"| | {e['ms_median']:.1f} |")
+                out.append(f"| {r['students']} | `{name}` | not measured | {_statuses(e)} | "
+                           f"| {'/'.join(map(str, e['queries']))} | | {e['ms_median']:.1f} | **no baseline** |")
                 continue
-            out.append(f"| {r['students']} | `{name}` | {'/'.join(map(str, o['queries']))} | "
-                       f"{'/'.join(map(str, e['queries']))} | {o['ms_median']:.1f} | {e['ms_median']:.1f} |")
+            out.append(f"| {r['students']} | `{name}` | {_statuses(o)} | {_statuses(e)} | "
+                       f"{'/'.join(map(str, o['queries']))} | {'/'.join(map(str, e['queries']))} | "
+                       f"{o['ms_median']:.1f} | {e['ms_median']:.1f} | {outcome_check(o, e)} |")
     return "\n".join(out) + "\n"
 
 
