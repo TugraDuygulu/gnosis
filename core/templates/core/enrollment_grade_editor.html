@@ -36,7 +36,7 @@
                         <p>Nothing was saved. Review the errors below.</p>
                         {{ form.non_field_errors }}
                         {{ form.revision.errors }}
-                        <p class="notice-more"><a href="{% url 'enrollment_grade_editor' enrollment.pk %}">Reload grades (discards unsaved entries)</a></p>
+                        <p class="notice-more"><a href="{% url 'enrollment_grade_editor' enrollment.pk %}" data-discard>Reload grades (discards unsaved entries)</a></p>
                     </div>
                 </div>
             </div>

@@ -148,7 +148,8 @@ class LargeClassGradebookTests(TestCase):
         stale = self.client.post(f"{self.url}?page=2", data)
         self.assertContains(stale, "Nothing was saved on this page. Fix the highlighted cells and save again.")
         self.assertContains(stale, "changed since you opened this page")
-        self.assertContains(stale, '<a href="?page=2">Reload grades (discards unsaved entries)</a>', html=True)
+        self.assertContains(stale, '<a href="?page=2" data-discard>Reload grades (discards unsaved entries)</a>',
+                            html=True)
         self.assertEqual(stale.context["page"].number, 2)
         self.assertEqual(self.grades(), before)  # a's 70 was written first and rolled back with b
         self.assertEqual(LogEntry.objects.count(), 0)

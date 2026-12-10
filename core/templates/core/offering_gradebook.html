@@ -67,7 +67,7 @@
                 <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
                 <div>
                     <p>Nothing was saved{% if page.paginator.num_pages > 1 %} on this page{% endif %}. Fix the highlighted cells and save again.</p>
-                    <p class="notice-more"><a href="?{{ here }}">Reload grades (discards unsaved entries)</a></p>
+                    <p class="notice-more"><a href="?{{ here }}" data-discard>Reload grades (discards unsaved entries)</a></p>
                 </div>
             </div>
         </div>

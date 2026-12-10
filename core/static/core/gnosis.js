@@ -212,6 +212,10 @@
   var target = location.hash && document.getElementById(location.hash.slice(1));
   if (target && target.matches("input[data-max]")) { target.focus(); target.select(); }
   form.addEventListener("submit", function () { dirty = false; });
+  // A link that says it discards unsaved entries ("Reload grades") leaves without asking again.
+  document.querySelectorAll("[data-discard]").forEach(function (link) {
+    link.addEventListener("click", function () { dirty = false; });
+  });
   window.addEventListener("beforeunload", function (event) {
     if (dirty) { event.preventDefault(); event.returnValue = ""; }
   });
