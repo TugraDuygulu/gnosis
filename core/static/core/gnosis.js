@@ -144,7 +144,9 @@
   var inputs = form.querySelectorAll("input[data-max]");
   var pending = form.querySelector("[data-pending]");
   var dirty = false;
-  inputs.forEach(function (input) { input.dataset.initial = input.value.trim(); });
+  inputs.forEach(function (input) {
+    if (!("initial" in input.dataset)) input.dataset.initial = input.value.trim();
+  });
 
   function update(input) {
     var live = document.getElementById(input.id + "_live");
