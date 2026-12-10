@@ -69,4 +69,6 @@ pager wraps under it.
 
 Emir's shared fixture (#52) builds a fictional 350-student class with two
 assessments. That class opens in 7 pages of 50, and a page posts 151 fields.
-The automated checks are in `core/test_gradebook_pages.py`.
+The automated checks are in `core/test_gradebook_pages.py`. The
+[10 December measurements](data/gradebook_2026-12-10/README.md) compare
+statement counts, times and HTTP statuses before and after the pages.
