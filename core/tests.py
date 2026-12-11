@@ -919,11 +919,15 @@ class PilotOutcomeTests(TestCase):
 
                 self.assertEqual(page.status_code, 200)
 
+                revision = ""
                 if allowed:
                     self.assertContains(page, edit_url)
+                    form = self.client.get(url).context["adminform"].form
+                    revision = form["revision"].value()
                 else:
                     self.assertNotContains(page, edit_url)
                 response = self.client.post(url, {
+                    "revision": revision,
                     "enrollment": grade.enrollment_id,
                     "assessment": grade.assessment_id,
                     "score": "35.00",

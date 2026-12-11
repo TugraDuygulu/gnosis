@@ -44,7 +44,10 @@ class AssessmentMaximumTests(TestCase):
         self.client.force_login(self.admin)
         # Use the real grade Admin to establish a nonempty audit history for 80 → 65.
         url = reverse("admin:core_grade_change", args=[self.grade.pk])
-        self.assertEqual(self.client.post(url, {"score": "65", "_save": "Save"}).status_code, 302)
+        form = self.client.get(url).context["adminform"].form
+        self.assertEqual(self.client.post(url, {
+            "revision": form["revision"].value(), "score": "65", "_save": "Save",
+        }).status_code, 302)
         self.assertEqual(LogEntry.objects.count(), 1)
 
     def post_maximum(self, site, maximum, assessment=None):

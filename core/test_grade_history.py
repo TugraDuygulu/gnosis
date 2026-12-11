@@ -38,6 +38,10 @@ class GradeHistoryTests(TestCase):
         form = self.client.get(self.edit_url).context["form"]
         return {field.name: "" if field.value() is None else str(field.value()) for field in form}
 
+    def admin_payload(self, url, score):
+        form = self.client.get(url).context["adminform"].form
+        return {"revision": form["revision"].value(), "score": score, "_save": "Save"}
+
     def rows(self):
         return [history_row(entry) for entry in history_entries(self.enrollment.pk)]
 
@@ -123,8 +127,8 @@ class GradeHistoryTests(TestCase):
         grade = Grade.objects.get(enrollment=self.enrollment, assessment=self.lab)
         url = reverse("admin:core_grade_change", args=[grade.pk])
         for score in ["30", ""]:
-            self.assertEqual(self.client.post(url, {"score": score, "_save": "Save"}).status_code, 302)
-        self.client.post(url, {"score": "", "_save": "Save"})
+            self.assertEqual(self.client.post(url, self.admin_payload(url, score)).status_code, 302)
+        self.client.post(url, self.admin_payload(url, ""))
         self.assertEqual(LogEntry.objects.count(), 3)
         self.assertEqual(self.client.post(reverse("admin:core_grade_delete", args=[grade.pk]), {"post": "yes"}).status_code, 302)
         self.assertFalse(Grade.objects.filter(pk=grade.pk).exists())
@@ -149,9 +153,11 @@ class GradeHistoryTests(TestCase):
     def test_admin_log_failure_rolls_back_update_and_bulk_deletion(self):
         self.client.force_login(self.admin)
         grade = Grade.objects.get(enrollment=self.enrollment, assessment=self.midterm)
-        with patch("core.admin.record_grade_change", side_effect=RuntimeError("History unavailable")):
+        url = reverse("admin:core_grade_change", args=[grade.pk])
+        with patch("core.grade_editor.record_grade_change", side_effect=RuntimeError("History unavailable")):
             with self.assertRaises(RuntimeError):
-                self.client.post(reverse("admin:core_grade_change", args=[grade.pk]), {"score": "25", "_save": "Save"})
+                self.client.post(url, self.admin_payload(url, "25"))
+        with patch("core.admin.record_grade_change", side_effect=RuntimeError("History unavailable")):
             with self.assertRaises(RuntimeError):
                 self.client.post(reverse("admin:core_grade_changelist"), {
                     "action": "delete_selected", "_selected_action": [grade.pk], "post": "yes",
@@ -163,11 +169,13 @@ class GradeHistoryTests(TestCase):
     def test_admin_cannot_reassign_existing_grade(self):
         self.client.force_login(self.admin)
         grade = Grade.objects.get(enrollment=self.enrollment, assessment=self.midterm)
-        self.client.post(reverse("admin:core_grade_change", args=[grade.pk]), {
-            "score": "15", "assessment": self.lab.pk,
+        url = reverse("admin:core_grade_change", args=[grade.pk])
+        self.client.post(url, {
+            **self.admin_payload(url, "15"), "assessment": self.lab.pk,
             "enrollment": Enrollment.objects.exclude(pk=self.enrollment.pk).first().pk, "_save": "Save",
         })
         grade.refresh_from_db()
+        self.assertEqual(grade.score, 15)
         self.assertEqual((grade.assessment_id, grade.enrollment_id), (self.midterm.pk, self.enrollment.pk))
 
     def test_history_snapshots_escape_names_and_paginate(self):
