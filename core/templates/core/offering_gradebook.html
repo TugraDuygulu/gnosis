@@ -29,7 +29,7 @@
         <p>Assessments are added to a class in Django Admin.</p>
     </div>
 </section>
-{% elif not rows %}
+{% elif not roster_total %}
 <section class="panel">
     <div class="empty">
         <h2>No students enrolled</h2>
@@ -38,21 +38,36 @@
 </section>
 {% else %}
 <section class="panel">
+    <div class="toolbar">
+        <form class="search" method="get" role="search">
+            <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+            <label class="sr-only" for="roster-query">Find a student in this class</label>
+            <input id="roster-query" name="q" type="search" value="{{ query }}" placeholder="Find a student by name or number">
+        </form>
+        {% if query %}<a href="{% url 'offering_gradebook' offering.pk %}">Clear search</a>{% endif %}
+        <span class="count">{% if query %}{{ page.paginator.count }} of {{ roster_total }} student{{ roster_total|pluralize }} match{% elif page.paginator.num_pages > 1 %}Students {{ page.start_index }}–{{ page.end_index }} of {{ roster_total }}{% else %}{{ roster_total }} student{{ roster_total|pluralize }}{% endif %}</span>
+    </div>
+    {% if not rows %}
+    <div class="empty">
+        <h2>No students match “{{ query }}”</h2>
+        <p>Search by name or student number. <a href="{% url 'offering_gradebook' offering.pk %}">Show the whole class</a></p>
+    </div>
+    {% else %}
     <form method="post" data-grade-form data-grid novalidate>
         {% csrf_token %}
         <div class="panel-head">
             <h2>Enter grades</h2>
-            <span class="hint">Raw scores, not percentages. Leave a cell blank if it isn’t graded yet. Enter moves down.</span>
+            <span class="hint">Raw scores, not percentages. Leave a cell blank if it isn’t graded yet. Enter moves down.{% if page.paginator.num_pages > 1 %} Each save covers the students on this page.{% endif %}</span>
         </div>
         {% if malformed %}
-        <div class="panel-body"><div class="notice notice-error" role="alert"><p>Nothing was saved. The submitted grade fields do not match this roster. Reload and try again.</p></div></div>
+        <div class="panel-body"><div class="notice notice-error" role="alert"><p>Nothing was saved. The submitted grade fields do not match this roster page, for example because the class list changed. Reload and try again.</p></div></div>
         {% elif has_errors %}
         <div class="panel-body">
             <div class="notice notice-error flush" role="alert">
                 <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
                 <div>
-                    <p>Nothing was saved. Fix the highlighted cells and save again.</p>
-                    <p class="notice-more"><a href="{% url 'offering_gradebook' offering.pk %}">Reload grades (discards unsaved entries)</a></p>
+                    <p>Nothing was saved{% if page.paginator.num_pages > 1 %} on this page{% endif %}. Fix the highlighted cells and save again.</p>
+                    <p class="notice-more"><a href="?{{ here }}" data-discard>Reload grades (discards unsaved entries)</a></p>
                 </div>
             </div>
         </div>
@@ -95,14 +110,23 @@
                 </tbody>
             </table>
         </div>
+        {% if page.paginator.num_pages > 1 %}
+        <nav class="pager" aria-label="Pages of students">
+            <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_previous %}<a href="?{% if search %}{{ search }}&amp;{% endif %}page={{ page.previous_page_number }}" rel="prev">← Previous</a>{% endif %}
+            {% for number in page_numbers %}{% if number == page.paginator.ELLIPSIS %}<span aria-hidden="true">…</span>{% elif number == page.number %}<a href="?{{ here }}" aria-current="page" aria-label="Page {{ number }}"><b>{{ number }}</b></a>{% else %}<a href="?{% if search %}{{ search }}&amp;{% endif %}page={{ number }}" aria-label="Page {{ number }}">{{ number }}</a>{% endif %}{% endfor %}
+            {% if page.has_next %}<a href="?{% if search %}{{ search }}&amp;{% endif %}page={{ page.next_page_number }}" rel="next">Next →</a>{% endif %}
+        </nav>
+        {% endif %}
         <div class="savebar">
             <span class="pending" data-pending>No changes yet</span>
             <span class="sp">
                 <a class="btn btn-ghost" href="{% url 'offering_detail' offering.pk %}">Cancel</a>
-                <button class="btn btn-primary" type="submit">Save grades</button>
+                <button class="btn btn-primary" type="submit">{% if page.paginator.num_pages > 1 %}Save this page{% else %}Save grades{% endif %}</button>
             </span>
         </div>
     </form>
+    {% endif %}
 </section>
 {% endif %}
 {% endblock %}

@@ -1,3 +1,6 @@
+from urllib.parse import urlencode
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.views import LogoutView
 from django.core.exceptions import ValidationError
@@ -450,19 +453,43 @@ def offering_detail(request, offering_id):
     })
 
 
+# Students per grade-book page. A class with many assessments gets fewer, so one
+# page's form stays under DATA_UPLOAD_MAX_NUMBER_FIELDS (1,000 by default).
+GRADEBOOK_PAGE_SIZE = 50
+
+
+def gradebook_page_size(assessment_count):
+    """Each row posts its revision and one score per assessment; the CSRF token is the one extra field."""
+    limit = settings.DATA_UPLOAD_MAX_NUMBER_FIELDS
+    if limit is None:
+        return GRADEBOOK_PAGE_SIZE
+    return max(1, min(GRADEBOOK_PAGE_SIZE, (limit - 1) // (assessment_count + 1)))
+
+
 @require_roles(*GRADERS, legacy_permission="core.change_grade")
 @require_http_methods(["GET", "POST"])
 def offering_gradebook(request, offering_id):
-    """Every student and assessment of one class on one page, saved together."""
+    """One page of a class's students × assessments. A save covers that page only."""
     offering = get_object_or_404(
         offerings_for(request).select_related("course", "instructor"),
         pk=offering_id,
     )
     assessments = list(offering.assessments.order_by("pk"))
-    rows = []
-    for enrollment in offering.enrollments.select_related("student").order_by(
+    roster = offering.enrollments.select_related("student").order_by(
         "student__full_name", "student__student_number", "pk",
-    ):
+    )
+    query = unicodedata.normalize("NFC", request.GET.get("q", "").strip())
+    matches = roster
+    if query:
+        matches = roster.none() if len(query) > MAX_SEARCH_LENGTH else roster.filter(
+            Q(student__full_name__tr_contains=query) | Q(student__student_number__icontains=query)
+        )
+    # The form posts back to its own address, so a save rebuilds the same page of the same search.
+    page = Paginator(matches, gradebook_page_size(len(assessments))).get_page(request.GET.get("page"))
+    search = {"q": query} if query else {}
+    here = urlencode({**search, **({"page": page.number} if page.number > 1 else {})})
+    rows = []
+    for enrollment in page:
         enrollment_assessments, grades, revision = snapshot(enrollment)
         form = EnrollmentGradeForm(
             enrollment_assessments, grades,
@@ -502,12 +529,14 @@ def offering_gradebook(request, offering_id):
             current["form"].add_error(None, "Another save is in progress. Nothing was saved. "
                                       "Reload grades and try again.")
         else:
+            on_page = f" on page {page.number}" if page.paginator.num_pages > 1 else ""
             if changed:
-                messages.success(request, f"Grades saved for {len(changed)} student{'s' if len(changed) != 1 else ''}. "
-                                          "Scores are updated.")
+                messages.success(request, f"Grades saved for {len(changed)} student{'s' if len(changed) != 1 else ''}"
+                                          f"{on_page}. Scores are updated.")
             else:
-                messages.success(request, "No grades changed.")
-            return redirect("offering_gradebook", offering_id=offering.pk)
+                messages.success(request, f"No grades changed{on_page}.")
+            url = reverse("offering_gradebook", args=[offering.pk])
+            return redirect(f"{url}?{here}" if here else url)
 
     return render(request, "core/offering_gradebook.html", {
         "offering": offering,
@@ -515,6 +544,12 @@ def offering_gradebook(request, offering_id):
         "rows": rows,
         "has_errors": any(row["form"].errors for row in rows),
         "malformed": malformed,
+        "query": query,
+        "page": page,
+        "page_numbers": page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1),
+        "search": urlencode(search),
+        "here": here,
+        "roster_total": roster.count() if query else page.paginator.count,
     })
 
 

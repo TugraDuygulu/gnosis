@@ -125,7 +125,7 @@ Instructors open **My courses** to see their assigned offerings and gradebooks. 
 
 ## Native grade editor
 
-Open the gradebook or an authorized enrollment’s grade editor. Instructor access is scoped to the assigned offering. The [CSV import guide](docs/grade_csv_import_guide.md) covers the separate assigned-instructor workflow. A blank CSV score preserves the existing value.
+Open the gradebook or an authorized enrollment’s grade editor. Instructor access is scoped to the assigned offering. The [grade book guide](docs/gradebook_guide.md) explains pages, what each save covers and how to recover from an error in a large class. The [CSV import guide](docs/grade_csv_import_guide.md) covers the separate assigned-instructor workflow. A blank CSV score preserves the existing value.
 
 In the native editor, zero is a recorded grade and a blank can clear a previous
 score. Negative, above-maximum and invalid decimal scores are rejected.
