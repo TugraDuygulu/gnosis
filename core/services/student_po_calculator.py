@@ -47,7 +47,7 @@ def aggregate_course_po_results(course_results):
         "coverage": coverage,
         "status": "complete" if all_complete else "provisional",
     }
-def calculate_student_po_achievement(student, program_outcome):
+def calculate_student_po_achievement(student, program_outcome, *, inputs=None):
     """Calculate one student's PO result across contributing courses."""
 
     if student.program_id != program_outcome.framework.program_id:
@@ -56,20 +56,18 @@ def calculate_student_po_achievement(student, program_outcome):
             "to the same program."
         )
 
-    enrollments = student.enrollments.filter(
-        status="active",
-        offering__po_framework_id=program_outcome.framework_id,
-    ).select_related(
-        "offering__course",
-        "offering__curriculum",
-        "offering__po_framework",
-    ).order_by("offering__course__code", "pk")
-
-    weights = dict(
-        CoursePOContribution.objects.filter(
+    if inputs is None:
+        enrollments = student.enrollments.filter(
+            status="active", offering__po_framework_id=program_outcome.framework_id,
+        ).select_related(
+            "offering__course", "offering__curriculum", "offering__po_framework",
+        ).order_by("offering__course__code", "pk")
+        weights = dict(CoursePOContribution.objects.filter(
             program_outcome=program_outcome,
-        ).values_list("curriculum_id", "weight")
-    )
+        ).values_list("curriculum_id", "weight"))
+    else:
+        enrollments = inputs.enrollments_by_student[student.pk]
+        weights = inputs.course_weights[program_outcome.pk]
 
     course_results = []
     courses = []
@@ -94,7 +92,7 @@ def calculate_student_po_achievement(student, program_outcome):
 
         result = calculate_course_po_achievement(
             enrollment,
-            program_outcome,
+            program_outcome, inputs=inputs,
         )
 
         course_results.append((result, Decimal(weight)))

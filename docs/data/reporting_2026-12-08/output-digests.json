@@ -1,0 +1,280 @@
+{
+  "10": {
+    "ordinary-offering_report": {
+      "bytes": 54752,
+      "sha256": "9ec79851fe29d4bf488fae7cd86c7891f2c0800026a1e6d5f0e63a07c2dbbee0"
+    },
+    "ordinary-offering_report_csv": {
+      "bytes": 13669,
+      "rows": 122,
+      "sha256": "9dd923c033e6e76d5b14dd5ee357604addd7e81d046ccc47a7de5dd6b20935e1",
+      "states": {
+        "full": 12,
+        "none": 4,
+        "some": 4,
+        "unmeasured": 90
+      }
+    },
+    "ordinary-program_overview": {
+      "bytes": 66294,
+      "sha256": "1e13a9b2d007311b162cd2f34ed19f659ebd8f8639cec1f3e6152de8190685f6"
+    },
+    "ordinary-program_report_csv": {
+      "bytes": 13425,
+      "rows": 122,
+      "sha256": "4fc5a0ac252cab72ccce1388ce2e6d4932608b9a1bf8a710a677e1f54afc3689",
+      "states": {
+        "full": 12,
+        "none": 4,
+        "some": 4,
+        "unmeasured": 90
+      }
+    },
+    "ordinary-student_outcomes": {
+      "bytes": 35643,
+      "sha256": "102270f306a6239adf4d5f4c0f35d105cb6536c8213c73e5bf2681dce115947e"
+    },
+    "ordinary-student_report_csv": {
+      "bytes": 1656,
+      "rows": 12,
+      "sha256": "3d4a234d184d1fbaad84f2c26c418fb8a1ec802e59c76ca9f1eb612b785a3cc9",
+      "states": {
+        "full": 2,
+        "unmeasured": 9
+      }
+    }
+  },
+  "100": {
+    "ordinary-offering_report": {
+      "bytes": 382535,
+      "sha256": "368131f6f53b97b97c0c31d5b6b7b587f86ff7ef81d52d36137d957a96a8c5b2"
+    },
+    "ordinary-offering_report_csv": {
+      "bytes": 125712,
+      "rows": 1112,
+      "sha256": "d97c854ab226773de506b00461c150c792d40c5e7a5e82ad00e6fa643c82cb24",
+      "states": {
+        "full": 120,
+        "none": 40,
+        "some": 40,
+        "unmeasured": 900
+      }
+    },
+    "ordinary-program_overview": {
+      "bytes": 478779,
+      "sha256": "7370f9bd7d9a2561e51cbe9175d130c70f99a448e8184da803b2b91557c1d1da"
+    },
+    "ordinary-program_report_csv": {
+      "bytes": 123485,
+      "rows": 1112,
+      "sha256": "a1fde24ca52d5597c69e6253981bd7460ba33bb0a064ab771726acbeda3897aa",
+      "states": {
+        "full": 120,
+        "none": 40,
+        "some": 40,
+        "unmeasured": 900
+      }
+    },
+    "ordinary-student_outcomes": {
+      "bytes": 35643,
+      "sha256": "102270f306a6239adf4d5f4c0f35d105cb6536c8213c73e5bf2681dce115947e"
+    },
+    "ordinary-student_report_csv": {
+      "bytes": 1656,
+      "rows": 12,
+      "sha256": "3d4a234d184d1fbaad84f2c26c418fb8a1ec802e59c76ca9f1eb612b785a3cc9",
+      "states": {
+        "full": 2,
+        "unmeasured": 9
+      }
+    }
+  },
+  "350": {
+    "ordinary-offering_report": {
+      "bytes": 1293799,
+      "sha256": "9c356b4837bc85e68d1cd7c8e31dcd9bc5bd097049e88453995c79e9481c1d02"
+    },
+    "ordinary-offering_report_csv": {
+      "bytes": 442593,
+      "rows": 3862,
+      "sha256": "752c06faf961a531e310cde91609c270b8d8a8237330ed5603ad9236187cb078",
+      "states": {
+        "full": 420,
+        "none": 140,
+        "some": 140,
+        "unmeasured": 3150
+      }
+    },
+    "ordinary-program_overview": {
+      "bytes": 1627545,
+      "sha256": "2da12119ff095d11d54994f51e27a4abc11a067baf158ac403e902acda7942e6"
+    },
+    "ordinary-program_report_csv": {
+      "bytes": 434860,
+      "rows": 3862,
+      "sha256": "ec4ef68bf608b5fbf1a9ff6d23f8c66411b417e5a478ed35192d9d2062c876a2",
+      "states": {
+        "full": 420,
+        "none": 140,
+        "some": 140,
+        "unmeasured": 3150
+      }
+    },
+    "ordinary-student_outcomes": {
+      "bytes": 35643,
+      "sha256": "102270f306a6239adf4d5f4c0f35d105cb6536c8213c73e5bf2681dce115947e"
+    },
+    "ordinary-student_report_csv": {
+      "bytes": 1656,
+      "rows": 12,
+      "sha256": "3d4a234d184d1fbaad84f2c26c418fb8a1ec802e59c76ca9f1eb612b785a3cc9",
+      "states": {
+        "full": 2,
+        "unmeasured": 9
+      }
+    }
+  },
+  "mixed": {
+    "cohort-offering_report": {
+      "bytes": 13436,
+      "sha256": "2e4e853abf4901e65ba257d9ea3559361226fe9c23266902c136e7d8e49332e2"
+    },
+    "cohort-offering_report_csv": {
+      "bytes": 1203,
+      "rows": 9,
+      "sha256": "363d6e1c4bd7990ecf131220002d7766debc49b3ed4b0aa1d219494c6e400cc7",
+      "states": {
+        "full": 1,
+        "none": 1,
+        "some": 1,
+        "unmeasured": 3
+      }
+    },
+    "cohort-program_overview": {
+      "bytes": 16814,
+      "sha256": "1ff5450bce7d79407677a39bea79e04275c70cb369d219001604bb2ac668d2eb"
+    },
+    "cohort-program_report_csv": {
+      "bytes": 1201,
+      "rows": 9,
+      "sha256": "29994540c1249a31c5e7a508d9c7cbc63f6911d0273d3d89ffe86b57c88cf93c",
+      "states": {
+        "full": 1,
+        "none": 1,
+        "some": 1,
+        "unmeasured": 3
+      }
+    },
+    "cohort-student_outcomes": {
+      "bytes": 15952,
+      "sha256": "e0e2d32fb347292c4b5fb61b83f6766edf17a7eaec4840a7068010ea9460dbbf"
+    },
+    "cohort-student_report_csv": {
+      "bytes": 646,
+      "rows": 3,
+      "sha256": "b29f70e6602047f36181c2497775d53972c94d3fc5f6bc0cb9f7b4bc592d332f",
+      "states": {
+        "full": 1,
+        "unmeasured": 1
+      }
+    },
+    "old-framework-csv": {
+      "bytes": 538,
+      "rows": 2,
+      "sha256": "1aae92d5acf115ac4fba8920be037593d1f0b159a9c28f1e49f3178c34d2dae8",
+      "states": {
+        "full": 1
+      }
+    },
+    "old-framework-html": {
+      "bytes": 13283,
+      "sha256": "26059f6a31a5d6caa9687baa3d9ff8f1e68c06aa726f72801a16e59dfd21a4ac"
+    },
+    "ordinary-offering_report": {
+      "bytes": 13436,
+      "sha256": "2e4e853abf4901e65ba257d9ea3559361226fe9c23266902c136e7d8e49332e2"
+    },
+    "ordinary-offering_report_csv": {
+      "bytes": 1203,
+      "rows": 9,
+      "sha256": "363d6e1c4bd7990ecf131220002d7766debc49b3ed4b0aa1d219494c6e400cc7",
+      "states": {
+        "full": 1,
+        "none": 1,
+        "some": 1,
+        "unmeasured": 3
+      }
+    },
+    "ordinary-program_overview": {
+      "bytes": 18390,
+      "sha256": "26a55c8ce98926373284982216e4d3b4bd7bcd590c8b26b321acfd4b503fa698"
+    },
+    "ordinary-program_report_csv": {
+      "bytes": 1394,
+      "rows": 11,
+      "sha256": "30ed58024c84aee8211c063e91d9f273eb4dc4cd9bf5755810a7abf3e479128b",
+      "states": {
+        "full": 1,
+        "none": 1,
+        "some": 1,
+        "unmeasured": 5
+      }
+    },
+    "ordinary-student_outcomes": {
+      "bytes": 15952,
+      "sha256": "e0e2d32fb347292c4b5fb61b83f6766edf17a7eaec4840a7068010ea9460dbbf"
+    },
+    "ordinary-student_report_csv": {
+      "bytes": 646,
+      "rows": 3,
+      "sha256": "b29f70e6602047f36181c2497775d53972c94d3fc5f6bc0cb9f7b4bc592d332f",
+      "states": {
+        "full": 1,
+        "unmeasured": 1
+      }
+    },
+    "repeated-offering_report": {
+      "bytes": 13436,
+      "sha256": "2e4e853abf4901e65ba257d9ea3559361226fe9c23266902c136e7d8e49332e2"
+    },
+    "repeated-offering_report_csv": {
+      "bytes": 1203,
+      "rows": 9,
+      "sha256": "363d6e1c4bd7990ecf131220002d7766debc49b3ed4b0aa1d219494c6e400cc7",
+      "states": {
+        "full": 1,
+        "none": 1,
+        "some": 1,
+        "unmeasured": 3
+      }
+    },
+    "repeated-program_overview": {
+      "bytes": 17024,
+      "sha256": "8df124c2a0c4a500c9096389b7b32ef0223e6361a48a2052a456bc50f91aeb5b"
+    },
+    "repeated-program_report_csv": {
+      "bytes": 1212,
+      "rows": 9,
+      "sha256": "aeed90538351d47a5698c90358d0443812eaa307d74f163fa70921af5dc36153",
+      "states": {
+        "error": 1,
+        "full": 1,
+        "none": 1,
+        "unmeasured": 3
+      }
+    },
+    "repeated-student_outcomes": {
+      "bytes": 15952,
+      "sha256": "e0e2d32fb347292c4b5fb61b83f6766edf17a7eaec4840a7068010ea9460dbbf"
+    },
+    "repeated-student_report_csv": {
+      "bytes": 646,
+      "rows": 3,
+      "sha256": "b29f70e6602047f36181c2497775d53972c94d3fc5f6bc0cb9f7b4bc592d332f",
+      "states": {
+        "full": 1,
+        "unmeasured": 1
+      }
+    }
+  }
+}

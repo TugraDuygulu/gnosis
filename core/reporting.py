@@ -14,7 +14,8 @@ from django.shortcuts import get_object_or_404
 from django.utils.timezone import now
 
 from .access import INSTRUCTOR, LEGACY, MANAGERS, STUDENT, offerings_for, role_for, students_for
-from .models import Enrollment, LOPOMapping, POFramework, ProgramOutcome, Student
+from .models import Enrollment, POFramework, ProgramOutcome, Student
+from .services.report_inputs import ReportInputs
 from .services.po_calculator import calculate_course_po_achievement
 from .services.student_po_calculator import RepeatedCourseError, calculate_student_po_achievement
 
@@ -200,23 +201,19 @@ def build_report(request, *, report_type, delivery, student_id=None, framework_i
     if enrollments.exclude(offering__curriculum__course_id=F("offering__course_id")).exists():
         raise Http404
 
-    if offering:
-        by_student = {e.student_id: e for e in enrollments.select_related("offering__curriculum")}
-        mapped = set(LOPOMapping.objects.filter(learning_outcome__curriculum_id=offering.curriculum_id,
-                                                 program_outcome__framework=framework)
-                     .values_list("program_outcome_id", flat=True))
+    inputs = ReportInputs(enrollments, outcomes, cumulative=offering is None)
     details = []
     breakdowns = []
     for student in students:
         for po in outcomes:
             if offering:
-                enrollment = by_student[student.pk]
-                result = calculate_course_po_achievement(enrollment, po)
+                enrollment, = inputs.enrollments_by_student[student.pk]
+                result = calculate_course_po_achievement(enrollment, po, inputs=inputs)
                 sources, unmapped = (enrollment.pk,), ()
-                has_source = po.pk in mapped
+                has_source = bool(inputs.lo_mappings[offering.curriculum_id, po.pk])
             else:
                 try:
-                    result = calculate_student_po_achievement(student, po)
+                    result = calculate_student_po_achievement(student, po, inputs=inputs)
                 except RepeatedCourseError as error:
                     result = {"error": str(error), "score": None, "coverage": None}
                 sources = tuple(sorted(c["enrollment"].pk for c in result.get("courses", [])))

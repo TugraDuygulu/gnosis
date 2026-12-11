@@ -3,7 +3,7 @@ from core.models import LOPOMapping
 from core.services.lo_calculator import calculate_lo_achievement
 
 
-def calculate_course_po_achievement(enrollment, program_outcome):
+def calculate_course_po_achievement(enrollment, program_outcome, *, inputs=None):
     """
     Calculate a student's PO achievement within one course offering.
 
@@ -26,10 +26,12 @@ def calculate_course_po_achievement(enrollment, program_outcome):
         )
 
     # Only use LOs from the offering's assigned curriculum.
-    mappings = LOPOMapping.objects.filter(
-        program_outcome=program_outcome,
-        learning_outcome__curriculum=offering.curriculum,
-    ).select_related("learning_outcome")
+    if inputs is None:
+        mappings = LOPOMapping.objects.filter(
+            program_outcome=program_outcome, learning_outcome__curriculum_id=offering.curriculum_id,
+        ).select_related("learning_outcome").order_by("pk")
+    else:
+        mappings = inputs.lo_mappings[offering.curriculum_id, program_outcome.pk]
     total_strength = Decimal("0")
     effective_strength_total = Decimal("0")
     weighted_score_total = Decimal("0")
@@ -41,7 +43,7 @@ def calculate_course_po_achievement(enrollment, program_outcome):
 
         lo_result = calculate_lo_achievement(
             enrollment,
-            mapping.learning_outcome,
+            mapping.learning_outcome, inputs=inputs,
         )
         if lo_result["status"] != "complete":
             all_complete = False
