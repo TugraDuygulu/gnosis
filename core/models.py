@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db import models
+from django.db import models, router, transaction
 
 from django.core.exceptions import ValidationError
 
@@ -217,6 +217,40 @@ class Assessment(models.Model):
                 name="positive_assessment_max_score",
             ),
         ]
+
+    def _validate_maximum(self, using, *, lock=False):
+        if self.pk is None or self.max_score is None:
+            return
+        assessment = Assessment.objects.using(using).filter(pk=self.pk)
+        if lock:
+            assessment = assessment.select_for_update()
+        current_max = assessment.values_list("max_score", flat=True).first()
+        proposed_max = self._meta.get_field("max_score").to_python(self.max_score)
+        if current_max is None or current_max == proposed_max:
+            return
+        if Grade.objects.using(using).filter(assessment_id=self.pk, score__gt=proposed_max).exists():
+            raise ValidationError({
+                "max_score": "The maximum cannot be lower than an existing recorded grade."
+            })
+
+    def clean_fields(self, exclude=None):
+        super().clean_fields(exclude=exclude)
+        # ModelForms exclude read-only or invalid fields from field validation.
+        if not exclude or "max_score" not in exclude:
+            self._validate_maximum(router.db_for_write(Assessment, instance=self))
+
+    def save(self, *, using=None, update_fields=None, **kwargs):
+        if update_fields is not None:
+            update_fields = frozenset(update_fields)
+        if self.pk is None or (update_fields is not None and "max_score" not in update_fields):
+            return super().save(using=using, update_fields=update_fields, **kwargs)
+        using = using or router.db_for_write(Assessment, instance=self)
+        with transaction.atomic(using=using):
+            # Do not load a deferred maximum into a partial update on the same database.
+            if update_fields is not None or using != self._state.db or "max_score" not in self.get_deferred_fields():
+                self._validate_maximum(using, lock=True)
+            return super().save(using=using, update_fields=update_fields, **kwargs)
+
     def __str__(self):
         return f"{self.offering} — {self.name}"
 
@@ -258,9 +292,15 @@ class Grade(models.Model):
                     "The assessment and enrollment must belong to the same course offering."
                 )
 
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        return super().save(*args, **kwargs)
+    def save(self, *, using=None, **kwargs):
+        using = using or router.db_for_write(Grade, instance=self)
+        with transaction.atomic(using=using):
+            # A caller may still hold an Assessment from before a maximum change.
+            if self.assessment_id is not None:
+                assessments = Assessment.objects.using(using).select_for_update()
+                self.assessment = assessments.get(pk=self.assessment_id)
+            self.full_clean()
+            return super().save(using=using, **kwargs)
 
     class Meta:
         constraints = [

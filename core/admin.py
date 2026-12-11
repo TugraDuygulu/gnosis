@@ -1,8 +1,11 @@
-from django.contrib import admin
+import sqlite3
+
+from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.models import Group
-from django.db import transaction
+from django.db import OperationalError, transaction
+from django.http import HttpResponseRedirect
 
 from core.access import MANAGERS, role_for
 from core.admin_sites import academic_admin
@@ -26,10 +29,25 @@ admin.site.login_template = "core/login.html"
 admin.site.register([
     Program, Course,
     CourseCurriculum, CourseOffering, Enrollment,
-    Assessment, LearningOutcome,
+    LearningOutcome,
     AssessmentLOMapping, POFramework,
     ProgramOutcome, LOPOMapping,
 ])
+
+
+@admin.register(Assessment)
+class AssessmentAdmin(admin.ModelAdmin):
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except OperationalError as error:
+            # The Admin POST's atomic block has already rolled back. Reopen via GET.
+            sqlite_code = getattr(error.__cause__, "sqlite_errorcode", 0) & 0xff
+            if request.method != "POST" or sqlite_code not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise
+            self.message_user(request, "Another save overlapped this assessment change. Nothing was saved. "
+                              "Review the current values before trying again.", messages.WARNING)
+            return HttpResponseRedirect(request.path)
 
 
 @admin.register(Grade)
@@ -135,6 +153,11 @@ class AcademicConfigurationAdmin(admin.ModelAdmin):
 
 
 academic_admin.register([
-    CourseCurriculum, POFramework, ProgramOutcome, Assessment, LearningOutcome,
+    CourseCurriculum, POFramework, ProgramOutcome, LearningOutcome,
     AssessmentLOMapping, LOPOMapping, CoursePOContribution,
 ], AcademicConfigurationAdmin)
+
+
+@admin.register(Assessment, site=academic_admin)
+class AcademicAssessmentAdmin(AcademicConfigurationAdmin, AssessmentAdmin):
+    pass
