@@ -141,6 +141,13 @@ if you want the original no-evidence example. Seed reruns preserve edits.
 The pilot uses the eleven official PO descriptions with fictional course
 mappings, students and grades.
 
+When correcting an existing grade in Django Admin, open the grade’s change
+form and review its current score. If another editor changes grades or grading
+settings for that enrollment, submitting the old form reopens the current
+record with a warning. Review the displayed value before entering a fresh
+correction. A rejected edit leaves the grade and its history intact. A blank
+clears a score, and entering `0` records zero.
+
 ## Grade-change history
 
 Authorized users can open **Grade-change history** from a
