@@ -1,0 +1,154 @@
+{
+ "description": "Gradebook saves that insert grade rows; produced by create_path_probe.py after one unchanged warm-up save. Each save was rolled back. Run the script with these revisions to list every statement.",
+ "revisions": {
+  "6339cc6b8bc6a381b163e3e79b1b7617946b3941": "baseline main",
+  "8f67f96f650443ff40a0df97306954b0bf5f512c": "#85 alone",
+  "ac6a5c72bd0096438865b3e5cf6a87d27d178141": "combined candidate"
+ },
+ "results": {
+  "6339cc6b8bc6a381b163e3e79b1b7617946b3941": {
+   "10": {
+    "students": 10,
+    "fixture_digest": "968270a4bf3f5586d3623ddca9329d4f858db3f127263b89f44979d8bd592e62",
+    "blank_cells_on_page": 6,
+    "create_one": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 47,
+     "inserted_grade_rows": 1
+    },
+    "update_one": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 44,
+     "inserted_grade_rows": 0
+    },
+    "fill_every_blank": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 98,
+     "inserted_grade_rows": 3
+    }
+   },
+   "100": {
+    "students": 100,
+    "fixture_digest": "2d0ff8eae26641b272ee71c61876b0257b866d3879733938f46d065e2098a7a2",
+    "blank_cells_on_page": 60,
+    "create_one": {
+     "status": 302,
+     "submitted_fields": 301,
+     "statements": 227,
+     "inserted_grade_rows": 1
+    },
+    "update_one": {
+     "status": 302,
+     "submitted_fields": 301,
+     "statements": 224,
+     "inserted_grade_rows": 0
+    },
+    "fill_every_blank": {
+     "status": 302,
+     "submitted_fields": 301,
+     "statements": 890,
+     "inserted_grade_rows": 30
+    }
+   }
+  },
+  "8f67f96f650443ff40a0df97306954b0bf5f512c": {
+   "10": {
+    "students": 10,
+    "fixture_digest": "968270a4bf3f5586d3623ddca9329d4f858db3f127263b89f44979d8bd592e62",
+    "blank_cells_on_page": 6,
+    "create_one": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 48,
+     "inserted_grade_rows": 1
+    },
+    "update_one": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 45,
+     "inserted_grade_rows": 0
+    },
+    "fill_every_blank": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 99,
+     "inserted_grade_rows": 3
+    }
+   },
+   "100": {
+    "students": 100,
+    "fixture_digest": "2d0ff8eae26641b272ee71c61876b0257b866d3879733938f46d065e2098a7a2",
+    "blank_cells_on_page": 28,
+    "create_one": {
+     "status": 302,
+     "submitted_fields": 151,
+     "statements": 128,
+     "inserted_grade_rows": 1
+    },
+    "update_one": {
+     "status": 302,
+     "submitted_fields": 151,
+     "statements": 125,
+     "inserted_grade_rows": 0
+    },
+    "fill_every_blank": {
+     "status": 302,
+     "submitted_fields": 151,
+     "statements": 417,
+     "inserted_grade_rows": 12
+    }
+   }
+  },
+  "ac6a5c72bd0096438865b3e5cf6a87d27d178141": {
+   "10": {
+    "students": 10,
+    "fixture_digest": "968270a4bf3f5586d3623ddca9329d4f858db3f127263b89f44979d8bd592e62",
+    "blank_cells_on_page": 6,
+    "create_one": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 50,
+     "inserted_grade_rows": 1
+    },
+    "update_one": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 45,
+     "inserted_grade_rows": 0
+    },
+    "fill_every_blank": {
+     "status": 302,
+     "submitted_fields": 31,
+     "statements": 108,
+     "inserted_grade_rows": 3
+    }
+   },
+   "100": {
+    "students": 100,
+    "fixture_digest": "2d0ff8eae26641b272ee71c61876b0257b866d3879733938f46d065e2098a7a2",
+    "blank_cells_on_page": 28,
+    "create_one": {
+     "status": 302,
+     "submitted_fields": 151,
+     "statements": 130,
+     "inserted_grade_rows": 1
+    },
+    "update_one": {
+     "status": 302,
+     "submitted_fields": 151,
+     "statements": 125,
+     "inserted_grade_rows": 0
+    },
+    "fill_every_blank": {
+     "status": 302,
+     "submitted_fields": 151,
+     "statements": 453,
+     "inserted_grade_rows": 12
+    }
+   }
+  }
+ }
+}
