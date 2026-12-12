@@ -72,6 +72,8 @@ class EnrollmentGradeForm(forms.Form):
                 widget=forms.NumberInput(attrs={
                     "step": "0.01", "inputmode": "decimal", "placeholder": "Not graded",
                     "data-max": str(assessment.max_score),
+                    # The stored score: entries shown again after a failed save still count as unsaved.
+                    "data-initial": "" if grade is None or grade.score is None else str(grade.score),
                 }),
             )
 
