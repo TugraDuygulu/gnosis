@@ -22,6 +22,17 @@
     </div>
 </div>
 
+{# A rejected save may land on any state below (a search that lost its last match, an emptied class), so the notice sits above them all. #}
+{% if malformed %}
+<div class="notice notice-error" role="alert">
+    <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
+    <div>
+        <p>Nothing was saved. The submitted grade fields do not match this roster page, for example because the class list changed. Reload and try again.</p>
+        <p class="notice-more"><a href="{% url 'offering_gradebook' offering.pk %}{% if here %}?{{ here }}{% endif %}" data-discard>Reload grades (discards unsaved entries)</a></p>
+    </div>
+</div>
+{% endif %}
+
 {% if not assessments %}
 <section class="panel">
     <div class="empty">
@@ -59,9 +70,7 @@
             <h2>Enter grades</h2>
             <span class="hint">Raw scores, not percentages. Leave a cell blank if it isn’t graded yet. Enter moves down.{% if page.paginator.num_pages > 1 %} Each save covers the students on this page.{% endif %}</span>
         </div>
-        {% if malformed %}
-        <div class="panel-body"><div class="notice notice-error" role="alert"><p>Nothing was saved. The submitted grade fields do not match this roster page, for example because the class list changed. Reload and try again.</p></div></div>
-        {% elif has_errors %}
+        {% if has_errors and not malformed %}
         <div class="panel-body">
             <div class="notice notice-error flush" role="alert">
                 <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>

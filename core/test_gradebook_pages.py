@@ -190,6 +190,44 @@ class LargeClassGradebookTests(TestCase):
         self.assertEqual(self.grades(), before)
         self.assertEqual(LogEntry.objects.count(), 0)
 
+    def test_a_search_that_loses_its_only_match_still_says_nothing_was_saved(self):
+        target = self.enrollments[0]
+        response = self.client.get(self.url, {"q": "Student 001"})
+        self.assertEqual([row["enrollment"] for row in response.context["rows"]], [target])
+        data = page_data(response)
+        data[f"e{target.pk}-score_{self.exam.pk}"] = "64"
+        Student.objects.filter(pk=target.student_id).update(full_name="Renamed Student")  # in a second session
+        before = self.grades()
+        rejected = self.client.post(f"{self.url}?q=Student+001", data)
+        self.assertContains(rejected, "No students match “Student 001”")
+        self.assertContains(rejected, "Nothing was saved. The submitted grade fields do not match this roster page")
+        self.assertContains(rejected, 'role="alert"')
+        recover = f"{self.url}?q=Student+001"
+        self.assertContains(rejected, f'<a href="{recover}" data-discard>Reload grades (discards unsaved entries)</a>',
+                            html=True)
+        self.assertEqual(self.grades(), before)
+        self.assertEqual(LogEntry.objects.count(), 0)
+        # The link reloads the same search, which is now an ordinary empty search: its empty state and nothing else.
+        reloaded = self.client.get(recover)
+        self.assertContains(reloaded, "No students match “Student 001”")
+        self.assertNotContains(reloaded, "Nothing was saved")
+        self.assertNotContains(reloaded, 'role="alert"')
+        self.assertNotContains(reloaded, "data-grade-form")
+
+    def test_a_save_into_an_emptied_class_still_says_nothing_was_saved(self):
+        self.client.force_login(self.admin)
+        for code, empty in (("NOSTUDENTS", "No students enrolled"), ("NOTASKS", "No assessments configured")):
+            with self.subTest(empty):
+                small = build_class(code, 1, 1)
+                url = reverse("offering_gradebook", args=[small.pk])
+                data = page_data(self.client.get(url))
+                (small.enrollments if code == "NOSTUDENTS" else small.assessments).all().delete()
+                rejected = self.client.post(url, data)
+                self.assertContains(rejected, empty)
+                self.assertContains(rejected, "Nothing was saved. The submitted grade fields do not match")
+                self.assertContains(rejected, f'<a href="{url}" data-discard>Reload grades (discards unsaved entries)</a>',
+                                    html=True)
+
     def test_search_by_turkish_name_or_number(self):
         Student.objects.filter(student_number="BIG350007").update(full_name="Student 007 Işıl")
         for query in ("ışıl", "IŞIL", "BIG350007", "350007"):

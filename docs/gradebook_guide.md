@@ -61,7 +61,7 @@ pager wraps under it.
 | --- | --- | --- |
 | "Nothing was saved on this page. Fix the highlighted cells and save again." | A score is above the maximum, negative or not a number. | Correct the highlighted cells and save again. Your other entries on the page stay filled in. |
 | "Grades or course settings changed since you opened this page…" on a row | Someone else saved a grade, or an assessment changed, after you opened the page. | Note your entries, then select **Reload grades** and enter them again over the current values. |
-| "The submitted grade fields do not match this roster page…" | The class list changed, for example a student was added or renamed, so the page now holds different students. | Reload the page and enter the grades again. |
+| "The submitted grade fields do not match this roster page…" above the table | The class list changed, for example a student was added or renamed, so the page now holds different students. If your search no longer finds anyone, the message appears above "No students match". | Select **Reload grades**, find the students again and enter the grades again. |
 | "Another save is in progress…" | Another save to the database was running at the same moment. | Reload grades and try again. |
 | Bad Request (400) | A request had more than 1,000 fields. The grade book's own pages never send that many, but an old browser tab from before the pages existed can. | Reload the grade book. Nothing was saved. |
 
