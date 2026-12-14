@@ -1,0 +1,81 @@
+name: Release artifact
+
+# Packages the tracked source of one revision, installs that package in a clean
+# environment and uploads it as a workflow artifact. Nothing is deployed or published.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - '.github/workflows/release-artifact.yml'
+      - 'requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package and clean install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Build the source archive from tracked files
+        run: |
+          revision=$(git rev-parse HEAD)
+          name="gnosis-${revision:0:12}"
+          mkdir dist
+          git archive --format=tar.gz --prefix="$name/" -o "dist/$name.tar.gz" HEAD
+          if tar -tzf "dist/$name.tar.gz" | grep -E '\.(sqlite3|db)(-journal|-wal|-shm)?$|(^|/)\.env'; then
+            echo "The archive contains a database or environment file." >&2
+            exit 1
+          fi
+          (cd dist && sha256sum "$name.tar.gz" > SHA256SUMS)
+          {
+            echo "revision: $revision"
+            echo "ref: $GITHUB_REF"
+            echo "event: $GITHUB_EVENT_NAME"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "archive: $name.tar.gz"
+            echo "files: $(tar -tzf "dist/$name.tar.gz" | grep -vc '/$')"
+          } > dist/BUILD-INFO.txt
+          cat dist/BUILD-INFO.txt dist/SHA256SUMS
+          echo "ARCHIVE=$name" >> "$GITHUB_ENV"
+      - name: Install the archive in a clean directory
+        run: |
+          install="$RUNNER_TEMP/install"
+          mkdir "$install"
+          (cd dist && sha256sum --check SHA256SUMS)
+          tar -xzf "dist/$ARCHIVE.tar.gz" -C "$install"
+          cd "$install/$ARCHIVE"
+          test ! -e db.sqlite3
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python -c "import sys, django, sqlite3; print(sys.version.split()[0], django.get_version(), sqlite3.sqlite_version)"
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate
+          python manage.py seed_demo
+          python manage.py runserver 127.0.0.1:8000 --noreload > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          for path in /login/ /admin/login/; do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:8000$path")
+            echo "GET $path -> $status"
+            test "$status" = 200
+          done
+          kill "$server"
+      - name: Upload the archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARCHIVE }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
