@@ -9,7 +9,7 @@ revision from scratch. Nothing here deploys Gnosis: the workflow stops at a down
 | Step | What it checks |
 | --- | --- |
 | Build | `git archive` of the checked-out revision (`gnosis-<12-character SHA>.tar.gz`). Only tracked files are included, so the local `db.sqlite3`, `.venv/` and `.env` files never reach the artifact. The job fails if the file list contains a SQLite database, journal or `.env` file. |
-| Record | `SHA256SUMS` and `BUILD-INFO.txt` (revision, ref, event, run URL, file count) next to the archive. |
+| Record | `SHA256SUMS` and `BUILD-INFO.txt` next to the archive. `BUILD-INFO.txt` holds the revision, ref, event, run URL, file count and the SHA-256 of the uncompressed tar. |
 | Install | Checks the checksum, extracts the archive into an empty directory and creates a new virtual environment. Then it runs `pip install -r requirements.txt`, `pip check`, `manage.py check`, `makemigrations --check`, `migrate` on a new database and `seed_demo`. Finally it starts the development server and requires HTTP 200 from `/login/` and `/admin/login/`. |
 | Upload | One workflow artifact named after the archive, holding the archive, `SHA256SUMS` and `BUILD-INFO.txt`. It is kept for 14 days. |
 
@@ -28,10 +28,13 @@ sha256sum --check SHA256SUMS          # macOS: shasum -a 256 --check SHA256SUMS
 cat BUILD-INFO.txt
 ```
 
-To rebuild the same archive from a clone and compare checksums, use the revision and name from `BUILD-INFO.txt`:
+To check that the archive is exactly that revision, rebuild its uncompressed tar from a clone and compare the result with
+`tar_sha256` in `BUILD-INFO.txt`. Compare the tar, not the `.tar.gz`: Git versions can compress
+the same tar to different bytes. A pull-request run packages GitHub's merge commit, so fetch it
+first with `git fetch origin pull/<number>/merge`.
 
 ```sh
-git archive --format=tar.gz --prefix=gnosis-<12-character SHA>/ -o gnosis-<12-character SHA>.tar.gz <revision>
+git archive --format=tar --prefix=gnosis-<12-character SHA>/ <revision> | sha256sum
 ```
 
 ## Clean installation from a clone

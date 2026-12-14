@@ -37,6 +37,8 @@ jobs:
             exit 1
           fi
           (cd dist && sha256sum "$name.tar.gz" > SHA256SUMS)
+          # gzip bytes can differ between Git versions; the uncompressed tar can be rebuilt and compared.
+          tar_sha256=$(gzip -dc "dist/$name.tar.gz" | sha256sum | cut -d' ' -f1)
           {
             echo "revision: $revision"
             echo "ref: $GITHUB_REF"
@@ -44,6 +46,7 @@ jobs:
             echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "archive: $name.tar.gz"
             echo "files: $(tar -tzf "dist/$name.tar.gz" | grep -vc '/$')"
+            echo "tar_sha256: $tar_sha256"
           } > dist/BUILD-INFO.txt
           cat dist/BUILD-INFO.txt dist/SHA256SUMS
           echo "ARCHIVE=$name" >> "$GITHUB_ENV"
