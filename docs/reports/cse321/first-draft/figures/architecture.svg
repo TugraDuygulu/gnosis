@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="521" viewBox="0 0 680 521" role="img"><title>Browser, Django and SQLite. Arrows follow delivery, validation, calculation and storage.</title>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#335c64"/></marker></defs>
+<rect x="110" y="2" width="460" height="64" fill="white" stroke="#7a989b" stroke-width="1.2" />
+<rect x="110" y="2" width="460" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="120" y="23" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="16">Browser  /  authenticated session</text>
+<text x="120" y="53" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Forms, CSV upload, reports, print and file download</text>
+<path d="M205 66V108" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<path d="M472 108V66" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="193" y="92" text-anchor="end" fill="#203c46" font-family="Arial, sans-serif" font-weight="700" font-size="14">GET / POST</text>
+<text x="485" y="92" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="700" font-size="14">HTML / CSV</text>
+<rect x="3" y="109" width="674" height="300" fill="#f6f9fa" stroke="#7a989b" stroke-width="1.2" />
+<text x="18" y="134" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">DJANGO   /   ONE APPLICATION</text>
+<rect x="18" y="145" width="644" height="50" fill="white" stroke="#7a989b" stroke-width="1.2" />
+<text x="340" y="165" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="16">URL routing, session, authentication and CSRF checks</text>
+<text x="340" y="185" text-anchor="middle" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Role gates, scoped querysets, forms and Admin</text>
+<path d="M176 195V223" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<path d="M176 330V357" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<path d="M504 195V223" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<path d="M504 330V357" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<rect x="18" y="224" width="313" height="106" fill="white" stroke="#7a989b" stroke-width="1.2" />
+<rect x="18" y="224" width="313" height="30" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="28" y="245" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">Grade writes</text>
+<text x="28" y="275" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Editor or Admin revision check</text>
+<text x="28" y="295" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Gradebook page or CSV confirmation</text>
+<text x="28" y="315" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Grade and history in one transaction</text>
+<rect x="349" y="224" width="313" height="106" fill="white" stroke="#7a989b" stroke-width="1.2" />
+<rect x="349" y="224" width="313" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="359" y="245" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="16">Report reads</text>
+<text x="359" y="275" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Authorized selection and size bounds</text>
+<text x="359" y="295" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">ReportInputs and LO / PO calculators</text>
+<text x="359" y="315" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">One Report for the chosen adapter</text>
+<rect x="18" y="358" width="644" height="36" fill="white" stroke="#7a989b" stroke-width="1.2" />
+<text x="340" y="381" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="16">Django ORM  /  queries, model checks and transaction scopes</text>
+<path d="M235 394V443" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<path d="M446 443V394" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="222" y="431" text-anchor="end" fill="#203c46" font-family="Arial, sans-serif" font-weight="700" font-size="14">SQL</text>
+<text x="460" y="431" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="700" font-size="14">Rows</text>
+<rect x="63" y="444" width="554" height="73" fill="white" stroke="#7a989b" stroke-width="1.2" />
+<rect x="63" y="444" width="554" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="73" y="465" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="16">SQLite  /  one local database file</text>
+<text x="73" y="495" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Academic data, indexes, accounts, sessions, receipts and audit log</text>
+</svg>

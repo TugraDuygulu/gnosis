@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Gnosis | CSE321 Data Systems | First draft</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#e8eeef;color:#18323c;font:11.25pt/1.4 Georgia,"Times New Roman",serif}
+.sheet{width:210mm;min-height:296.8mm;padding:12mm 16.5mm 17mm;background:white;position:relative;margin:8mm auto;break-after:page}
+.sheet:last-child{break-after:auto}header,footer,.section,.roster,h3,aside,table,.refs,figcaption,.meta{font-family:Arial,sans-serif}
+header,footer{display:flex;justify-content:space-between;align-items:center}
+header{font-size:9pt;letter-spacing:.8px;border-bottom:1.4pt solid #126961;padding:0 0 2.4mm;color:#2c535c}
+footer{position:absolute;left:16.5mm;right:16.5mm;bottom:7mm;color:#46606a;font-size:9pt;border-top:.65pt solid #a9bec1;padding-top:2mm}
+.roster{margin-top:4mm;padding-bottom:3mm;border-bottom:1px solid #bacccf;font-size:10.8pt;line-height:1.5}
+.section{margin:5mm 0 1.5mm;font-size:10.7pt;font-weight:700;color:#09655d}
+h1{font-size:25pt;line-height:1.1;font-weight:400;letter-spacing:-.5pt;margin:0 0 4mm}
+h3{font-size:13pt;line-height:1.18;margin:4.6mm 0 1.4mm;color:#143c49}
+p{margin:0 0 3.1mm}.lead{font-size:13.1pt;line-height:1.36}
+#p17 a{white-space:nowrap}a{color:#115e63;text-decoration:underline;text-underline-offset:2px}
+table{width:100%;border-collapse:collapse;margin:3.2mm 0 3.5mm;font-size:10.35pt;line-height:1.28;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:2.1mm 2mm;vertical-align:top;border-bottom:.55pt solid #c1d2d2}th{background:#deeceb;color:#164e4c}
+tr:nth-child(even) td{background:#f4f7f8}td:first-child{font-weight:600}
+table.fixed td:first-child{width:24%}
+.metrics th,.metrics td,.values th,.values td{text-align:right;white-space:nowrap}
+.metrics td,.metrics th{font-size:9.9pt;padding:1.45mm 1.1mm}
+.metrics td:first-child{font-weight:400}.metrics tr:last-child td{font-weight:700;background:#dfedeb}
+.values td:first-child,.values th:first-child,.metrics td:first-child,.metrics th:first-child{text-align:left}
+figure{margin:3.3mm 0 3mm}figure img{width:100%;display:block}
+figcaption,.refs,.meta{font-size:9.6pt;line-height:1.35;color:#405a64}
+figcaption{margin-top:2mm}.refs{border-top:1px solid #b8cacc;padding-top:2.3mm;margin-top:4mm}
+aside{border-left:3px solid #156d64;background:#ebf4f1;margin:3.8mm 0;padding:3mm 3.6mm;font-size:10.6pt;line-height:1.36}
+code,pre{font-family:Menlo,Consolas,monospace}code{font-size:.89em}
+pre{font-size:10.35pt;line-height:1.35;margin:3mm 0;padding:3mm;background:#edf2f5;white-space:pre-wrap}
+.tight p{margin-bottom:2.45mm}.tight h3{margin-top:3.1mm}.tight td,.tight th{padding:1.6mm 1.7mm}
+@media print{body{background:white}.sheet{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<article class="sheet " id="p1">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>CSE321 &nbsp; / &nbsp; DATA SYSTEMS</span></header>
+<main><div class="roster"><strong>Team Nous</strong> &nbsp;·&nbsp; Tuğra Duygulu, Omar Vali, Emir Becerik, Ramazan Öztekin<br><a href="https://github.com/TugraDuygulu/gnosis">https://github.com/TugraDuygulu/gnosis</a></div><div class="section">1. Introduction</div>
+<h1>From individual grades to program outcomes</h1>
+
+<p class="lead">Two students can both score 90% on a learning outcome while only one has completed every assessment. Gnosis shows the score alongside the share of evidence behind it.</p>
+<p>Our pilot for Acıbadem Computer Science and Engineering connects each assessment to course learning outcomes (LOs), then to program outcomes (POs). Students can trace a result back to their own grades. Instructors can find gaps in one class. Coordinators can inspect a program or select a cohort and compare outcomes across courses.</p>
+<h3>Why a blank matters</h3>
+<p>Suppose the midterm contributes 60 parts to LO1 and a project contributes 40. Both are marked out of 100. The midterm score is 90 in each case.</p>
+<table class=""><thead><tr><th>Project entry</th><th>LO1 score</th><th>Coverage</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td>Missing</td><td>90%</td><td>60%</td><td>Only the midterm contributes.</td></tr>
+<tr><td>Recorded 0</td><td>54%</td><td>100%</td><td>The zero counts at full weight.</td></tr>
+<tr><td>Recorded 80</td><td>86%</td><td>100%</td><td>Both marks contribute.</td></tr></tbody></table>
+<p>The distinction guides action. A missing mark calls for follow-up. A zero is already evidence of performance. Confusing them can change both the student’s profile and the class summary.</p>
+<h3>What a user can do</h3>
+<p>An assigned instructor can edit a single enrollment, save a page of the gradebook, or inspect proposed CSV changes before confirmation. A reviewer can trace changes to the actor and prior score. Authorized readers can drill down from a report, print its HTML or download the same selection as CSV.</p>
+<p class="meta"><b>Pilot outcomes.</b> PO1-PO4 cover engineering knowledge, problem solving, design and tools. PO5-PO8 cover experimentation, teamwork, communication and continued learning. PO9-PO11 cover ethics, project and risk management, and societal, legal and safety impacts. These are short labels for the eleven definitions in the <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/management/commands/seed_pilot.py#L14">pilot seed</a>.</p>
+<aside><b>Evidence scope.</b> Application baseline <b>ed18a98</b>. Measurements use fictional records. The eleven program outcomes come from the course materials. Release-candidate selection and independent checks on that revision remain open.</aside>
+<div class="refs">Team Project Brief, pp. 1-2, 16-22 &nbsp;·&nbsp; Guidelines, pp. 2, 5-8 &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/tests.py#L129">Worked-example tests</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/calculation_policy.md">Policy</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>01 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p2">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>1 &nbsp; / &nbsp; INTRODUCTION</span></header>
+<main><div class="section">1. Introduction</div>
+<h1>How grades combine across courses</h1>
+
+<p>For every recorded grade we divide points earned by the assessment maximum and multiply by 100. For a given LO the denominator for the score includes only observed weights. The denominator for coverage includes all configured weights.</p>
+<h3>Reconciling the two classroom examples</h3>
+<table class=""><thead><tr><th>Target</th><th>Inputs and relative weights</th><th>Result</th></tr></thead><tbody>
+<tr><td>LO1</td><td>(90 × 60 + 80 × 40) / 100</td><td>86.0%</td></tr>
+<tr><td>LO2</td><td>(90 × 40 + 80 × 100) / 140</td><td>580/7 ≈ 82.9%</td></tr>
+<tr><td>PO1</td><td>(2 × 86 + 1 × 580/7) / 3</td><td>1,784/21 ≈ 85.0%</td></tr>
+<tr><td>PO2</td><td>Only LO2 contributes</td><td>580/7 ≈ 82.9%</td></tr></tbody></table>
+<p>The Brief depicts LO2 as 82 and PO1 as 84. The Guidelines use 82.9 and 85.0. Gnosis retains decimal precision through the calculation. The 2:1 strength ratio above expresses the Guidelines’ 1:0.5 example with the model’s integer values. Display rounding comes last.</p>
+<h3>From a course to a student</h3>
+<p>At each higher level, effective weight equals configured weight times coverage as a fraction. The score is the effective-weighted mean. Coverage is the sum of effective weights divided by the sum of configured weights. Course POs use LO strengths. Cumulative POs use a separate 1-5 weight for each contributing curriculum and PO.</p>
+<p>For example, a course at 80 with full evidence and weight 3 contributes 240. Another at 60 with half evidence and weight 2 contributes 60. Together they give 300 / 4 = <b>75% attainment</b> on 4 / 5 = <b>80% coverage</b>. This is an arithmetic illustration.</p>
+<h3>Observed student profiles</h3>
+<table class=""><thead><tr><th>Fictional ID</th><th>PO2 score / coverage</th><th>PO3 score / coverage</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>PERF0001</td><td>36.34% / 100%</td><td>51.43% / 100%</td><td>Full, including zero</td></tr>
+<tr><td>PERF0002</td><td>44% / 49.52%</td><td>44% / 28.57%</td><td>Provisional</td></tr>
+<tr><td>PERF0004</td><td>Unavailable / 0%</td><td>Unavailable / 0%</td><td>No grades</td></tr></tbody></table>
+<p class="meta">These are actual outputs on the 350-student fixture. Its PO mappings differ from the classroom example. PO1 has no configured contribution in this fixture.</p>
+<div class="refs">Brief, pp. 11-20 &nbsp;·&nbsp; Guidelines, pp. 6-7 &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/services/lo_calculator.py">LO calculation</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/services/po_calculator.py">Course PO</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/services/student_po_calculator.py">Student PO</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>02 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p3">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>2 &nbsp; / &nbsp; SYSTEM DESIGN</span></header>
+<main><div class="section">2. System Design</div>
+<h1>One application, two data paths</h1>
+
+<p>Gnosis runs as a server-rendered Django application. The browser submits forms or retrieves authorized selections. All grade changes and their audit events live in the same SQLite file, so a local transaction can commit both together.</p>
+<figure><img src="figures/architecture.svg" alt="Figure 1. Request paths on main ed18a98. The two service paths are Python code in one application. The browser receives a response after the relevant path finishes."><figcaption>Figure 1. Request paths on main ed18a98. The two service paths are Python code in one application. The browser receives a response after the relevant path finishes.</figcaption></figure>
+<h3>Sharing data without storing a second answer</h3>
+<p>For reports, the ORM loads enrollments, mappings and grades in batches. The calculators consume those inputs and return a report for the HTML or CSV adapter. No browser code decides who can see a record or how a score is weighted.</p>
+<p>Templates and static assets ship with the application. Uploaded grades travel through the request and confirmation flow. File exchange uses CSV. The pilot has no external API tier, shared result cache, queue, email/SMS integration or cloud object store.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/config/settings.py#L46">Middleware and database</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/access.py">Authorization</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_editor.py#L140">Writes</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/reporting.py#L183">Report builder</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/report_csv.py">Export</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>03 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p4">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>2 &nbsp; / &nbsp; SYSTEM DESIGN</span></header>
+<main><div class="section">2. System Design</div>
+<h1>Who can act on which records?</h1>
+
+<p class="lead">A login identifies an account. An academic link or group determines a role. An offering assignment or student link then determines which records a request can reach.</p>
+<table class="fixed"><thead><tr><th>Role</th><th>Authority in the pilot</th></tr></thead><tbody>
+<tr><td>Administrator</td><td>An active superuser manages users, groups and identity links, maintains configuration and can correct grades through full Admin.</td></tr>
+<tr><td>Coordinator</td><td>The designated group manages courses, curricula, outcomes, mappings, rosters, instructor assignments and dedicated academic logins. It reads history and program reports. This role alone cannot correct grades.</td></tr>
+<tr><td>Instructor</td><td>A linked account opens assigned offerings, grades and history. Only the assigned instructor can confirm an import. An assignment grants no general student-wide or program export.</td></tr>
+<tr><td>Student</td><td>A linked account can inspect its own enrollments, grades, course evidence and cumulative results. Object identifiers are checked on the server.</td></tr></tbody></table>
+<h3>Academic ownership</h3>
+<p>The department supplies the program outcomes. Authorized staff enter syllabus learning outcomes and relative mapping weights through academic configuration or Admin. Instructors record grades as assessments are marked and can correct them later. The pilot represents a department head through coordinator access. There is no separate head role or per-department coordinator assignment table.</p>
+<h3>What crosses the file boundary</h3>
+<p>The report writer quotes commas and embedded line breaks and prefixes text that a spreadsheet could interpret as a formula, including full-width prefixes. Student numbers are exported as text characters. A spreadsheet still needs the column imported as text to retain leading zeros.</p>
+<h3>Selection is part of authorization</h3>
+<p>Offering reports require a valid curriculum and framework. If an active student belongs to another program, the workspace explains why the report is unavailable and the direct report returns 404. A selected cohort must belong to the chosen framework. Access checks apply again for a CSV download.</p>
+<aside><b>Boundary cases.</b> Conflicting academic identities are rejected. Unlinked staff retain specific legacy permissions and selected HTML views. A staff flag alone grants no new report exports. The pilot has no automatic syllabus interpreter or live student-information-system connection.</aside>
+<div class="refs">Brief, p. 21 · Guidelines, p. 8 &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/academic_roles.md">Role policy</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/access.py#L21">Role resolution</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/reporting.py#L137">Selection rules</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/pull/65">PR #65</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>04 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p5">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>2 &nbsp; / &nbsp; SYSTEM DESIGN</span></header>
+<main><div class="section">2. System Design</div>
+<h1>Where the rules live</h1>
+
+<p>The five academic classes below inherit from Django’s Model. The report objects below the dashed line exist for one read. They have no corresponding result tables.</p>
+<figure><img src="figures/classes.svg" alt="Figure 2. Focused UML class diagram. Multiplicity beside a class counts instances visible from one instance at the opposite end. A question mark denotes a nullable field. Selected fields and operations are shown."><figcaption>Figure 2. Focused UML class diagram. Multiplicity beside a class counts instances visible from one instance at the opposite end. A question mark denotes a nullable field. Selected fields and operations are shown.</figcaption></figure>
+<h3>Why this separation matters</h3>
+<p>Enrollment connects a student to a particular offering. Grade joins that enrollment to an assessment. A valid pair must refer to the same offering. <code>Grade.save()</code> rereads the assessment and validates the score. Changing a maximum also checks the scores already stored.</p>
+<p>A <code>Report</code> carries filters, time, student-outcome details and aggregate summaries. <code>Detail</code> carries source enrollment IDs, state, score and coverage. <code>Summary</code> contains the measured count, exclusions and mean. The individual student report has no summary rows.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/models.py#L115">Offering and enrollment</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/models.py#L197">Assessment and grade</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/reporting.py#L41">Report classes</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/services/report_inputs.py">Batched inputs</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>05 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p6">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>3 &nbsp; / &nbsp; DATA MODEL</span></header>
+<main><div class="section">3. Data Model</div>
+<h1>Identity, curriculum and framework</h1>
+
+<p>Arrows run from child to parent. Each end shows how many instances can relate to one opposite instance. A repeated name denotes the same entity.</p>
+<figure><img src="figures/identity-version.svg" alt="Figure 3a. Eleven foreign keys. User is auth_user. UQ marks uniqueness. Each primary key is id."><figcaption>Figure 3a. Eleven foreign keys. User is auth_user. UQ marks uniqueness. Each primary key is id.</figcaption></figure>
+<p>An offering selects a curriculum and optionally a framework. Each is versioned independently. Student and instructor logins are optional one-to-one links. Student numbers remain text so leading zeros survive.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/models.py#L6">Model declarations</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/migrations">Migration history</a> &nbsp;·&nbsp; Verified against PRAGMA foreign_key_list and index_list on ed18a98.</div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>06 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p7">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>3 &nbsp; / &nbsp; DATA MODEL</span></header>
+<main><div class="section">3. Data Model</div>
+<h1>Enrollment, evidence and mappings</h1>
+
+<p>The three mapping tables each make a different many-to-many association explicit. Their weights have different meanings. Treating them as a single course percentage would lose the relationship academic staff configured.</p>
+<figure><img src="figures/evidence-keys.svg" alt="Figure 3b. The remaining eleven application foreign keys. UQ pair makes both parent references unique together. All tables use id as PK except the receipt, whose primary key is a UUID."><figcaption>Figure 3b. The remaining eleven application foreign keys. UQ pair makes both parent references unique together. All tables use id as PK except the receipt, whose primary key is a UUID.</figcaption></figure>
+<p>The receipt stores only a consumed nonce and confirmation time. The audit trail uses <code>django_admin_log</code>. Its actor and content type are foreign keys, while the grade reference uses a generic object ID. There is no foreign key from a receipt to a grade or from the audit table to a grade.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/models.py#L317">Outcome and mapping models</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/models.py#L446">Receipt</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_history.py#L25">Audit event</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_import.py#L212">Nonce consumption</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>07 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p8">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>3 &nbsp; / &nbsp; DATA MODEL</span></header>
+<main><div class="section">3. Data Model</div>
+<h1>Normalization and its limits</h1>
+
+<p class="lead">The schema is a normalized transactional design. Its central operation is correcting a single piece of evidence. A star or snowflake warehouse would organize facts for analysis at a predetermined grain.</p>
+<h3>Which fact belongs where?</h3>
+<p>A student’s number determines one academic identity. A course and version number identify a curriculum. Within it, an LO code identifies an outcome. An enrollment and assessment identify at most one grade. A change to the course title belongs on Course, so every enrollment sees that update without rewriting its marks.</p>
+<table class=""><thead><tr><th>Invariant</th><th>Enforcement</th><th>Why the distinction matters</th></tr></thead><tbody>
+<tr><td>One grade per cell</td><td>Composite UNIQUE key</td><td>Two inserts for the same enrollment and assessment cannot both survive.</td></tr>
+<tr><td>Valid scales</td><td>Database CHECK constraints</td><td>Assessment maxima and LO weights must be positive. Strength and curriculum contribution are each between 1 and 5.</td></tr>
+<tr><td>Compatible parents</td><td>Model and service validation</td><td>Two valid foreign keys can still identify different offerings. The application checks their common parent.</td></tr>
+<tr><td>Safe score range</td><td>Model and editor checks</td><td>A grade must fit the current maximum. A maximum reduction checks all recorded grades, including withdrawn enrollments.</td></tr></tbody></table>
+<h3>What a join can count twice</h3>
+<p>One assessment can support two LOs. Joining every grade to both mappings creates two evidence rows for the same mark. The LO calculator needs both relationships, grouped by target. A roster completion count must count scored grade cells before that join. Otherwise an instructor could see more recorded marks than the class has cells.</p>
+<h3>Deliberate redundancy</h3>
+<p>An offering records both course and curriculum even though the curriculum determines its course. This makes the course/year/term/section key directly enforceable. <code>CourseOffering.clean()</code> guards against contradictory references. The audit event also retains the observed assessment name and maximum so a later edit cannot silently relabel the old event.</p>
+<p>These choices prevent an unqualified claim of strict third normal form throughout. Supported writes enforce cross-table rules. Raw SQL and unrestricted bulk updates can bypass model checks. Versioned relationships identify inputs, while reports recalculate from the current stored evidence.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/models.py#L144">Offering key and clean()</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/models.py#L221">Maximum check</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_editor.py#L169">Conditional update</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_history.py">Audit snapshot</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>08 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p9">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>3 &nbsp; / &nbsp; DATA MODEL</span></header>
+<main><div class="section">3. Data Model</div>
+<h1>Measured application tables</h1>
+
+<p>The draft uses the shared 350-student fixture, version 1, on <b>ed18a98</b>. One fictional offering contains two assessments, two LOs and eleven POs. Django applied 29 migrations through <code>core.0011_grade_import_receipt</code>. No migrations were pending.</p>
+<p class="meta"><b>Table 1.</b> Each name below has the physical prefix <code>core_</code>. Logical, Payload, Table B and Index B are bytes. Payload is SQLite table-record payload. The last two columns are separate page allocations.</p>
+<table class="metrics"><thead><tr><th>Table</th><th>Rows</th><th>Cols</th><th>Logical</th><th>Payload</th><th>Table B</th><th>Index B</th></tr></thead><tbody>
+<tr><td>assessment</td><td>2</td><td>5</td><td>78</td><td>30</td><td>4,096</td><td>4,096</td></tr>
+<tr><td>assessmentlomapping</td><td>4</td><td>4</td><td>128</td><td>28</td><td>4,096</td><td>12,288</td></tr>
+<tr><td>course</td><td>1</td><td>4</td><td>53</td><td>43</td><td>4,096</td><td>4,096</td></tr>
+<tr><td>coursecurriculum</td><td>1</td><td>4</td><td>29</td><td>10</td><td>4,096</td><td>8,192</td></tr>
+<tr><td>courseoffering</td><td>1</td><td>9</td><td>61</td><td>25</td><td>4,096</td><td>20,480</td></tr>
+<tr><td>coursepocontribution</td><td>2</td><td>4</td><td>64</td><td>14</td><td>4,096</td><td>12,288</td></tr>
+<tr><td>enrollment</td><td>350</td><td>4</td><td>10,500</td><td>4,422</td><td>12,288</td><td>12,288</td></tr>
+<tr><td>grade</td><td>595</td><td>4</td><td>18,200</td><td>5,250</td><td>12,288</td><td>36,864</td></tr>
+<tr><td>gradeimportreceipt</td><td>0</td><td>2</td><td>0</td><td>0</td><td>4,096</td><td>4,096</td></tr>
+<tr><td>instructor</td><td>1</td><td>4</td><td>79</td><td>69</td><td>4,096</td><td>8,192</td></tr>
+<tr><td>learningoutcome</td><td>2</td><td>4</td><td>105</td><td>83</td><td>4,096</td><td>8,192</td></tr>
+<tr><td>lopomapping</td><td>3</td><td>4</td><td>96</td><td>22</td><td>4,096</td><td>12,288</td></tr>
+<tr><td>poframework</td><td>1</td><td>4</td><td>29</td><td>10</td><td>4,096</td><td>8,192</td></tr>
+<tr><td>program</td><td>1</td><td>3</td><td>43</td><td>39</td><td>4,096</td><td>4,096</td></tr>
+<tr><td>programoutcome</td><td>11</td><td>4</td><td>2,335</td><td>2,225</td><td>4,096</td><td>8,192</td></tr>
+<tr><td>student</td><td>350</td><td>5</td><td>14,479</td><td>10,972</td><td>20,480</td><td>20,480</td></tr>
+<tr><td>Total</td><td>1,325</td><td>68</td><td>46,279</td><td>23,242</td><td>98,304</td><td>184,320</td></tr></tbody></table>
+<h3>Why 595 grades for 700 possible cells?</h3>
+<p>Of 350 × 2 cells, 105 have no grade row. A further 105 rows contain SQL NULL. The other 490 rows contain scores, including 70 recorded zeros. Thus 70% of possible cells have marks. That ratio describes grade entry in this fixture. Outcome coverage uses mapping weights.</p>
+<p>Fixture creation uses bulk inserts. The measurement harness rolls back trial saves. The empty receipt and audit tables therefore describe this experiment, while the recovery drill on page 14 deliberately creates a history event.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/perf_fixture.py#L110">Fixture v1</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/tools/sqlite_inventory.py">Inventory definitions</a> &nbsp;·&nbsp; Fixture digest c32650b4c663… · 16 application tables</div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>09 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet " id="p10">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>3 &nbsp; / &nbsp; DATA MODEL</span></header>
+<main><div class="section">3. Data Model</div>
+<h1>Where the file’s bytes go</h1>
+
+<p class="meta"><b>Table 2.</b> Framework-owned tables in the same 350-student file. Column definitions follow Table 1. The four test-client logins account for the session rows.</p>
+<table class="metrics"><thead><tr><th>Table</th><th>Rows</th><th>Cols</th><th>Logical</th><th>Payload</th><th>Table B</th><th>Index B</th></tr></thead><tbody>
+<tr><td>auth_group</td><td>1</td><td>2</td><td>27</td><td>22</td><td>4,096</td><td>4,096</td></tr>
+<tr><td>auth_group_permissions</td><td>0</td><td>3</td><td>0</td><td>0</td><td>4,096</td><td>12,288</td></tr>
+<tr><td>auth_permission</td><td>88</td><td>4</td><td>4,732</td><td>3,848</td><td>12,288</td><td>8,192</td></tr>
+<tr><td>auth_user</td><td>4</td><td>11</td><td>553</td><td>473</td><td>4,096</td><td>4,096</td></tr>
+<tr><td>auth_user_groups</td><td>1</td><td>3</td><td>24</td><td>5</td><td>4,096</td><td>12,288</td></tr>
+<tr><td>auth_user_user_permissions</td><td>0</td><td>3</td><td>0</td><td>0</td><td>4,096</td><td>12,288</td></tr>
+<tr><td>django_admin_log</td><td>0</td><td>8</td><td>0</td><td>0</td><td>4,096</td><td>8,192</td></tr>
+<tr><td>django_content_type</td><td>22</td><td>3</td><td>515</td><td>427</td><td>4,096</td><td>4,096</td></tr>
+<tr><td>django_migrations</td><td>29</td><td>4</td><td>1,978</td><td>1,891</td><td>4,096</td><td>0</td></tr>
+<tr><td>django_session</td><td>4</td><td>3</td><td>1,139</td><td>1,159</td><td>4,096</td><td>8,192</td></tr>
+<tr><td>Total</td><td>149</td><td>44</td><td>8,968</td><td>7,825</td><td>49,152</td><td>73,728</td></tr></tbody></table>
+<p class="meta"><b>Table 3.</b> SQLite’s internal sequence table tracks AUTOINCREMENT counters.</p>
+<table class="metrics"><thead><tr><th>Table</th><th>Rows</th><th>Cols</th><th>Logical</th><th>Payload</th><th>Table B</th><th>Index B</th></tr></thead><tbody>
+<tr><td>sqlite_sequence</td><td>22</td><td>2</td><td>528</td><td>434</td><td>4,096</td><td>0</td></tr>
+</tbody></table>
+<h3>Three meanings of size</h3>
+<p><b>Logical value size</b> totals 55,775 bytes over 27 tables. The inventory counts UTF-8 text and blobs by byte length, integers and reals as eight bytes, and NULL as zero. This convention makes a value-level comparison possible.</p>
+<p><b>Record payload</b> totals 31,501 bytes. SQLite’s <code>dbstat</code> reports encoded table cells with record headers and compact numeric representations. A rowid alias need not store the integer again in the record. These bytes already sit within the allocated pages.</p>
+<p><b>Allocated storage</b> includes B-tree overhead and unused page space. A table with no rows can still own a root page. The schema catalog occupies six additional pages outside the 27 enumerated tables.</p>
+<aside><b>File reconciliation.</b> 151,552 table bytes + 258,048 index bytes + 24,576 catalog bytes = <b>434,176 bytes</b>. This equals 106 pages × 4,096 bytes, with zero free pages. Temporary journals and backups are outside this file measurement.</aside>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/tools/sqlite_inventory.py#L82">Inventory implementation</a> &nbsp;·&nbsp; <a href="https://www.sqlite.org/dbstat.html">SQLite dbstat</a> &nbsp;·&nbsp; 16 application + 10 Django + 1 internal table</div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>10 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p11">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>4 &nbsp; / &nbsp; SCALABILITY AND FAULT TOLERANCE</span></header>
+<main><div class="section">4. Scalability and Fault Tolerance</div>
+<h1>What the query planner can use</h1>
+
+<p>SQLite stores tables and indexes in B-trees. An integer primary key can use the table’s rowid directly. A foreign-key lookup usually has a separate Django-created index, while a UNIQUE constraint can create an automatic index. Our inventory found <b>55 separate indexes</b>, including 37 on application tables. Of those 37, 17 enforce uniqueness.</p>
+<h3>Reading a grade cell</h3>
+<pre>EXPLAIN QUERY PLAN
+SELECT score FROM core_grade
+WHERE enrollment_id = ? AND assessment_id = ?</pre>
+<p>The plan searches <code>sqlite_autoindex_core_grade_1</code> with both equalities. One lookup locates at most one row. SQLite then reads the score from the table. The same key also prevents duplicate cells. An assessment-only filter benefits from its own index because assessment is the second column of the composite key.</p>
+<table class=""><thead><tr><th>Probe on 350 students</th><th>Observed plan</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td>Enrollment IDs for one offering</td><td>SEARCH using covering index on offering_id</td><td>The index already holds the rowid, so no further table read is needed for the ID.</td></tr>
+<tr><td>Exact student number PERF0007</td><td>SEARCH using covering unique index</td><td>Equality on the original text key preserves leading zeros.</td></tr>
+<tr><td>Name contains Işıl after folding</td><td>SCAN core_student</td><td>A substring may begin anywhere. The ordinary B-tree cannot seek to the matching text.</td></tr></tbody></table>
+<h3>Why keep the scan?</h3>
+<p>Names use NFC normalization and Turkish case folding. Dotted i and dotless ı remain distinct. Titles and program names also try plain lowercase, so “intro” can match “Introduction”. Identifier substring searches differ from the equality probe above. Input is bounded at 200 normalized code points and SQL parameters carry the search term.</p>
+<p>Name search took 4.7 ms locally at 350 students (median). A specialized index could help at larger scales, at the cost of further storage and write maintenance.</p>
+<p class="meta"><b>Inventory and plan command.</b> Run on ed18a98 with a new output directory.</p>
+<pre>python docs/tools/measure_performance.py --sizes 10 350 \
+  --warmup 1 --repeat 5 --details --output-dir ../run-89</pre>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/turkish_search.py">Search functions</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/data/performance_2026-12-13/after/query_plans.md">Independent plans</a> &nbsp;·&nbsp; <a href="https://sqlite.org/eqp.html">SQLite query plans</a> &nbsp;·&nbsp; Local plans in probe.json</div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>11 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p12">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>4 &nbsp; / &nbsp; SCALABILITY AND FAULT TOLERANCE</span></header>
+<main><div class="section">4. Scalability and Fault Tolerance</div>
+<h1>Reducing work per request</h1>
+
+<p>The earlier report repeatedly queried mappings and scores inside student-outcome loops. The current report gathers selected records once and groups them in memory. One key combines offering and LO so two sections using the same curriculum cannot exchange assessment weights.</p>
+<p class="meta"><b>Table 4.</b> Emir’s paired 350-student runs on Linux, baseline <b>6339cc6</b> and integrated application <b>d829bba</b>. Each read returned HTTP 200. Times are medians in milliseconds.</p>
+<table class="values"><thead><tr><th>Read</th><th>SQL before</th><th>SQL after</th><th>ms before</th><th>ms after</th></tr></thead><tbody>
+<tr><td>Program HTML</td><td>11,572</td><td>27</td><td>7,588.2</td><td>247.8</td></tr>
+<tr><td>Program CSV</td><td>11,564</td><td>19</td><td>7,157.0</td><td>97.1</td></tr>
+<tr><td>Offering HTML</td><td>7,017</td><td>19</td><td>3,207.8</td><td>165.3</td></tr>
+<tr><td>Offering CSV</td><td>7,016</td><td>18</td><td>3,085.7</td><td>93.3</td></tr>
+<tr><td>Student HTML</td><td>56</td><td>28</td><td>34.1</td><td>18.2</td></tr>
+<tr><td>Gradebook GET</td><td>708</td><td>109</td><td>554.2</td><td>118.0</td></tr></tbody></table>
+<p>The five report counts stayed constant across 10, 100, 333, 334 and 350 students with this one-offering shape. A fresh macOS run at <b>ed18a98</b> reproduced the five counts for 10 and 350. Its program HTML time rose from 15.2 to 163.1 ms. More rows still cost CPU, memory and rendering time inside Django.</p>
+<h3>A failed save is a different outcome</h3>
+<p>With two assessments a whole-class form contains 1 + 3n fields. At 333 students it fits Django’s 1,000-field limit exactly. At 334 and 350 it sent 1,003 and 1,051 fields, both rejected with HTTP 400. A 50-student page sends 151 fields and succeeds with a 302 redirect. A class of 350 now takes seven pages. The transaction covers one submitted page.</p>
+<aside><b>Measurement boundary.</b> Matching fixture digests, one warm-up and five timed requests per endpoint, DEBUG off, sequential Django test client. This measures request work without network or browser layout. It cannot establish concurrent capacity. The two machines’ timings are reported separately.</aside>
+<p>Inserting a grade requires rereading the assessment maximum. In the ten-student test that fills three missing cells, the SQL count grew from 98 to 108. Three insertions each added a savepoint, a read and a release. Pagination added the tenth statement.</p>
+<p class="meta">No materialized views, analytical cubes or persistent score cache are used. The in-memory lookup maps last one request. The single database has neither partitions nor replicas.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/52#issuecomment-7660486190">Paired evidence</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/data/performance_2026-12-13/comparison.md">All 55 comparisons</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/services/report_inputs.py">Input grouping</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/views.py#L456">Page sizing</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>12 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p13">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>4 &nbsp; / &nbsp; SCALABILITY AND FAULT TOLERANCE</span></header>
+<main><div class="section">4. Scalability and Fault Tolerance</div>
+<h1>Failure handling across the request</h1>
+
+<p class="lead">A missing score can be a valid result. Gnosis distinguishes a lack of evidence within a report from a request it must reject for reasons of access or size.</p>
+<h3>Keep the denominator visible</h3>
+<p>In Emir’s independent tests, one class has PO1 results of zero, 80 on half coverage and one missing result. The class mean is (0 + 80) / 2 = 40. Selecting that class as a program cohort keeps the same students. The first student’s other contributing course raises the cumulative value to 10 and the mean to 45. An older framework and a dropped enrollment contribute nothing.</p>
+<p>Only full and provisional scores enter the mean. The 350-student fixture yields 210 full, 70 provisional and 70 missing results for PO2. Its mean is 58.77% over 280 measured students. All 350 PO1 cells are unmeasured. A repeated mapped course triggers a calculation error with unknown coverage until a retake policy exists.</p>
+<table class="fixed"><thead><tr><th>Failure point</th><th>Current response and boundary</th></tr></thead><tbody>
+<tr><td>Selection</td><td>Unauthorized roles are denied. Incompatible objects can return 404. Reports reject selections above 500 students, 25 outcomes, 10,000 cells or 50,000 enrollment-outcome pairs. Narrow the selection.</td></tr>
+<tr><td>Submission</td><td>Invalid or stale changes are rejected. A shifted roster can leave blank-looking unsaved cells. Reload grades to read committed values and preserve the search and page.</td></tr>
+<tr><td>Process or network</td><td>An exception escaping the transaction rolls it back. If the client loses the response, inspect the current grade and history before deciding whether to retry.</td></tr>
+<tr><td>File or host loss</td><td>The local file is a single point of failure. Recovery requires a separately retained snapshot and matching software. There is no automatic failover.</td></tr></tbody></table>
+<h3>Recovery after a changed roster</h3>
+<p>On d829bba a student was renamed in a second session while their grade was being edited. The original filtered page lost its only match. Submitting the stale form showed a warning and preserved 75, off-page grades and history. Keyboard activation of Reload grades returned to the same search, now correctly empty.</p>
+<aside><b>Verified UI gap · #55.</b> With one active enrollment and zero assessments the coordinator overview reported “Done” and “All grades are in”. One missing mark correctly showed a gap. Entering a genuine zero correctly cleared it. The unconfigured case needs its own state.</aside>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/test_report_independent.py#L336">Class and cohort controls</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/reporting.py#L183">Limits and exclusions</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/views.py#L597">Progress counts</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/issues/55">#55</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>13 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p14">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>4 &nbsp; / &nbsp; SCALABILITY AND FAULT TOLERANCE</span></header>
+<main><div class="section">4. Scalability and Fault Tolerance</div>
+<h1>What a restored database proves</h1>
+
+<p>Ramazan independently followed the recovery procedure on Windows 11 at <b>68902e9</b>, the approved head of open PR #90. This test used the ten-student fixture with one deliberate correction. It precedes the final release decision.</p>
+<h3>From live file to verified copy</h3>
+<p>The tool opens the source read-only and uses SQLite’s online backup API to materialize a consistent committed image. A simple copy of an open database can omit committed pages in its write-ahead log. The backup includes a manifest with revision, checksum, counts and migration history. Restore requires a new directory and validates the closed image before publishing it.</p>
+<table class="fixed"><thead><tr><th>Independent check</th><th>Observed on source and restored copy</th></tr></thead><tbody>
+<tr><td>Structure</td><td>27 tables, 29 applied migrations, none pending. Integrity check returned ok. Foreign-key check returned zero violations.</td></tr>
+<tr><td>Identities</td><td>Four accounts. Administrator and coordinator saw ten enrollments. The instructor saw the assigned offering and the student saw only their own enrollment.</td></tr>
+<tr><td>Grades and audit</td><td>17 grade rows. PERF0001 retained 0/100 and 35/50. One instructor event recorded the project change from 36 to 35. PERF0002 had a NULL project score. PERF0003 had no project row.</td></tr>
+<tr><td>Derived outcomes</td><td>PERF0001 had LO1 of 28% and course and cumulative PO3 of 50%, all on full coverage. PERF0002 had LO1 of 44% on 60% coverage. PERF0004 had no score and 0% coverage.</td></tr></tbody></table>
+<p><b>Recompute a restored value.</b> The project’s 35/50 becomes 70%. LO1 uses 60:40, so a recorded midterm zero gives 0 × 0.6 + 70 × 0.4 = 28%. LO2 uses 40:100, so 70 × 100 / 140 = 50%. LO2 alone supplies PO3. This also explains why the restored PO3 differs from the uncorrected fixture on page 2.</p>
+<p>Backup took <b>0.080 s</b> and restore <b>0.106 s</b> with SQLite 3.50.4. The two SHA-256 values matched within the drill. All five recovery tests passed, including a writer holding uncommitted WAL changes. The account checks exercised role scopes with unusable fixture passwords.</p>
+<aside><b>Operational limit.</b> A snapshot can recover only the state it captured. Keep software, settings, secrets and external files separately. Protect both the manifest and database. These timings exclude off-site transfer, reconfiguration, human checks and service restart.</aside>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/57#issuecomment-7699929583">Independent drill</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/pull/90">PR #90</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/68902e91986c779073c0d2def0e34a4a6b5559f4/docs/sqlite_recovery.md">Runbook</a> &nbsp;·&nbsp; <a href="https://sqlite.org/backup.html">SQLite Online Backup API</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>14 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p15">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>5 &nbsp; / &nbsp; CONSISTENCY</span></header>
+<main><div class="section">5. Consistency</div>
+<h1>One correction, one audit trail</h1>
+
+<p>Autocommit is enabled and <code>ATOMIC_REQUESTS</code> is false. Gnosis chooses transaction boundaries around related operations. An editor can remain open for minutes without holding a write transaction.</p>
+<table class="fixed"><thead><tr><th>Operation</th><th>What commits together</th></tr></thead><tbody>
+<tr><td>Individual edit</td><td>The service checks the signed revision and authority inside an atomic block, applies changed cells and writes the corresponding Admin log entries. Equal grades create no event.</td></tr>
+<tr><td>Gradebook page</td><td>An outer atomic block wraps changed enrollment saves for one page. Inner saves use savepoints. A failure in a later row can undo earlier changes on that page.</td></tr>
+<tr><td>Admin correction</td><td>The POST uses the original actor, grade identity and enrollment revision. The service rereads current state. A stale submission reopens the latest grade with a warning.</td></tr>
+<tr><td>CSV confirmation</td><td>A unique nonce is inserted first inside the transaction. The service rechecks the instructor, offering, source bytes and affected records before applying changes. Failure rolls back receipt, grades and log entries.</td></tr>
+<tr><td>Report read</td><td>The report builder encloses selection, batch reads and calculations in one atomic scope. Separate HTML and CSV requests may observe intervening commits.</td></tr></tbody></table>
+<h3>How an old edit is detected</h3>
+<p>The signed editor token binds the actor and enrollment to assessment definitions, grade identities, values and the latest audit event. The Admin form also binds the grade ID. A changed-and-restored audited score invalidates an older revision. For an existing grade the update compares the stored score with the expected value and requires exactly one matching row.</p>
+<h3>What history preserves</h3>
+<p>The log records the actor, source, operation and before/after states in the same transaction. An unchanged score skips the audit write. Clearing an existing editor value leaves a NULL score. Deactivating a former grader preserves attribution. Deleting the account can remove associated log entries.</p>
+<h3>Import semantics</h3>
+<p>The UTF-8 CSV header is <code>student_number,assessment_id,score</code>. A blank score retains the old value, while zero records a mark. The preview is read-only. The signed confirmation expires after two hours and is single-use even if all rows are unchanged. The limits are 100 data rows and 1,000,000 bytes.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_editor.py#L29">Signed state</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_editor.py#L169">Conditional write</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_import.py#L196">Confirmation</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/grade_history.py#L25">Log entry</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/views.py#L519">Page save</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>15 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p16">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>5 &nbsp; / &nbsp; CONSISTENCY</span></header>
+<main><div class="section">5. Consistency</div>
+<h1>Isolation and competing edits</h1>
+
+<p>With separate private connections and <code>read_uncommitted=0</code>, SQLite provides <b>serializable isolation</b> by serializing writers. We observed DELETE journaling, foreign keys on, synchronous FULL (2) and a 5,000 ms busy timeout. Django reports no row-locking support for <code>select_for_update()</code> on SQLite.</p>
+<h3>Two browser sessions test stale intent</h3>
+<p>Ramazan opened 80 in Admin. An assigned instructor saved 75. The old Admin form submitted 65. The form reopened at 75, the report showed 75% on full coverage, and history contained just the instructor’s 80 to 75 change. A separate automated control reopened the current form and deliberately saved 65 with one new event.</p>
+<h3>Two database connections test overlap</h3>
+<p>In a separate disposable probe, writer A began an immediate transaction and changed 80 to 75. B read the previous committed value and attempted its own immediate transaction with a 200 ms timeout. After A committed, a fresh read by B returned 75.</p>
+<table class=""><thead><tr><th>Journal</th><th>B read</th><th>Second writer</th><th>Observed wait</th><th>Fresh read</th></tr></thead><tbody>
+<tr><td>DELETE</td><td>80</td><td>SQLITE_BUSY</td><td>236.38 ms</td><td>75</td></tr>
+<tr><td>WAL</td><td>80</td><td>SQLITE_BUSY</td><td>222.65 ms</td><td>75</td></tr></tbody></table>
+<p>WAL allows readers to retain a snapshot while a writer proceeds. Both modes admit only one writer. Lock waits can exceed the configured timeout. Ramazan’s separate DELETE/WAL trials also blocked a second writer. His subsequent raw SQL change to 65 bypassed application revision checks.</p>
+<h3>Why the lock alone is insufficient</h3>
+<p>The instructor had already committed before the Admin form was submitted. Both writes could therefore run serially and still lose the correction. The revision check rejects stale intent. At the physical write boundary SQLite can reject a competing writer even when both forms were initially current.</p>
+<h3>Four failure controls</h3>
+<p>A maximum change from 100 to 50 with 65 recorded was rejected on both Admin sites. An injected second audit failure undid grades, log events and the CSV receipt. A later stale gradebook row undid an earlier update on the same page. A held writer lock caused Admin to reopen the unchanged grade. These checks do not simulate a power loss.</p>
+<p class="meta">The draft checkout passed all 293 tests locally. Ramazan’s Windows clone at d829bba passed 292 of 293 in the default locale. The remaining measurement-output test passed separately under UTF-8. That rerun tested a tool’s text encoding.</p>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7655626028">Two sessions</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7657672678">Acceptance readback</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7674954648">Final verification</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/test_grade_import.py#L174">Rollback test</a> &nbsp;·&nbsp; <a href="https://sqlite.org/isolation.html">SQLite isolation</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>16 &nbsp; / &nbsp; 17</b></footer>
+</article>
+<article class="sheet tight" id="p17">
+<header><b>NOUS &nbsp; / &nbsp; GNOSIS</b><span>6 &nbsp; / &nbsp; TEAMWORK</span></header>
+<main><div class="section">6. Teamwork</div>
+<h1>Team responsibilities and evidence</h1>
+
+<p>Team Nous divided the implementation by workflow, then used separate test fixtures and peer review to check the effects on stored records and calculated outcomes. The following account is based on commits, pull requests and published experiments.</p>
+<h3>Tuğra Duygulu · data model and integration</h3>
+<p>Developed domain models, LO/PO services, academic accounts, signed CSV confirmation and the shared reporting layer. Batched report inputs and implemented both Admin protections. Prepared the SQLite recovery procedure and assembled both first drafts with AI assistance. <a href="https://github.com/TugraDuygulu/gnosis/pull/25">PR #25</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/69">PR #69</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/73">PR #73</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/81">PR #81</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/82">PR #82</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/84">PR #84</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/90">PR #90</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/91">PR #91</a>.</p>
+<h3>Omar Vali · grading and report interaction</h3>
+<p>Built the responsive gradebook and outcome views, role navigation, import preview and confirmation interface, print and export controls, and keyboard-accessible drilldowns. Bounded the gradebook by page and corrected recovery when the final search match disappears. <a href="https://github.com/TugraDuygulu/gnosis/pull/24">PR #24</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/62">PR #62</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/70">PR #70</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/76">PR #76</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/85">PR #85</a>.</p>
+<h3>Emir Becerik · verification and measurement</h3>
+<p>Tested route permissions, CSV integrity and report semantics independently. Developed the deterministic measurement fixtures and inventory, published paired before/after results and reviewed the recovery procedure. Submitted clean-install and source-package evidence. <a href="https://github.com/TugraDuygulu/gnosis/pull/65">PR #65</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/71">PR #71</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/74">PR #74</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/83">PR #83</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/87">PR #87</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/92">PR #92</a>.</p>
+<h3>Ramazan Öztekin · consistency and recovery</h3>
+<p>Recorded the Windows pilot and import walkthrough, implemented Turkish search and independently tested rollback, competing writers and gradebook recovery. Restored the ten-student snapshot and checked the resulting identities, audit event and outcomes. <a href="https://github.com/TugraDuygulu/gnosis/pull/66">PR #66</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/72">PR #72</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/75">PR #75</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7674954648">Consistency sign-off</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/57#issuecomment-7699929583">Restore record</a>.</p>
+<h3>How the evidence fits together</h3>
+<p>For large classes, Emir established the workload, Tuğra changed report loading, Omar bounded the gradebook and Ramazan checked that a rejected page preserved the data. The measurement established how much work the server avoided. The rejection experiment established which writes survived.</p>
+<aside><b>Before the final printing.</b> Confirm each attribution and review the figures with Omar and the measurements with Ramazan. Select the release, repeat affected acceptance and restore checks, refresh the inventory and proofread the physical copy. The installation artifact demonstrates package delivery. Production deployment remains outside the evidence.</aside>
+<div class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/36">Sprint 5 scope</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/issues/55">Design review</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/issues/56#issuecomment-7709421966">Installation evidence</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/issues/89">Draft criteria</a> &nbsp;·&nbsp; <a href="https://github.com/TugraDuygulu/gnosis/issues/61">Final acceptance</a></div>
+
+</main>
+<footer><span>CSE321 &nbsp; · &nbsp; First draft &nbsp; / &nbsp; 16 December 2026</span><b>17 &nbsp; / &nbsp; 17</b></footer>
+</article>
+</body></html>
