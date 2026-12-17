@@ -113,6 +113,17 @@ class RoleNavigationTests(TestCase):
                 page = self.client.get(reverse(name, args=[pk]))
                 self.assertContains(page, f'<a href="{reverse("course_list")}">My courses</a>', html=True)
 
+    def test_class_report_and_import_pages_mark_the_courses_section(self):
+        courses = f'class="nav on" aria-current="true" href="{reverse("course_list")}"'
+        for user, name in ((self.instructor, "offering_report"), (self.instructor, "offering_grade_import"),
+                           (self.coordinator, "offering_report")):
+            with self.subTest(user=user.username, page=name):
+                self.client.force_login(user)
+                page = self.client.get(reverse(name, args=[self.offering.pk]))
+                self.assertContains(page, courses, count=1)
+                # The sidebar is named, so it stays distinct from a page's own <aside>.
+                self.assertContains(page, '<aside class="side" aria-label="Sidebar">', count=1)
+
     def test_management_pages_are_marked_and_labelled(self):
         self.client.force_login(self.coordinator)
         pages = {

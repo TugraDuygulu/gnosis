@@ -17,7 +17,7 @@ from django.utils.html import escape
 from .models import (Assessment, AssessmentLOMapping, Course, CourseCurriculum, CourseOffering,
                      CoursePOContribution, Enrollment, Grade, Instructor, LearningOutcome,
                      LOPOMapping, POFramework, Program, ProgramOutcome, Student)
-from .templatetags.gnosis_ui import share
+from .templatetags.gnosis_ui import score_fill, score_text, share
 
 
 def outcome_row(page, target):
@@ -295,6 +295,36 @@ class ShareAndContrastTests(SimpleTestCase):
             with self.subTest(selector=selector):
                 self.assertIn(selector, rules)
                 self.assertNotIn("var(--faint)", rules[selector])
+
+    def test_heat_map_score_text_is_aa_on_its_tinted_cell(self):
+        css = (Path(__file__).parent / "static" / "core" / "gnosis.css").read_text(encoding="utf-8")
+        rule = re.search(r"^\.heat \.cell\.full, \.heat \.cell\.some \{([^}]*)\}", css, re.M).group(1)
+        darker = re.search(r"color: color-mix\(in srgb, var\(--t\) (\d+)%, #000\)", rule)
+        keep = int(darker.group(1)) / 100 if darker else 1  # 1 = plain var(--t)
+        tint = int(re.search(r"background: color-mix\(in srgb, var\(--c\) (\d+)%, var\(--surface\)\)", rule).group(1)) / 100
+
+        def rgb(hex_colour):
+            return [int(hex_colour[i:i + 2], 16) for i in (1, 3, 5)]
+
+        def luminance(colour):
+            channels = [c / 255 for c in colour]
+            r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+        for half in range(201):  # every half percent, 0–100
+            score = half / 2
+            text = [keep * c for c in rgb(score_text(score))]
+            cell = [tint * c + (1 - tint) * 255 for c in rgb(score_fill(score))]  # --surface is white
+            with self.subTest(score=score):
+                self.assertGreaterEqual((luminance(cell) + 0.05) / (luminance(text) + 0.05), 4.5)
+
+    def test_read_only_scrollers_can_be_scrolled_from_the_keyboard(self):
+        templates = Path(__file__).parent / "templates" / "core"
+        for name, label in (("enrollment_grade_history.html", "Grade history table"),
+                            ("enrollment_outcomes.html", "Grades table"), ("_flow.html", "Score flow diagram")):
+            with self.subTest(template=name):
+                self.assertIn(f'tabindex="0" role="region" aria-label="{label}"',
+                              (templates / name).read_text(encoding="utf-8"))
 
     def test_print_leaves_out_pickers_and_click_hints(self):
         css = (Path(__file__).parent / "static" / "core" / "gnosis.css").read_text(encoding="utf-8")
