@@ -35,7 +35,7 @@
 
 {% with name=request.resolver_match.url_name %}
 <div class="app">
-    <aside class="side">
+    <aside class="side" aria-label="Sidebar">
         <a class="brand" href="{% url 'student_list' %}"><span class="mark" aria-hidden="true">G</span>Gnosis</a>
         <nav aria-label="Workspace">
             <div class="group">Workspace</div>
@@ -46,7 +46,7 @@
             {% if academic_role == 'student' %}
             <a class="nav{% if name in 'student_detail student_outcomes enrollment_outcomes' %} on{% endif %}"{% if name in 'student_detail student_outcomes enrollment_outcomes' %} aria-current="{% if name == 'student_detail' %}page{% else %}true{% endif %}"{% endif %} href="{% url 'student_list' %}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>My courses and outcomes</a>
             {% elif academic_role %}
-            <a class="nav{% if name in 'course_list offering_detail offering_gradebook enrollment_outcomes enrollment_grade_editor enrollment_grade_history' %} on{% endif %}"{% if name in 'course_list offering_detail offering_gradebook enrollment_outcomes enrollment_grade_editor enrollment_grade_history' %} aria-current="{% if name == 'student_list' or name == 'course_list' %}page{% else %}true{% endif %}"{% endif %} href="{% url 'course_list' %}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>{% if academic_role == 'instructor' %}My courses{% else %}Courses{% endif %}</a>
+            <a class="nav{% if name in 'course_list offering_detail offering_gradebook offering_grade_import offering_report enrollment_outcomes enrollment_grade_editor enrollment_grade_history' %} on{% endif %}"{% if name in 'course_list offering_detail offering_gradebook offering_grade_import offering_report enrollment_outcomes enrollment_grade_editor enrollment_grade_history' %} aria-current="{% if name == 'student_list' or name == 'course_list' %}page{% else %}true{% endif %}"{% endif %} href="{% url 'course_list' %}"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>{% if academic_role == 'instructor' %}My courses{% else %}Courses{% endif %}</a>
             {% endif %}
             {% if academic_can_register %}
             <div class="group">Quick actions</div>

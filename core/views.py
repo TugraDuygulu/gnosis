@@ -601,6 +601,7 @@ def program_overview(request):
         classes.append({
             "offering": offering,
             "students": active,
+            "assessments": assessments,
             "expected": active * assessments,
             "graded": graded,
             "missing": active * assessments - graded,
@@ -616,4 +617,8 @@ def program_overview(request):
         "classes": classes,
         "measured_count": sum(1 for item in summary if item["scored"]),
         "missing_total": sum(item["missing"] for item in classes),
+        # Zero missing means "all grades are in" only when some grade is expected; a class
+        # with students but no assessments has nothing to grade yet.
+        "expected_total": sum(item["expected"] for item in classes),
+        "without_assessments": sum(1 for item in classes if item["students"] and not item["assessments"]),
     })

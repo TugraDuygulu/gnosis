@@ -55,7 +55,7 @@
         <h2>Grades</h2>
         {% if academic_system_admin and academic_can_grade %}<a class="admin-link" href="{% url 'admin:core_grade_changelist' %}?enrollment__id__exact={{ enrollment.pk }}">Open in Django Admin</a>{% endif %}
     </div>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Grades table">
         <table class="list">
             <thead><tr><th>Assessment</th><th class="r">Score</th><th>Counts toward</th></tr></thead>
             <tbody>

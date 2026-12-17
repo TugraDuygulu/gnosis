@@ -25,7 +25,7 @@
 <section class="panel">
     <p class="panel-note lead">Newest first. Times are in UTC. Grades entered before history tracking started, or by scripts, aren’t listed.</p>
     {% if history %}
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Grade history table">
         <table class="list">
             <thead><tr><th>When (UTC)</th><th>Changed by</th><th>Assessment</th><th class="r">Previous score</th><th class="r">New score</th><th>Action / source</th></tr></thead>
             <tbody>

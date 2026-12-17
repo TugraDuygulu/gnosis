@@ -3,7 +3,7 @@
         <h2>How the scores flow</h2>
         <span class="hint">Grades feed learning outcomes, which feed program outcomes. A percentage on a line is that grade’s share of its LO; n/5 is the LO’s strength toward the PO.</span>
     </div>
-    <div class="flow-scroll">
+    <div class="flow-scroll" tabindex="0" role="region" aria-label="Score flow diagram">
         <svg viewBox="0 0 {{ flow.width }} {{ flow.height }}" width="{{ flow.width }}" role="img" aria-labelledby="flow-title flow-desc">
             <title id="flow-title">Score flow for {{ enrollment.student.full_name }} in {{ enrollment.offering.course.code }}</title>
             <desc id="flow-desc">{% for node in flow.nodes %}{{ node.title }}: {{ node.value }}. {% endfor %}</desc>
