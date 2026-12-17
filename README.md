@@ -93,6 +93,10 @@ so your results may differ from the initial example.
 This small demo contains one fictional PO, not the full
 eleven-outcome departmental framework.
 
+## SQLite backup and restore
+
+Follow the [SQLite recovery runbook](docs/sqlite_recovery.md) to back up a consistent database and verify a fresh fictional restore.
+
 ## Teammate verification
 
 Use [the fresh setup and short review checklist](docs/teammate_verification.md)
