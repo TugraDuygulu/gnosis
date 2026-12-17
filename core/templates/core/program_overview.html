@@ -63,7 +63,7 @@
     </div>
     <div class="facts">
         <div class="fact"><div class="k">POs measured</div><div class="v num">{{ measured_count }} <small>of {{ summary|length }}</small></div><div class="d">at least one student has a score</div></div>
-        <div class="fact{% if missing_total %} warn{% endif %}"><div class="k">Missing grades</div><div class="v num">{{ missing_total }}</div><div class="d">{% if not missing_total %}All grades are in{% elif cohort %}in {{ cohort.course.code }}{% else %}across {{ classes|length }} class{{ classes|length|pluralize:"es" }}{% endif %}</div></div>
+        <div class="fact{% if missing_total or without_assessments %} warn{% endif %}"><div class="k">Missing grades</div><div class="v num">{{ missing_total }}</div><div class="d">{% if missing_total %}{% if cohort %}in {{ cohort.course.code }}{% else %}across {{ classes|length }} class{{ classes|length|pluralize:"es" }}{% endif %}{% if without_assessments %}; {{ without_assessments }} class{{ without_assessments|pluralize:"es" }} {{ without_assessments|pluralize:"has,have" }} no assessments yet{% endif %}{% elif without_assessments %}{% if cohort %}{{ cohort.course.code }} has{% else %}{{ without_assessments }} class{{ without_assessments|pluralize:"es" }} {{ without_assessments|pluralize:"has,have" }}{% endif %} no assessments yet{% elif expected_total %}All grades are in{% else %}No grades to enter yet{% endif %}</div></div>
         <div class="fact"><div class="k">Students</div><div class="v num">{{ students|length }}</div><div class="d">{% if cohort %}{{ framework.program.code }}, taking {{ cohort.course.code }}{% else %}{{ framework.program.code }}{% endif %}</div></div>
     </div>
 </section>
@@ -87,7 +87,7 @@
             <div class="panel-head"><h2>Grading progress</h2>{% if cohort %}<span class="hint">{{ cohort.course.code }} only</span>{% endif %}</div>
             {% for item in classes %}
                 <a class="course" href="{% if academic_can_grade %}{% url 'offering_gradebook' item.offering.pk %}{% else %}{% url 'offering_detail' item.offering.pk %}{% endif %}">
-                    <span class="top"><span><b>{{ item.offering.course.code }}</b> {{ item.offering.course.title }}</span><span class="g{% if item.missing %} warn{% endif %}">{% if item.missing %}{{ item.missing }} missing{% else %}Done{% endif %}</span></span>
+                    <span class="top"><span><b>{{ item.offering.course.code }}</b> {{ item.offering.course.title }}</span><span class="g{% if item.missing or item.students and not item.assessments %} warn{% endif %}">{% if not item.students %}No students{% elif not item.assessments %}No assessments{% elif item.missing %}{{ item.missing }} missing{% else %}Done{% endif %}</span></span>
                     <span class="meta">{{ item.offering.term }} {{ item.offering.year }}, section {{ item.offering.section }}, {{ item.students }} student{{ item.students|pluralize }}</span>
                     <span class="track"><span class="f" style="width:{% widthratio item.graded item.expected|default:1 100 %}%"></span></span>
                 </a>
