@@ -104,6 +104,11 @@ to independently reproduce v0.1 with your own account and fictional database.
 Record the actual commit, results and any blockers in issues #9/#6. Assistant
 checks do not substitute for independent teammate verification.
 
+## Release artifact and clean installation
+
+The [release artifact guide](docs/release_artifact.md) explains the packaged source that
+GitHub Actions builds for each revision, how to verify it and how to install a revision from scratch.
+
 ## Register and enroll students
 
 From **Students**, authorized staff can select **Register student**, enter a
