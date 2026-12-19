@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gnosis — CSE311 final report, first draft</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gnosis — CSE311 final report, revised draft</title><style>
 @page{size:A4;margin:0}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#e5e9e6;color:#192e33;font:11pt/1.40 Georgia,"Times New Roman",serif}
@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;margin:3mm 0;font-size:10.3pt;line-hei
 th{text-align:left;background:#e5efed;font-weight:700;color:#184542}td,th{padding:2mm;border-bottom:1px solid #cbd8d5;vertical-align:top}
 tr:nth-child(even) td{background:#f5f7f6}.refs,.caption,small{font-size:9.5pt;line-height:1.30;color:#415453}.refs{margin-top:3mm}
 figure{margin:3mm 0 2.5mm}figure img{display:block;width:100%;height:auto;margin:1mm 0}figcaption{font-size:12pt;border-top:1px solid #a4b9b6;padding-top:2mm}
-pre{font:10.2pt/1.24 Menlo,Consolas,monospace;white-space:pre;padding:4mm;background:#f2f5f3;border-left:2pt solid #287b71;margin:4mm 0}
+pre{font:10.2pt/1.19 Menlo,Consolas,monospace;white-space:pre;padding:3mm;background:#f2f5f3;border-left:2pt solid #287b71;margin:3mm 0}
 .sheet:nth-child(3) td,.sheet:nth-child(3) th{padding:1.45mm 1.7mm}.sheet:nth-child(3) table{font-size:9.9pt}.sheet:nth-child(3) h3{margin-top:2.5mm}@media print{body{background:white}.sheet{margin:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 
@@ -37,7 +37,7 @@ measures, how they contribute to the student’s program outcomes, and how much 
 <p>In the instructor’s worked example, a midterm of 90 and a project of 80 contribute to two learning outcomes
 (LOs). With weights 60:40, LO1 is 86. With weights 40:100, LO2 is 580/7, or 82.9 for display. Weighting these
 LOs 2:1 gives program outcome PO1 of 1784/21, or 85.0. PO2 uses LO2 alone. Both assessments are present, so
-coverage is 100%. Rounding LO2 to 82 early, as the schematic illustrates, changes the next result. The
+coverage is 100%. Truncating LO2 to 82 as in the schematic, changes the next result. The
 calculators keep decimal precision through aggregation.</p>
 
 <p>The distinction matters when evidence is incomplete. If only the midterm is recorded for LO1, attainment is 90%
@@ -66,9 +66,9 @@ criteria and discussion, GitHub Projects holds live status, points and reviewer,
 grade, the team added separate release blockers to Sprint 4. Sprint 5 later split the two report drafts out of
 the installation and verification issues, so each deliverable is counted once.</p>
 
-<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/1">Initial setup #1</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/5">Calculation tests #5</a> · <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/calculation_policy.md">Calculation policy</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/27">Six-week roadmap</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/35">#35</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/36">#36</a></p>
+<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/1">Initial setup #1</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/5">Calculation tests #5</a> · <a href="https://github.com/TugraDuygulu/gnosis/blob/307670c4262e669b2c562068b898c2cc32e9a73b/docs/calculation_policy.md">Calculation policy</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/27">Six-week roadmap</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/35">#35</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/36">#36</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>1 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>1 / 10</span>
 </footer>
 </article>
 
@@ -87,10 +87,7 @@ supplied the CSV contract and atomic confirmation service. In Sprint 3 he delive
  shared by HTML and CSV. In Sprint 4 he batched repeated reporting queries and delivered both Admin integrity
 fixes. The release decision remained with the project owner. <a href="https://github.com/TugraDuygulu/gnosis/pull/69">PR #69</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/73">PR #73</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/84">PR #84</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/81">PR #81</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/82">PR #82</a>.</p>
 <h3>Omar Vali · instructor and student workflows</h3>
-<p>Built the responsive gradebook and outcome interface, then adapted navigation to academic roles. His import
-screen displays current and proposed scores before confirmation. His reporting work connected evidence states,
-printing and keyboard-accessible drilldowns. In Sprint 4 he bounded gradebook saves to a submitted page and
-corrected the empty-search recovery path after a reviewer reproduced it. <a href="https://github.com/TugraDuygulu/gnosis/pull/24">PR #24</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/62">PR #62</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/70">PR #70</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/76">PR #76</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/85">PR #85</a>.</p>
+<p>Built the <a href="https://github.com/TugraDuygulu/gnosis/pull/24">gradebook</a>, <a href="https://github.com/TugraDuygulu/gnosis/pull/62">role navigation</a>, <a href="https://github.com/TugraDuygulu/gnosis/pull/70">CSV preview</a> and <a href="https://github.com/TugraDuygulu/gnosis/pull/76">print and keyboard controls</a>. He limited <a href="https://github.com/TugraDuygulu/gnosis/pull/85">gradebook saves</a> to one page and fixed recovery when a search lost its last match. He requested changes before approving Ramazan’s <a href="https://github.com/TugraDuygulu/gnosis/pull/72">CSV guide</a> and <a href="https://github.com/TugraDuygulu/gnosis/pull/75">Turkish search</a>, then independently tested and approved Tuğra’s <a href="https://github.com/TugraDuygulu/gnosis/pull/81#pullrequestreview-6266321083">assessment maximum guard</a>.</p>
 <h3>Emir Becerik · independent tests and measurement</h3>
 <p>Tested role access with tampered IDs, checked CSV writes and rejection paths, and independently verified
 HTML and CSV reports. He built the Sprint 4 fixtures and compared performance before and after integration.
@@ -103,16 +100,11 @@ and the other sorting courses by record ID instead of code.</p>
 field-specific Turkish search. In Sprint 4 he exercised grade-history rollback, contending SQLite writers and
 stale filtered-page recovery. He reported 292/293 on Windows, then passed the one measurement-tool test
 separately in UTF-8 mode. The merged tree’s Linux CI passed all 293. <a href="https://github.com/TugraDuygulu/gnosis/pull/66">PR #66</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/72">PR #72</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/75">PR #75</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7674954648">Final sign-off</a>.</p>
-<h3>Sprint 5 evidence · 17 December</h3>
-<p>Tuğra submitted both report drafts and the backup procedure. Ramazan
-<a href="https://github.com/TugraDuygulu/gnosis/issues/57#issuecomment-7699929583">verified the restore</a> at <code>68902e9</code>.
-The team integrated <a href="https://github.com/TugraDuygulu/gnosis/pull/90">#90</a> and Omar’s <a href="https://github.com/TugraDuygulu/gnosis/pull/94">#94</a>, which distinguishes classes without assessments from completed classes.
-Emir tested installation and packaging (p. 8). The release candidate still requires selection and verification.</p>
-<aside><b>Attribution review · 17 December.</b> Emir checked his account and requested the review credit above.
-Member confirmations and later sprint evidence remain open. Under #34, agents explain their changes and tests
-so the owner can review the result.</aside>
+<h3>Sprint 5 evidence · 19 December</h3>
+<p>Tuğra drafted both reports and delivered <a href="https://github.com/TugraDuygulu/gnosis/pull/90">SQLite recovery</a>. Ramazan independently <a href="https://github.com/TugraDuygulu/gnosis/issues/57#issuecomment-7699929583">restored 68902e9 under #57</a>. Omar fixed the unconfigured class status and accessibility issues in <a href="https://github.com/TugraDuygulu/gnosis/pull/94">#94</a>. Ramazan <a href="https://github.com/TugraDuygulu/gnosis/pull/94#pullrequestreview-6398109361">approved 792a9a5</a> after checking the mixed state and running 298 tests on Windows in UTF-8 mode. He also verified <a href="https://github.com/TugraDuygulu/gnosis/pull/95#pullrequestreview-6412664972">Omar’s UI evidence</a> in Edge. Emir tested packaging (p. 8).</p>
+<aside><b>Review scope.</b> Emir checked the first attribution. Omar and Ramazan checked theirs at 69915d9. The added reviews above and the updated charts await confirmation. Under #34, agents explain their changes and tests for human review.</aside>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>2 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>2 / 10</span>
 </footer>
 </article>
 
@@ -186,7 +178,7 @@ control records. Sprint 4 delivered its full increment and its control remains o
 <h3>What a point represented</h3>
 <p>Sprint 2 Planning Poker covered implementation, testing, review and handoff. The team agreed 5/5/3/3 for
 service, UI, integrity tests and acceptance fixtures. Sprints 3–5 record discussion and agreed estimates.
-Individual ballots are unavailable. Work spanning several roles or a high-risk write path was larger than a
+No individual voting record is claimed. Work spanning several roles or a high-risk write path was larger than a
 narrow verification task. For example, Sprint 4 assigned 8 points each to reporting performance and the bounded
 gradebook, 5 each to measurement and verification, and 3 and 5 to two different Admin protections.</p>
 
@@ -202,7 +194,7 @@ recovery check is an observable application of that practice. The Sprint 4 retro
 pending.</p>
 <p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/33#issuecomment-7097720736">Retrospective estimate permission</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/33">Sprint 2 review</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/34">Sprint 3 review and retrospective</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/35">Sprint 4 control</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>3 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>3 / 10</span>
 </footer>
 </article>
 
@@ -216,24 +208,24 @@ pending.</p>
 statistics. Bar labels give exact counts; the vertical scale is labeled separately for each member. Dates are
 Sunday week starts and the last week is partial.</p>
 <figure>
-<figcaption><b>Figure 1. Tuğra Duygulu</b> · TugraDuygulu · 46 commits</figcaption>
+<figcaption><b>Figure 1. Tuğra Duygulu</b> · TugraDuygulu · 47 commits</figcaption>
 <img src="figures/TugraDuygulu.svg" alt="Weekly commit counts for Tuğra Duygulu; values labeled on the chart">
-<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 14 Dec</small>
+<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 19 Dec</small>
 </figure>
 
 <p>Tuğra’s October peak coincides with the first models, mappings and tested calculations. Later work includes
 reviewing and integrating dependent branches. A merge approval or a code review can consume substantial time
 without adding a counted commit.</p>
 <figure>
-<figcaption><b>Figure 2. Omar Vali</b> · OmerV7 · 52 commits</figcaption>
+<figcaption><b>Figure 2. Omar Vali</b> · OmerV7 · 54 commits</figcaption>
 <img src="figures/OmerV7.svg" alt="Weekly commit counts for Omar Vali; values labeled on the chart">
-<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 14 Dec</small>
+<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 19 Dec</small>
 </figure>
 <p>Omar’s 39 commits in the week of 1 November coincide with the frontend work integrated through <a href="https://github.com/TugraDuygulu/gnosis/pull/24">PR #24</a>. His later bounded-gradebook change has fewer commits but directly determines whether a 350-student class can
 save grades.</p>
-<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/graphs/contributors">GitHub Contributors</a> · <a href="https://github.com/TugraDuygulu/gnosis/commit/ed18a985a675ca502c38f84fd60de9d3108ec8dd">Measured main</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/85">PR #85</a></p>
+<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/graphs/contributors">GitHub Contributors</a> · <a href="https://github.com/TugraDuygulu/gnosis/commit/307670c4262e669b2c562068b898c2cc32e9a73b">Measured main</a> · <a href="https://github.com/TugraDuygulu/gnosis/pull/85">PR #85</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>4 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>4 / 10</span>
 </footer>
 </article>
 
@@ -245,7 +237,7 @@ save grades.</p>
 <figure>
 <figcaption><b>Figure 3. Emir Becerik</b> · emirbecerik · 22 commits</figcaption>
 <img src="figures/emirbecerik.svg" alt="Weekly commit counts for Emir Becerik; values labeled on the chart">
-<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 14 Dec</small>
+<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 19 Dec</small>
 </figure>
 <p>Emir’s 14 commits in the week of 6 December include the fixture and comparison work. A further commit in the
 week of 13 December published final-main evidence. The underlying measurement and the independent review of
@@ -253,17 +245,17 @@ another author’s changes are separate contributions. <a href="https://github.c
 <figure>
 <figcaption><b>Figure 4. Ramazan Öztekin</b> · RA2127 · 24 commits</figcaption>
 <img src="figures/RA2127.svg" alt="Weekly commit counts for Ramazan Öztekin; values labeled on the chart">
-<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 14 Dec</small>
+<small>GitHub Contributors · weeks starting Sunday, 18 Oct–13 Dec 2026 · retrieved 19 Dec</small>
 </figure>
 <p>Ramazan’s largest week includes iteration on Turkish search, normalization and regression tests. His December 13
  independent verification was an issue sign-off. The zero in the last weekly commit bar coexists with a
 documented Windows run and two-session browser evidence. <a href="https://github.com/TugraDuygulu/gnosis/pull/75">PR #75</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7674954648">Independent sign-off</a>.</p>
-<aside><b>Reading the figures.</b> The four account totals sum to 144 credited commits. GitHub excludes merge commits from repository statistics
+<aside><b>Reading the figures.</b> The four account totals sum to 147 credited commits. GitHub excludes merge commits from repository statistics
 and excludes empty commits from contributor statistics. Commit authorship, pull-request authorship, review and
 team credit each answer a different question.</aside>
 <p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/graphs/contributors">GitHub Contributors</a> · <a href="https://docs.github.com/en/rest/metrics/statistics">GitHub statistics definitions</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>5 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>5 / 10</span>
 </footer>
 </article>
 
@@ -276,7 +268,7 @@ team credit each answer a different question.</aside>
 <figure>
 <figcaption><b>Figure 5. Gnosis · additions and deletions by week</b></figcaption>
 <img src="figures/code-frequency.svg" alt="GitHub weekly line counts, with additions above zero and deletions below; exact numbers in the table">
-<small>GitHub Insights · TugraDuygulu/gnosis · weeks beginning Sunday · retrieved 14 December 2026</small>
+<small>GitHub Insights · TugraDuygulu/gnosis · weeks beginning Sunday · retrieved 19 December 2026</small>
 </figure>
 <table>
 <thead>
@@ -329,26 +321,21 @@ team credit each answer a different question.</aside>
 </tr>
 <tr>
 <td>2026-12-13</td>
-<td>2,872</td>
-<td>0</td>
+<td>3,424</td>
+<td>11</td>
 </tr>
 <tr>
 <td><b>Total</b></td>
-<td><b>42,495</b></td>
-<td><b>3,863</b></td>
+<td><b>43,047</b></td>
+<td><b>3,874</b></td>
 </tr>
 </tbody>
 </table>
-<p>These are changed text lines across the repository, including tests, documentation and evidence. The week of 6
-December added 11,846 lines; it included the performance fixture and comparison files. All 2,872 additions in
-the week beginning 13 December are accounted for by the nine evidence files in <a href="https://github.com/TugraDuygulu/gnosis/pull/87">PR #87</a>. The application tested by the team remained <b>d829bba</b>.</p>
-
-<p>The figures use GitHub’s two statistics endpoints directly. Weekly additions/deletions come from the repository
-code-frequency series rather than a sum of author series. Work still on branches on 14 December, including #90, is outside this
-default-branch snapshot. Refresh the figures on the selected final revision before printing.</p>
-<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/graphs/code-frequency">GitHub Code frequency</a> · <a href="https://github.com/TugraDuygulu/gnosis/graphs/contributors">Contributors</a> · <a href="https://github.com/TugraDuygulu/gnosis/commit/ed18a985a675ca502c38f84fd60de9d3108ec8dd">Snapshot ed18a98</a></p>
+<p>Weekly changes include tests, documentation and evidence. Of the 3,424 lines added in the week beginning 13 December, 2,872 came from the nine evidence files in <a href="https://github.com/TugraDuygulu/gnosis/pull/87">#87</a>. The remaining 552 additions and 11 deletions came from <a href="https://github.com/TugraDuygulu/gnosis/pull/90">the recovery procedure</a> and <a href="https://github.com/TugraDuygulu/gnosis/pull/94">the UI corrections</a>. A large evidence file can dominate this chart without changing application behavior.</p>
+<p>The repository series counts lines separately from the account commit totals. The 19 December snapshot excludes pending branches, including both report drafts. The final print edition must refresh both series at its own cutoff.</p>
+<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/graphs/code-frequency">GitHub Code frequency</a> · <a href="https://github.com/TugraDuygulu/gnosis/graphs/contributors">Contributors</a> · <a href="https://github.com/TugraDuygulu/gnosis/commit/307670c4262e669b2c562068b898c2cc32e9a73b">Snapshot 307670c</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>6 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>6 / 10</span>
 </footer>
 </article>
 
@@ -358,12 +345,12 @@ default-branch snapshot. Refresh the figures on the selected final revision befo
 <main><div class="section">Section 4</div>
 <h1>Branching and integration</h1>
 
-<p class="lead">The team integrated issue branches into a single main branch. When one teammate needed another’s interface
+<p class="lead">The team used a GitHub Flow approach with one main branch and short-lived issue branches. When one teammate needed another’s interface
 before it landed, a pull request could temporarily target the dependency branch.</p>
 <h3>The usual path</h3>
 <p>The owner opened a branch tied to an issue. Feature, test and documentation work used names such as <code>feature/51-bounded-gradebook</code> and <code>test/48-report-integrity</code>. The reviewer checked acceptance behavior and CI on the proposed revision; Tuğra approved integration. A merge
 on main and its CI run provided an identifiable starting point for the next teammate. Issue #7 introduced this
-workflow and its automated checks. <a href="https://github.com/TugraDuygulu/gnosis/issues/7">#7</a> · <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/development_workflow.md">Development workflow</a>.</p>
+workflow and its automated checks. <a href="https://github.com/TugraDuygulu/gnosis/issues/7">#7</a> · <a href="https://github.com/TugraDuygulu/gnosis/blob/307670c4262e669b2c562068b898c2cc32e9a73b/docs/development_workflow.md">Development workflow</a>.</p>
 <h3>A real dependency chain</h3>
 <p>Sprint 2’s importer defined the file format, preview and confirmation rules before Omar finished the UI or Emir
 finished his tests. Their PRs initially used the backend as a base. After <a href="https://github.com/TugraDuygulu/gnosis/pull/69">PR #69</a> merged at <a href="https://github.com/TugraDuygulu/gnosis/commit/3295e7f">3295e7f</a>, the UI was retargeted to main and its diff rechecked. The test and fixture branches could then be reviewed
@@ -382,7 +369,7 @@ release-candidate revision after independent checks.</p>
 Their passing CI documents execution. It cannot establish a peer review for those direct commits.</aside>
 <p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/commit/db43016">Access tests</a> · <a href="https://github.com/TugraDuygulu/gnosis/commit/293cfbe">November checkpoint main</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/54">Pending RC decision</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>7 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>7 / 10</span>
 </footer>
 </article>
 
@@ -431,9 +418,9 @@ branch carried older backend behavior.</td>
 <td>The evidence-only merge preserved the already tested application tree contents outside its evidence directory.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/TugraDuygulu/gnosis/actions/runs/49256509849">14 Dec · #90 PR</a><br><code>68902e9</code></td>
-<td>298/298 passed.</td>
-<td>The branch checks passed. Ramazan later verified this restore independently (p. 2). RC approval remains open.</td>
+<td>17 Dec · main<br><a href="https://github.com/TugraDuygulu/gnosis/actions/runs/50149158079">#90</a> and <a href="https://github.com/TugraDuygulu/gnosis/actions/runs/50150197564">#94</a></td>
+<td>298, then 303 tests passed.</td>
+<td>Recovery merged first. Five UI regressions joined the suite with #94 at 307670c. The release decision stays open.</td>
 </tr>
 </tbody>
 </table>
@@ -445,10 +432,10 @@ for Ramazan’s independent two-session gradebook check.</p>
 <aside><b>Delivery trial · #56.</b> Emir <a href="https://github.com/TugraDuygulu/gnosis/issues/56#issuecomment-7709421966">installed a clean clone</a> at <code>ed18a98</code>.
 On <a href="https://github.com/TugraDuygulu/gnosis/pull/92">PR #92</a>, the
 <a href="https://github.com/TugraDuygulu/gnosis/actions/runs/49358558757">artifact run</a> packaged 237 tracked files at <code>3a99d55</code>.
-An independent rebuild matched the uncompressed archive. The <a href="https://github.com/TugraDuygulu/gnosis/pull/92#pullrequestreview-6399565568">review</a> identified database filenames that escaped the check. The fix and a fresh RC run remain open. The workflow delivers source files without deploying a server.</aside>
-<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/56">Delivery task</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7674954648">Independent browser and Windows checks</a> · <a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/.github/workflows/django.yml">Workflow source</a></p>
+It checked the checksum, migrated a fresh database, obtained HTTP 200 at both login pages and uploaded the source archive. An independent rebuild matched the uncompressed tar. The <a href="https://github.com/TugraDuygulu/gnosis/pull/92#pullrequestreview-6399565568">review</a> identified database filenames that escaped the check. Archive checks and Windows instructions need revision before an RC run. The workflow delivers source files without deploying a server.</aside>
+<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/issues/56">Delivery task</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7674954648">Independent browser and Windows checks</a> · <a href="https://github.com/TugraDuygulu/gnosis/blob/307670c4262e669b2c562068b898c2cc32e9a73b/.github/workflows/django.yml">Workflow source</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>8 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>8 / 10</span>
 </footer>
 </article>
 
@@ -456,9 +443,8 @@ An independent rebuild matched the uncompressed archive. The <a href="https://gi
 <header><span>TEAM NOUS &nbsp;/&nbsp; GNOSIS</span><span>CSE311 &nbsp;·&nbsp; SOFTWARE ENGINEERING</span>
 </header>
 <main><div class="section">Section 5</div>
-<h1>The workflow on main</h1>
-<p>Listing 1 reproduces the complete <code>.github/workflows/django.yml</code> at <code>ed18a98</code>. It is the only workflow file at the report cutoff. The manual dispatch trigger also lets a maintainer start
-the checks on demand.</p><pre>name: Django checks
+<h1>Two workflows at different stages</h1>
+<p>Listing 1. <a href="https://github.com/TugraDuygulu/gnosis/blob/307670c4262e669b2c562068b898c2cc32e9a73b/.github/workflows/django.yml">django.yml</a> in full, the only workflow on <a href="https://github.com/TugraDuygulu/gnosis/actions/runs/50150197564">main at 307670c</a>.</p><pre>name: Django checks
 
 on:
   push:
@@ -491,9 +477,17 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
       - name: Run tests
         run: python manage.py test --verbosity 2</pre>
-<p class="refs"><a href="https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/.github/workflows/django.yml">Listing 1 · source at ed18a98</a> · <a href="https://github.com/TugraDuygulu/gnosis/actions/runs/49132783493">Example main run</a></p>
+<p>Listing 2. Triggers from <a href="https://github.com/TugraDuygulu/gnosis/blob/09e683f7e2b96c218e4122432bc8038e90a19f28/.github/workflows/release-artifact.yml">release-artifact.yml</a> at 09e683f, pending review corrections.</p>
+<pre>on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - '.github/workflows/release-artifact.yml'
+      - 'requirements.txt'
+  workflow_dispatch:</pre>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>9 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>9 / 10</span>
 </footer>
 </article>
 
@@ -522,17 +516,14 @@ grade and actor an audit entry identifies, and snapshot every affected record on
 assertions; the team reviewed them again against the UI before merging. The tests then documented both what a
 successful import changed and what a failed one preserved. <a href="https://github.com/TugraDuygulu/gnosis/pull/71">PR #71</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/33">Sprint 2 retrospective</a>.</p>
 <h3>Chapter 34 · Test in the Wild</h3>
-<p>Desktop and mobile-width checks preceded a real iPhone Safari walkthrough of the instructor CSV flow. The owner
-recorded that follow-up on #43, so physical-device evidence applies to that journey. Screen-reader,
-physical-device stale-preview and non-SQLite acceptance still lack equivalent evidence. The later Windows cp1254
- measurement-output failure illustrates why a green Linux CI run alone cannot settle a portability question. <a href="https://github.com/TugraDuygulu/gnosis/issues/43#issuecomment-7256532852">iPhone walkthrough</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/53">#53</a>.</p>
-<aside><b>Open evidence for Sprint 5.</b> Record the selected revision and its independent restore under <a href="https://github.com/TugraDuygulu/gnosis/issues/54">#54</a>/<a href="https://github.com/TugraDuygulu/gnosis/issues/57">#57</a>, Omar’s verified UI/diagram inputs from <a href="https://github.com/TugraDuygulu/gnosis/issues/55">#55</a>, and Emir’s RC installation and package evidence from <a href="https://github.com/TugraDuygulu/gnosis/issues/56">#56</a>. Confirm the revised attribution on page 2 with each member.</aside>
+<p>The owner followed desktop and emulated tests with an <a href="https://github.com/TugraDuygulu/gnosis/issues/43#issuecomment-7256532852">iPhone Safari CSV walkthrough</a>. In Sprint 5, Omar’s <a href="https://github.com/TugraDuygulu/gnosis/pull/95">browser checks</a> covered 29 interface states at 1366, 390 and 320 pixels. Replaying the same checks before and after <a href="https://github.com/TugraDuygulu/gnosis/pull/94">#94</a> reproduced 47/64 and 64/64. Keyboard users can now reach scrolling grade history and users can tell when a class lacks assessments. These checks leave screen-reader use and other physical devices unverified.</p>
+<aside><b>Open evidence for Sprint 5.</b> Confirm the new attribution, resolve the <a href="https://github.com/TugraDuygulu/gnosis/issues/55">UI tool’s output path</a> and <a href="https://github.com/TugraDuygulu/gnosis/issues/56">archive checks</a>, then record the selected revision, package and independent <a href="https://github.com/TugraDuygulu/gnosis/issues/57">restore</a>. The <a href="https://github.com/TugraDuygulu/gnosis/issues/53">Windows encoding case</a> still calls for UTF-8 mode.</aside>
 <aside><b>Open evidence for Sprint 6.</b> At <a href="https://github.com/TugraDuygulu/gnosis/issues/60">#60</a>, replace the pending sprint results on page 3, refresh the figures against the final revision, and record the
 real review outcomes. Proof the figures and code at 125% and in print. Add actual rehearsal, demo and separate
 printed-report hand-in evidence from <a href="https://github.com/TugraDuygulu/gnosis/issues/58">#58</a>/<a href="https://github.com/TugraDuygulu/gnosis/issues/59">#59</a> when it exists.</aside>
 <p class="refs"><a href="https://basecamp.com/gettingreal">Basecamp · Getting Real</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/36">Sprint 5</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/37">Sprint 6</a> · <a href="https://github.com/TugraDuygulu/gnosis/issues/60">Final report</a></p>
 </main>
-<footer><span>First draft &nbsp;·&nbsp; 14 December 2026</span><span>10 / 10</span>
+<footer><span>Revised draft &nbsp;·&nbsp; 19 December 2026</span><span>10 / 10</span>
 </footer>
 </article>
 </body></html>
