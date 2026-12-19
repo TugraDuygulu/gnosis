@@ -164,7 +164,8 @@ def main(argv=None):
         connection.close()
 
     args.output_dir.mkdir(parents=True)
-    (args.output_dir / "schema_inventory.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    (args.output_dir / "schema_inventory.json").write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     p = result["pragmas"]
     lines = [
         "# Measured SQLite inventory", "",
@@ -188,7 +189,7 @@ def main(argv=None):
         "because the tools never run ANALYZE. Exact columns, indexes, foreign keys and DDL are in "
         "`schema_inventory.json`. These are fixture measurements, not production sizes.", "",
     ]
-    (args.output_dir / "table_metrics.md").write_text("\n".join(lines))
+    (args.output_dir / "table_metrics.md").write_text("\n".join(lines), encoding="utf-8")
     index_lines = [
         "# Physical index inventory", "",
         f"Source `{revision}`, core migrations through `{core_migrations[-1]}`; recipe: {', then '.join(recipe)}. "
@@ -208,7 +209,7 @@ def main(argv=None):
     application = [i for t in result["tables"] if t["scope"] == "application" for i in t["indexes"]]
     index_lines += ["", f"Application tables: {len(application)} indexes, "
                     f"{sum(i['unique'] for i in application)} unique and {sum(not i['unique'] for i in application)} non-unique.", ""]
-    (args.output_dir / "index_inventory.md").write_text("\n".join(index_lines))
+    (args.output_dir / "index_inventory.md").write_text("\n".join(index_lines), encoding="utf-8")
     print(json.dumps({"output": str(args.output_dir), "tables": len(result["tables"]), "by_scope": scopes,
                       "application_models": len(models), "dbstat": result["dbstat_available"],
                       "file_bytes": result["database_file_bytes"]}))
