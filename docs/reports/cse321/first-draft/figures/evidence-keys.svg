@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="641" viewBox="0 0 680 641" role="img"><title>Foreign keys, cardinalities and selected alternate keys. Each panel groups references by child.</title>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#335c64"/></marker></defs>
+<text x="6" y="16" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="13.7">REFERENCED PARENT</text>
+<text x="228" y="16" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="13.7">FOREIGN KEY IN CHILD</text>
+<text x="443" y="16" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="13.7">CHILD ENTITY</text>
+<rect x="431" y="29" width="247" height="80" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="442" y="64.0" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">Enrollment</text>
+<text x="442" y="84.0" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="14.7">UQ student + offering</text>
+<rect x="2" y="36.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="56.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">Student</text>
+<path d="M431 60.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="53.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">student_id</text>
+<text x="204" y="53.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="53.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="2" y="71.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="91.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">CourseOffering</text>
+<path d="M431 95.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="88.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">offering_id</text>
+<text x="204" y="88.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="88.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="431" y="121" width="247" height="62" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="442" y="147.0" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">Assessment</text>
+<text x="442" y="167.0" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="14.7">max_score &gt; 0</text>
+<rect x="2" y="137.0" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="157.0" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">CourseOffering</text>
+<path d="M431 161.0H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="154.0" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">offering_id</text>
+<text x="204" y="154.0" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="154.0" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="431" y="195" width="247" height="80" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="442" y="230.0" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">Grade</text>
+<text x="442" y="250.0" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="14.7">UQ enrollment + assessment</text>
+<rect x="2" y="202.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="222.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">Enrollment</text>
+<path d="M431 226.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="219.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">enrollment_id</text>
+<text x="204" y="219.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="219.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="2" y="237.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="257.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">Assessment</text>
+<path d="M431 261.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="254.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">assessment_id</text>
+<text x="204" y="254.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="254.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="431" y="287" width="247" height="80" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="442" y="322.0" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">AssessmentLOMapping</text>
+<text x="442" y="342.0" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="14.7">UQ pair, weight &gt; 0</text>
+<rect x="2" y="294.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="314.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">Assessment</text>
+<path d="M431 318.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="311.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">assessment_id</text>
+<text x="204" y="311.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="311.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="2" y="329.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="349.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">LearningOutcome</text>
+<path d="M431 353.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="346.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">learning_outcome_id</text>
+<text x="204" y="346.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="346.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="431" y="379" width="247" height="80" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="442" y="414.0" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">LOPOMapping</text>
+<text x="442" y="434.0" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="14.7">UQ pair, strength 1 to 5</text>
+<rect x="2" y="386.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="406.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">LearningOutcome</text>
+<path d="M431 410.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="403.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">learning_outcome_id</text>
+<text x="204" y="403.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="403.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="2" y="421.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="441.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">ProgramOutcome</text>
+<path d="M431 445.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="438.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">program_outcome_id</text>
+<text x="204" y="438.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="438.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="431" y="471" width="247" height="80" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="442" y="506.0" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">CoursePOContribution</text>
+<text x="442" y="526.0" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="14.7">UQ pair, weight 1 to 5</text>
+<rect x="2" y="478.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="498.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">CourseCurriculum</text>
+<path d="M431 502.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="495.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">curriculum_id</text>
+<text x="204" y="495.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="495.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="2" y="513.5" width="175" height="30" fill="#e9eff4" stroke="#7a989b" stroke-width="1.2" />
+<text x="10" y="533.5" text-anchor="start" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="15.1">ProgramOutcome</text>
+<path d="M431 537.5H179" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
+<text x="306" y="530.5" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="400" font-size="14.5">program_outcome_id</text>
+<text x="204" y="530.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">1</text>
+<text x="409" y="530.5" text-anchor="middle" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">0..*</text>
+<rect x="431" y="563" width="247" height="62" fill="#e6f2ef" stroke="#7a989b" stroke-width="1.2" />
+<text x="442" y="589.0" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="16">GradeImportReceipt</text>
+<text x="442" y="609.0" text-anchor="start" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="14.7">PK nonce, confirmed_at</text>
+</svg>
