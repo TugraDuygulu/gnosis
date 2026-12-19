@@ -1,20 +1,18 @@
 # CSE321 · findings and release dependencies
 
-**16 December 2026 · [#89](https://github.com/TugraDuygulu/gnosis/issues/89) · draft baseline ed18a98**
+**19 December 2026 · [#89](https://github.com/TugraDuygulu/gnosis/issues/89) · draft baseline 307670c**
 
-## Confirmed application defect under #55
+## Class progress corrected on main
 
-**The coordinator can mistake an unconfigured class for a completed gradebook.** The [progress calculation](https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/views.py#L597) multiplies active students by assessment count and subtracts non-NULL grades. The [template](https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/core/templates/core/program_overview.html#L66) uses the result to choose a global message and the line 90 class label. Both conditions treat zero missing as completion even when there is nothing to grade.
+The [original probe](evidence/probe.json) on ed18a98 showed “Done” with no assessments for an enrolled class. [#94](https://github.com/TugraDuygulu/gnosis/pull/94) changed [the overview](https://github.com/TugraDuygulu/gnosis/blob/307670c4262e669b2c562068b898c2cc32e9a73b/core/templates/core/program_overview.html#L66). The [same probe](evidence/307670c/probe.json) returned HTTP 200 for each case on 307670c. The probe checks the presence or absence of completion and missing messages. The class labels are independently visible in the template and the #55 browser checks.
 
-The [probe](probe.py) created a separate fictional course, curriculum and offering, assigned one active enrollment, and requested its cohort in the coordinator overview. Every response was HTTP 200. See [overview in probe.json](evidence/probe.json).
+| State | Summary | Class |
+|---|---|---|
+| No assessments | No false completion | No assessments |
+| One assessment, no mark | No completion text | 1 missing |
+| Same assessment with a recorded 0 | All grades are in | Done |
 
-| State | Summary | Class | Assessment |
-|---|---|---|---|
-| No assessments | All grades are in | Done | Incorrect. Display an unconfigured state. |
-| One assessment, no mark | No completion text | 1 missing | Correct |
-| Same assessment with a recorded 0 | All grades are in | Done | Correct |
-
-**Consequence.** Staff could overlook missing setup. The score calculation and database records were separate from this display error. [#55](https://github.com/TugraDuygulu/gnosis/issues/55) already requires the three-way check. Verify the individual class and overall message, including a mixed selection with both configured and unconfigured classes. No application change accompanies this draft.
+The mixed selection also reports unconfigured classes. [#95](https://github.com/TugraDuygulu/gnosis/pull/95) remains under review. Its check tool can choose the wrong database when a relative result directory is interpreted from two different working directories. Use only isolated fictional data and new absolute output locations for evaluation. Correct the directory handling and test preservation of an existing repository-relative file before distribution. The report uses the reproduced results and records this separate tool limitation.
 
 ## Other boundaries to retain
 
@@ -27,11 +25,11 @@ The [probe](probe.py) created a separate fictional course, curriculum and offeri
 
 | Item | Evidence available | Remaining confirmation for this report |
 |---|---|---|
-| [#54](https://github.com/TugraDuygulu/gnosis/issues/54) | Emir approved the recovery procedure on open #90 at 68902e9. | Integration decision, release blocker triage and one exact candidate SHA after reviewing dependencies. |
-| [#55](https://github.com/TugraDuygulu/gnosis/issues/55) | Figures on pp. 3, 5-7 were derived for this draft. Zero-assessment behavior reproduced. | Omar’s design review and updated UI evidence, followed by the agreed reviewer’s checks. Reconcile images and keys with the chosen build. |
-| [#56](https://github.com/TugraDuygulu/gnosis/issues/56) | Emir’s clean installation on ed18a98 and source delivery on #92. | Review the open workflow PR and confirm a clean installation, run and artifact checksum on the selected candidate. |
-| [#57](https://github.com/TugraDuygulu/gnosis/issues/57) | Ramazan’s successful independent Windows drill at 68902e9. | Recheck affected recovery behavior on the chosen candidate and verify the numbers on pp. 9-16. |
-| [#89](https://github.com/TugraDuygulu/gnosis/issues/89) | Local six-section draft, PDF proof and matrix. | Ramazan checks data and verification, Omar checks figures, and each member confirms p. 17. Actual reviews still need recording. |
+| [#54](https://github.com/TugraDuygulu/gnosis/issues/54) | #90 merged. Both the initial restore and a current-main repeat passed. | Select one SHA and record the disposition of blockers with links to checks. |
+| [#55](https://github.com/TugraDuygulu/gnosis/issues/55) | #94 merged. Omar reviewed the draft figures. #95 adds evidence and reproduction tooling. | Correct the tool’s output isolation, reconcile captions, verify on the chosen candidate and confirm the changed Figure 1. |
+| [#56](https://github.com/TugraDuygulu/gnosis/issues/56) | Installation on ed18a98 and a #92 archive trial. | Resolve exclusion and shell compatibility findings. Confirm clean install, startup, test scope and archive checksum at the selected SHA. |
+| [#57](https://github.com/TugraDuygulu/gnosis/issues/57) | Independent Windows drill at 68902e9, technical review at 5e0f31b. | Check affected recovery scenarios on the selected revision and review updated measurement evidence. |
+| [#89](https://github.com/TugraDuygulu/gnosis/issues/89) | Six sections, PDF proof and coverage. Omar and Ramazan checked their credits on 5e0f31b. | Confirm new contributions, technical changes and remaining attributions before acceptance. |
 
 Draft assembly belongs to #89. #57 owns independent recovery. The six-week plan’s original assignment was superseded by the [Sprint 5 record](https://github.com/TugraDuygulu/gnosis/issues/36). Nothing in this checklist awards points.
 
@@ -41,4 +39,4 @@ Draft assembly belongs to #89. #57 owns independent recovery. The six-week plan�
 2. [#61](https://github.com/TugraDuygulu/gnosis/issues/61) requires independent acceptance, refreshed measurements on the exact final dataset, verified diagrams, repetition of relevant recovery checks and final member attribution. Compare table names and keys before carrying any number forward. Rebuild the PDF and update page references after layout changes.
 3. Recheck figures and code at 125%, inspect an actual print, and bring the separate CSE321 and CSE311 hardcopies to the 29-30 December demo. Confirm actual hand-in and demo afterward. Historical registration, kickoff and checkpoint evidence remains separately classified in [COVERAGE.md](COVERAGE.md).
 
-**Review status.** Tuğra authorized publishing the draft for peer review and individual attribution checks. Merge, issue closure and release selection remain separate decisions.
+**Review status.** These revisions are local proposals against the reviewed first draft. Merge, issue closure and release selection remain separate decisions.

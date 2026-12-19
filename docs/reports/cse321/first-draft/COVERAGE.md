@@ -1,15 +1,15 @@
-# CSE321 academic coverage · 16 December 2026
+# CSE321 academic coverage · 19 December 2026
 
-The 96 unique IDs, requirement names and source-page references match both the original **Gnosis Academic Requirements Matrix**, Traceability sheet, and its [repository copy](https://github.com/TugraDuygulu/gnosis/blob/ed18a985a675ca502c38f84fd60de9d3108ec8dd/docs/reports/academic-requirements.md). This readback adds current evidence. It preserves the workbook’s original issue references. [#36](https://github.com/TugraDuygulu/gnosis/issues/36) moved draft assembly from #57 to [#89](https://github.com/TugraDuygulu/gnosis/issues/89), with #61 for final acceptance. #57 retains independent recovery verification. The parallel CSE311 route is #88 and #60.
+The 96 unique IDs, requirement names and source-page references match both the original **Gnosis Academic Requirements Matrix**, Traceability sheet, and its [repository copy](https://github.com/TugraDuygulu/gnosis/blob/307670c4262e669b2c562068b898c2cc32e9a73b/docs/reports/academic-requirements.md). This readback adds current evidence. It preserves the workbook’s original issue references. [#36](https://github.com/TugraDuygulu/gnosis/issues/36) moved draft assembly from #57 to [#89](https://github.com/TugraDuygulu/gnosis/issues/89), with #61 for final acceptance. #57 retains independent recovery verification. The parallel CSE311 route is #88 and #60.
 
-Page numbers refer to the [17-page PDF](preview.pdf) unless labeled 311. B is the Team Project Brief, G the Team Project Guidelines, and F311/F321 the official course report formats. Source pages count physical PDF pages from one. A covered answer documents the current design. Measured values must be refreshed on the final dataset. Configured outcomes have definitions without necessarily having evidence. Historical and unverified items are kept separate from current delivery. Human review of this draft remains pending.
+Page numbers refer to the [17-page PDF](preview.pdf) unless labeled 311. B is the Team Project Brief, G the Team Project Guidelines, and F311/F321 the official course report formats. Source pages count physical PDF pages from one. A covered answer documents the current design. Measured values must be refreshed on the final dataset. Configured outcomes have definitions without necessarily having evidence. Historical and unverified items are kept separate from current delivery. The original draft received scoped reviews. The revisions of 19 December await review.
 
 ## Revision key
 
-- **App, Roles, Schema, Math, Read, Write, Pilot** use main [ed18a98](https://github.com/TugraDuygulu/gnosis/tree/ed18a985a675ca502c38f84fd60de9d3108ec8dd). See [source map and commands](EVIDENCE.md). Pilot uses the numbered definitions in `seed_pilot.py` and `perf_fixture.py`.
-- **Run** is the [local inventory](evidence/probe.json) and [measurement output](evidence/performance.md) on ed18a98. **Bench** is Emir’s paired 6339cc6 / d829bba evidence in #87. **Locks** is the local probe plus [#53](https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7655626028).
+- **App, Roles, Schema, Math, Read, Write, Pilot** use main [307670c](https://github.com/TugraDuygulu/gnosis/tree/307670c4262e669b2c562068b898c2cc32e9a73b). See [source map and commands](EVIDENCE.md). Pilot uses the numbered definitions in `seed_pilot.py` and `perf_fixture.py`.
+- **Run** is the [local inventory](evidence/307670c/probe.json) and [measurement output](evidence/307670c/performance.md) on 307670c. **Bench** is Emir’s paired 6339cc6 / d829bba evidence in #87. **Locks** is the local probe plus [#53](https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7655626028).
 - **Restore** is [Ramazan’s #57 drill](https://github.com/TugraDuygulu/gnosis/issues/57#issuecomment-7699929583) on 68902e9. **QA** refers to the local proof and controls, plus [d829bba sign-off](https://github.com/TugraDuygulu/gnosis/issues/53#issuecomment-7674954648).
-- **Team** uses the member evidence on p. 17 and #36. **History** refers to the November joint checkpoint and dated matrix. **Release** routes pending items to #54-59 and #61. **311** refers to [PR #91 at bdb0756](https://github.com/TugraDuygulu/gnosis/blob/bdb0756cb1e6420d6067c3fc4d17d66b625b8234/docs/reports/cse311/preview.pdf).
+- **Team** uses the member evidence on p. 17 and #36. **History** refers to the November joint checkpoint and dated matrix. **Release** routes pending items to #54-59 and #61. **311** refers to [PR #91 at 69915d9](https://github.com/TugraDuygulu/gnosis/blob/69915d9b108c40f66c451a0989cd1986c77782a8/docs/reports/cse311/preview.pdf).
 
 
 ## CSE321 report requirements
@@ -18,10 +18,10 @@ Page numbers refer to the [17-page PDF](preview.pdf) unless labeled 311. B is th
 |---|---|---|---|---|---|
 | T01 | Prepare all six prescribed CSE321 sections on the final release (F321 1–2 · G 15–16, 18) | 1-17 | Draft complete | App. All six sections present. #61 refreshes the selected release. | #13, #57, #61 |
 | T02 | Describe current key features (F321 1 · G 18) | 1-2 | Covered | Read. Operational features, precision and source tracing. | #13, #38–49, #57, #61 |
-| T03 | Draw and discuss interactions between actual system components (F321 1 · G 14, 18) | 3-4 | Review pending | App. Figure 1 shows routed reads, writes, responses and storage. Omar to compare against #55. | #13, #55, #57, #61 |
+| T03 | Draw and discuss interactions between actual system components (F321 1 · G 14, 18) | 3-4 | Revised | App. Added the ORM path for management and configuration after Omar’s review. Recheck this revision. | #13, #55, #57, #61 |
 | T04 | Account for architecture examples and omitted services (F321 1 · G 14, 18) | 3, 12, 14 | Covered | App. Actual filesystem, SQLite and CSV paths. Explicit absence of optional services. | #55, #57, #61 |
-| T05 | Draw a class/object diagram and explain relationships (F321 1 · G 14, 18) | 5 | Review pending | Schema. Figure 2 shows ORM classes and in-memory report objects with association multiplicities. | #13, #55, #57, #61 |
-| T06 | Draw the implemented data model and its relationships (F321 1 · G 14, 18) | 6-8 | Review pending | Schema. Figures 3a and 3b cover all 22 application foreign keys plus the independent receipt. | #2, #3, #52, #55, #57, #61 |
+| T05 | Draw a class/object diagram and explain relationships (F321 1 · G 14, 18) | 5 | Reviewed at 5e0f31b | Schema. Figure 2 shows ORM classes and in-memory report objects with association multiplicities. | #13, #55, #57, #61 |
+| T06 | Draw the implemented data model and its relationships (F321 1 · G 14, 18) | 6-8 | Reviewed at 5e0f31b | Schema. Figures 3a and 3b cover all 22 application foreign keys plus the independent receipt. | #2, #3, #52, #55, #57, #61 |
 | T07 | Name every table and define the final inventory’s scope (F321 1 · G 18) | 9-10 | Measured | Run. 16 application + 10 Django + sqlite_sequence. Catalog bytes separate. | #3, #52, #57, #61 |
 | T08 | Measure final row counts for each table (F321 1 · G 18) | 9-10 | Measured | Run. Counts for 27 tables on 350-student data. Refresh for #61. | #52, #57, #61 |
 | T09 | Measure final column counts for each table (F321 1 · G 18) | 9-10 | Measured | Run. Physical columns by table, 68 application columns and 114 across the inventory. | #3, #52, #57, #61 |
@@ -34,10 +34,10 @@ Page numbers refer to the [17-page PDF](preview.pdf) unless labeled 311. B is th
 | T16 | State whether data is replicated (F321 1 · G 18) | 12, 14 | Answered | Restore. Single file and point-in-time recovery. No replica. | #54, #57, #61 |
 | T17 | Support scalability claims with measurements and limits (F321 1 · G 18) | 11-13 | Measured | Bench. Paired Linux evidence and local spot checks. Preserve HTTP outcome changes. No load inference. | #50–52, #57, #61 |
 | T18 | Explain fault tolerance in the different components (F321 1 · G 18) | 13-16 | Covered | QA. Validation, lost response, lock, rollback, single-file risk and fallback. | #35, #53, #54, #57, #61, #78, #79 |
-| T19 | Demonstrate evidence for any backup/recovery claim (F321 1 · G 18 (fault-tolerance discussion)) | 14 | RC pending | Restore. Initial independent restore passed on 68902e9. Repeat affected checks on selected release. | #54, #57, #58, #61 |
+| T19 | Demonstrate evidence for any backup/recovery claim (F321 1 · G 18 (fault-tolerance discussion)) | 14 | RC pending | Restore. Independent 68902e9 and local 307670c restores passed. Repeat affected checks on selected release. | #54, #57, #58, #61 |
 | T20 | Explain where and how transactions are used (F321 1 · G 18) | 15-16 | Covered | Write. Correction, page, import, model and read transaction boundaries with failure controls. | #11, #42, #44, #53, #57, #61, #78, #79 |
 | T21 | Name the actual isolation level and verified concurrency behavior (F321 1 · G 18) | 16 | Measured | Locks. Private connections, serialized writers, settings and separate DELETE/WAL probes. | #13, #53, #57, #61, #79 |
-| T22 | Explain explicit per-member teamwork (F321 2 · G 18) | 17 | Review pending | Team. Actual deliverables linked per person. Ramazan checks data, Omar checks figures and each member checks their attribution. | #27, #56, #57, #60, #61 |
+| T22 | Explain explicit per-member teamwork (F321 2 · G 18) | 17 | Review pending | Team. Actual deliverables linked per person. Ramazan checked pp. 9–17 and Omar checked figures on 5e0f31b. Recheck the additions. | #27, #56, #57, #60, #61 |
 
 ## Product requirements
 
@@ -86,7 +86,7 @@ Page numbers refer to the [17-page PDF](preview.pdf) unless labeled 311. B is th
 | Q10 | What can the department head do? (B 21 · G 8) | 4 | Answered | Roles. Coordinator represents department oversight. No separate head role or department-level partition. | #38, #40, #57 |
 | Q11 | How does a course syllabus relate to POs? (B 3–4, 18–21 · G 7–8) | 2, 6-7 | Answered | Schema. Syllabus to curriculum LO, mappings, versioned POs and curriculum contributions. | #2, #8, #57 |
 | Q12 | What external integrations are possible? (B 21 · G 8) | 3-4, 15 | Answered | Read. CSV exchange. An institutional data integration would need a separate agreement. | #42, #46, #55, #57 |
-| Q13 | What user interface supports the pilot? (B 21 · G 8) | 1, 3-4, 13 | Partial | QA. Existing HTML, drilldowns, keyboard recovery. #55 release checks and unconfigured state remain open. | #39, #43, #47, #49, #59 |
+| Q13 | What user interface supports the pilot? (B 21 · G 8) | 1, 3-4, 13 | Partial | QA. Existing HTML, drilldowns, keyboard recovery. The unconfigured state is fixed in #94. #95 results reproduced. Final checks remain open. | #39, #43, #47, #49, #59 |
 
 ## Shared process and delivery
 
@@ -127,7 +127,7 @@ Page numbers refer to the [17-page PDF](preview.pdf) unless labeled 311. B is th
 | A01 | Prepare the final CSE311 report in its six prescribed sections (F311 1–2 · G 15–17) | 311 pp. 1-10 | Cross-report | 311. Final update under #60. | #14, #56, #60 |
 | A02 | State the punchline and key ingredient (F311 1 · G 17) | 311 pp. 1 | Cross-report | 311. Final update under #60. | #14, #56, #60 |
 | A03 | Explain initial backlog formation and subsequent management (F311 1 · G 14, 17, 19) | 311 pp. 1 | Cross-report | 311. Final update under #60. | #14, #27, #56, #60 |
-| A04 | Attribute actual completed work to each person (F311 1 · G 14, 17) | 17 | Review pending | Team. Contribution links provided. Each member to check the CSE321 wording. | #32–34, #56, #60 |
+| A04 | Attribute actual completed work to each person (F311 1 · G 14, 17) | 17 | Review pending | Team. Omar and Ramazan checked earlier credits. Confirm revised content and remaining attributions. | #32–34, #56, #60 |
 | A05 | Explain how difficulty was estimated (F311 1 · G 14, 17) | 311 pp. 3 | Cross-report | 311. Final update under #60. | #32–35, #56, #60 |
 | A06 | State sprint duration (F311 1 · G 14, 17) | 311 pp. 3 | Cross-report | 311. Final update under #60. | #27, #32–37, #60 |
 | A07 | State how many sprints were completed (F311 1 · G 14, 17) | 311 pp. 3 | Cross-report | 311. Final update under #60. | #27, #32–37, #60 |

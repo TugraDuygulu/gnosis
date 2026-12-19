@@ -12,7 +12,8 @@
 <text x="18" y="134" text-anchor="start" fill="#096660" font-family="Arial, sans-serif" font-weight="700" font-size="14">DJANGO   /   ONE APPLICATION</text>
 <rect x="18" y="145" width="644" height="50" fill="white" stroke="#7a989b" stroke-width="1.2" />
 <text x="340" y="165" text-anchor="middle" fill="#152e39" font-family="Arial, sans-serif" font-weight="700" font-size="16">URL routing, session, authentication and CSRF checks</text>
-<text x="340" y="185" text-anchor="middle" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Role gates, scoped querysets, forms and Admin</text>
+<text x="340" y="185" text-anchor="middle" fill="#203c46" font-family="Arial, sans-serif" font-weight="400" font-size="15">Scoped queries and role checks · Management and configuration forms → ORM</text>
+<path d="M340 195V357" stroke="#096660" stroke-width="1.65" stroke-dasharray="5 3" fill="none" marker-end="url(#arrow)"/>
 <path d="M176 195V223" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
 <path d="M176 330V357" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
 <path d="M504 195V223" stroke="#335c64" stroke-width="1.65" fill="none" marker-end="url(#arrow)"/>
