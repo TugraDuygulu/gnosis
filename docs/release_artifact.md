@@ -8,7 +8,7 @@ revision from scratch. Nothing here deploys Gnosis: the workflow stops at a down
 
 | Step | What it checks |
 | --- | --- |
-| Build | `git archive` of the checked-out revision (`gnosis-<12-character SHA>.tar.gz`). Only tracked files are included, so the local `db.sqlite3`, `.venv/` and `.env` files never reach the artifact. The job fails if the file list contains a SQLite database, journal or `.env` file. |
+| Build | `git archive` of the checked-out revision (`gnosis-<12-character SHA>.tar.gz`). Only tracked files are included, so the local `db.sqlite3`, `.venv/` and `.env` files never reach the artifact. [`check_release_archive.py`](tools/check_release_archive.py) then opens every regular file and fails the job if one starts with a SQLite database, WAL or rollback-journal header, whatever it is called. It also rejects SQLite extensions and `-journal`/`-wal`/`-shm` sidecars by name, and any `.env*` path, regardless of case. |
 | Record | `SHA256SUMS` and `BUILD-INFO.txt` next to the archive. `BUILD-INFO.txt` holds the revision, ref, event, run URL, file count and the SHA-256 of the uncompressed tar. |
 | Install | Checks the checksum, extracts the archive into an empty directory and creates a new virtual environment. Then it runs `pip install -r requirements.txt`, `pip check`, `manage.py check`, `makemigrations --check`, `migrate` on a new database and `seed_demo`. Finally it starts the development server and requires HTTP 200 from `/login/` and `/admin/login/`. |
 | Upload | One workflow artifact named after the archive, holding the archive, `SHA256SUMS` and `BUILD-INFO.txt`. It is kept for 14 days. |
@@ -51,8 +51,22 @@ python manage.py migrate && python manage.py test
 python manage.py seed_demo && python manage.py runserver
 ```
 
-On Windows PowerShell, create the environment with `py -3.14 -m venv .venv` and activate it with
-`.venv\Scripts\Activate.ps1`. The remaining commands are the same.
+Windows (PowerShell 5.1 or later, or Command Prompt), one command per line:
+
+```powershell
+git clone https://github.com/TugraDuygulu/gnosis.git
+cd gnosis
+git switch --detach <revision>
+py -3.14 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip check
+.venv\Scripts\python.exe manage.py check
+.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py test
+.venv\Scripts\python.exe manage.py seed_demo
+.venv\Scripts\python.exe manage.py runserver
+```
 
 ## Limits
 

@@ -32,10 +32,7 @@ jobs:
           name="gnosis-${revision:0:12}"
           mkdir dist
           git archive --format=tar.gz --prefix="$name/" -o "dist/$name.tar.gz" HEAD
-          if tar -tzf "dist/$name.tar.gz" | grep -E '\.(sqlite3|db)(-journal|-wal|-shm)?$|(^|/)\.env'; then
-            echo "The archive contains a database or environment file." >&2
-            exit 1
-          fi
+          python docs/tools/check_release_archive.py "dist/$name.tar.gz"
           (cd dist && sha256sum "$name.tar.gz" > SHA256SUMS)
           # gzip bytes can differ between Git versions; the uncompressed tar can be rebuilt and compared.
           tar_sha256=$(gzip -dc "dist/$name.tar.gz" | sha256sum | cut -d' ' -f1)
