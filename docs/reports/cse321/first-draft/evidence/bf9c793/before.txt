@@ -1,0 +1,26 @@
+core_student: 10
+core_enrollment: 10
+core_assessment: 2
+core_grade: 17
+auth_user: 4
+django_admin_log: 1
+perf-admin: administrator
+administrator enrollment scope: 10
+perf-coordinator: coordinator
+coordinator enrollment scope: 10
+perf-instructor: instructor
+instructor assigned to offering: 3
+instructor offering scope: [1]
+perf-student: student
+student can see only own enrollment: [1]
+recorded zero: [Decimal('0.00')]
+corrected grade: [Decimal('35.00')]
+NULL grade row: [None]
+absent grade row: []
+grade history: ('perf-instructor', 'Project', '36.00', '35.00', 'change', 'Recovery drill')
+PERF0001 LO1: (Decimal('28.0'), Decimal('100'), 'complete')
+PERF0001 course PO3: (Decimal('50.0'), Decimal('100'), 'complete')
+PERF0001 cumulative PO3: (Decimal('50.0'), Decimal('100'), 'complete')
+PERF0002 LO1: (Decimal('44.00'), Decimal('60.0'), 'provisional')
+PERF0004 LO1: (None, Decimal('0E+2'), 'no_data')
+Fictional recovery checks passed.
