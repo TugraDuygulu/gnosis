@@ -1,1 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 209" role="img" aria-label="Weekly lines added above zero and deleted below zero"><title>Weekly lines added above zero and deleted below zero</title><g font-family="Arial, sans-serif"><path d="M50,173.0 L672,173.0" stroke="#c4d1cf" fill="none"/><text x="43.0" y="177.0" text-anchor="end" font-size="14" fill="#304349" font-weight="normal">-2k</text><path d="M50,153.625 L672,153.625" stroke="#506966" fill="none"/><text x="43.0" y="157.6" text-anchor="end" font-size="14" fill="#304349" font-weight="normal">0</text><path d="M50,114.875 L672,114.875" stroke="#c4d1cf" fill="none"/><text x="43.0" y="118.9" text-anchor="end" font-size="14" fill="#304349" font-weight="normal">4k</text><path d="M50,76.125 L672,76.125" stroke="#c4d1cf" fill="none"/><text x="43.0" y="80.1" text-anchor="end" font-size="14" fill="#304349" font-weight="normal">8k</text><path d="M50,37.375 L672,37.375" stroke="#c4d1cf" fill="none"/><text x="43.0" y="41.4" text-anchor="end" font-size="14" fill="#304349" font-weight="normal">12k</text><rect x="59.0" y="136.1" width="28.0" height="17.5" fill="#176b68"/><rect x="59.0" y="153.6" width="28.0" height="0.1" fill="#a64c30"/><text x="73.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">18 Oct</text><rect x="129.0" y="120.9" width="28.0" height="32.8" fill="#176b68"/><rect x="129.0" y="153.6" width="28.0" height="0.7" fill="#a64c30"/><text x="143.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">25 Oct</text><rect x="199.0" y="28.4" width="28.0" height="125.3" fill="#176b68"/><rect x="199.0" y="153.6" width="28.0" height="12.9" fill="#a64c30"/><text x="213.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">01 Nov</text><rect x="269.0" y="131.8" width="28.0" height="21.8" fill="#176b68"/><rect x="269.0" y="153.6" width="28.0" height="3.2" fill="#a64c30"/><text x="283.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">08 Nov</text><rect x="339.0" y="142.5" width="28.0" height="11.1" fill="#176b68"/><rect x="339.0" y="153.6" width="28.0" height="2.5" fill="#a64c30"/><text x="353.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">15 Nov</text><rect x="409.0" y="128.7" width="28.0" height="25.0" fill="#176b68"/><rect x="409.0" y="153.6" width="28.0" height="2.0" fill="#a64c30"/><text x="423.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">22 Nov</text><rect x="479.0" y="118.0" width="28.0" height="35.7" fill="#176b68"/><rect x="479.0" y="153.6" width="28.0" height="12.5" fill="#a64c30"/><text x="493.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">29 Nov</text><rect x="549.0" y="38.9" width="28.0" height="114.8" fill="#176b68"/><rect x="549.0" y="153.6" width="28.0" height="3.5" fill="#a64c30"/><text x="563.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">06 Dec</text><rect x="619.0" y="120.5" width="28.0" height="33.2" fill="#176b68"/><rect x="619.0" y="153.6" width="28.0" height="0.1" fill="#a64c30"/><text x="633.0" y="197.0" text-anchor="middle" font-size="14" fill="#304349" font-weight="normal">13 Dec</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 209" role="img" aria-label="GitHub weekly additions in teal and deletions in rust"><title>GitHub weekly additions in teal and deletions in rust</title><g font-family="Arial,sans-serif">
+<path d="M46,171.2 H677" stroke="#ccd7d7" fill="none"/>
+<text x="39.0" y="176.2" text-anchor="end" font-size="14" font-weight="400" fill="#223c42">-2k</text>
+<path d="M46,152.0 H677" stroke="#425f5c" fill="none"/>
+<text x="39.0" y="157.0" text-anchor="end" font-size="14" font-weight="400" fill="#223c42">0</text>
+<path d="M46,113.6 H677" stroke="#ccd7d7" fill="none"/>
+<text x="39.0" y="118.6" text-anchor="end" font-size="14" font-weight="400" fill="#223c42">4k</text>
+<path d="M46,75.2 H677" stroke="#ccd7d7" fill="none"/>
+<text x="39.0" y="80.2" text-anchor="end" font-size="14" font-weight="400" fill="#223c42">8k</text>
+<path d="M46,36.8 H677" stroke="#ccd7d7" fill="none"/>
+<text x="39.0" y="41.8" text-anchor="end" font-size="14" font-weight="400" fill="#223c42">12k</text>
+<rect x="63.0" y="134.65" width="30" height="17.35" fill="#176b68"/>
+<rect x="63.0" y="152.00" width="30" height="0.06" fill="#a54e2b"/>
+<text x="78.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">18 Oct</text>
+<rect x="126.0" y="119.54" width="30" height="32.46" fill="#176b68"/>
+<rect x="126.0" y="152.00" width="30" height="0.69" fill="#a54e2b"/>
+<text x="141.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">25 Oct</text>
+<rect x="189.0" y="27.86" width="30" height="124.14" fill="#176b68"/>
+<rect x="189.0" y="152.00" width="30" height="12.76" fill="#a54e2b"/>
+<text x="204.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">1 Nov</text>
+<rect x="252.0" y="130.38" width="30" height="21.62" fill="#176b68"/>
+<rect x="252.0" y="152.00" width="30" height="3.16" fill="#a54e2b"/>
+<text x="267.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">8 Nov</text>
+<rect x="315.0" y="140.98" width="30" height="11.02" fill="#176b68"/>
+<rect x="315.0" y="152.00" width="30" height="2.46" fill="#a54e2b"/>
+<text x="330.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">15 Nov</text>
+<rect x="378.0" y="127.26" width="30" height="24.74" fill="#176b68"/>
+<rect x="378.0" y="152.00" width="30" height="2.03" fill="#a54e2b"/>
+<text x="393.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">22 Nov</text>
+<rect x="441.0" y="116.66" width="30" height="35.34" fill="#176b68"/>
+<rect x="441.0" y="152.00" width="30" height="12.42" fill="#a54e2b"/>
+<text x="456.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">29 Nov</text>
+<rect x="504.0" y="38.28" width="30" height="113.72" fill="#176b68"/>
+<rect x="504.0" y="152.00" width="30" height="3.51" fill="#a54e2b"/>
+<text x="519.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">6 Dec</text>
+<rect x="567.0" y="30.32" width="30" height="121.68" fill="#176b68"/>
+<rect x="567.0" y="152.00" width="30" height="2.69" fill="#a54e2b"/>
+<text x="582.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">13 Dec</text>
+<rect x="630.0" y="150.68" width="30" height="1.32" fill="#176b68"/>
+<rect x="630.0" y="152.00" width="30" height="0.16" fill="#a54e2b"/>
+<text x="645.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#223c42">20 Dec</text>
+</g></svg>
