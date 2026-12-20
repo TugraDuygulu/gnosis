@@ -447,16 +447,19 @@ def main(argv=None):
         "limits": limits(sizes), "sizes": sizes,
     }
     args.output_dir.mkdir(parents=True)
-    (args.output_dir / "performance.json").write_text(json.dumps(compact(result), indent=1, ensure_ascii=False) + "\n")
+    (args.output_dir / "performance.json").write_text(
+        json.dumps(compact(result), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.details:
-        (args.output_dir / "details.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
-    (args.output_dir / "performance.md").write_text(summary_markdown(result))
-    (args.output_dir / "table_metrics.md").write_text(tables_markdown(result))
+        (args.output_dir / "details.json").write_text(
+            json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (args.output_dir / "performance.md").write_text(summary_markdown(result), encoding="utf-8")
+    (args.output_dir / "table_metrics.md").write_text(tables_markdown(result), encoding="utf-8")
     if args.plans:
-        (args.output_dir / "query_plans.md").write_text(plans_markdown(result))
+        (args.output_dir / "query_plans.md").write_text(plans_markdown(result), encoding="utf-8")
     if args.compare:
         (args.output_dir / "comparison.md").write_text(
-            comparison_markdown(json.loads(args.compare.read_text()), result))
+            comparison_markdown(json.loads(args.compare.read_text(encoding="utf-8")), result),
+            encoding="utf-8")
     print(json.dumps({"output": str(args.output_dir), "sizes": [
         {"students": r["students"], "digest": r["fixture_digest"][:12],
          **{name: e["queries"] for name, e in r["endpoints"].items()}} for r in sizes]}, ensure_ascii=False))

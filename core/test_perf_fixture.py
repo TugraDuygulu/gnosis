@@ -7,6 +7,7 @@ import sys
 import tempfile
 from decimal import Decimal
 from pathlib import Path
+from unittest import skipUnless
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -20,6 +21,22 @@ from core.perf_fixture import (
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "docs" / "tools"
+
+
+def _in_git_checkout():
+    """True when this project directory is itself the top of a Git working tree."""
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=ROOT,
+                             capture_output=True, text=True)
+    except OSError:
+        return False
+    return top.returncode == 0 and Path(top.stdout.strip()).resolve() == ROOT.resolve()
+
+
+# The tools record the source revision with Git. An extracted release archive has no
+# repository, so these runs are skipped there; Django checks runs them from a clone.
+needs_git_checkout = skipUnless(_in_git_checkout(), "needs a Git checkout to record the source revision")
+
 # Fixture v1 at 10 students in a freshly migrated database. Change it only
 # together with FIXTURE_VERSION, and say so in the PR: other teams compare
 # before/after measurements on these exact inputs.
@@ -285,13 +302,14 @@ class ToolRunTests(SimpleTestCase):
             self.assertEqual(before is None, after is None, "the tool created the project database")
             if before is not None:
                 self.assertEqual((before.st_size, before.st_mtime_ns), (after.st_size, after.st_mtime_ns))
-            files = {path.name: path.read_text() for path in output.iterdir()}
+            files = {path.name: path.read_text(encoding="utf-8") for path in output.iterdir()}
             refused = subprocess.run([sys.executable, *arguments, "--output-dir", str(output)],
                                      cwd=temporary, env=env, capture_output=True, text=True, timeout=120)
             self.assertNotEqual(refused.returncode, 0)
             self.assertIn("existing measurements are not overwritten", refused.stderr)
             return files
 
+    @needs_git_checkout
     def test_performance_tool_measures_the_pinned_fixture(self):
         files = self.run_tool(str(TOOLS / "measure_performance.py"), "--sizes", "10", "--warmup", "0",
                               "--repeat", "1", "--details",
@@ -308,6 +326,7 @@ class ToolRunTests(SimpleTestCase):
         self.assertIn("SEARCH core_grade USING INDEX", files["query_plans.md"])
         self.assertIn("`core_grade`", files["table_metrics.md"])
 
+    @needs_git_checkout
     def test_compare_matches_sizes_by_fixture_digest(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
@@ -320,9 +339,29 @@ class ToolRunTests(SimpleTestCase):
                                      "--compare", str(base / "before" / "performance.json")],
                                     capture_output=True, text=True, timeout=300)
             self.assertEqual(second.returncode, 0, second.stderr)
-            comparison = (base / "after" / "comparison.md").read_text()
+            comparison = (base / "after" / "comparison.md").read_text(encoding="utf-8")
         self.assertRegex(comparison, r"\| 4 \| `student_list` \| 200 \| 200 \| \d+ \| \d+ \| [\d.]+ \| [\d.]+ \| same \|")
         self.assertIn("| 5 | not comparable: size not in the baseline |", comparison)
+
+    @needs_git_checkout
+    def test_outputs_are_utf8_under_a_legacy_locale(self):
+        # Windows often defaults to cp1254 here; on POSIX an ASCII C locale without UTF-8 mode
+        # fails on the same writes, so CI catches a write or read that relies on the locale.
+        env = {key: value for key, value in os.environ.items() if key != "DJANGO_SETTINGS_MODULE"}
+        env.update(PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C")
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            common = [sys.executable, str(TOOLS / "measure_performance.py"), "--warmup", "0", "--repeat", "1",
+                      "--sizes", "4", "--no-plans", "--endpoints", "student_list"]
+            first = subprocess.run([*common, "--output-dir", str(base / "before")],
+                                   env=env, capture_output=True, text=True, timeout=300)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            second = subprocess.run([*common, "--output-dir", str(base / "after"),
+                                     "--compare", str(base / "before" / "performance.json")],
+                                    env=env, capture_output=True, text=True, timeout=300)
+            self.assertEqual(second.returncode, 0, second.stderr)
+            comparison = (base / "after" / "comparison.md").read_text(encoding="utf-8")
+        self.assertIn("\u2192", comparison)
 
     def test_unknown_endpoint_names_are_rejected(self):
         completed = subprocess.run(
@@ -333,6 +372,7 @@ class ToolRunTests(SimpleTestCase):
         self.assertIn("Unknown endpoints: overveiw_html", completed.stderr)
         self.assertFalse((Path(tempfile.gettempdir()) / "gnosis-never-created").exists())
 
+    @needs_git_checkout
     def test_schema_tool_discovers_tables_without_a_fixed_count(self):
         files = self.run_tool(str(TOOLS / "measure_schema.py"))
         inventory = json.loads(files["schema_inventory.json"])
@@ -388,6 +428,7 @@ class ToolGuardTests(SimpleTestCase):
             self.assertIn("--students must be positive", completed.stderr)
             self.assertFalse(output.exists())
 
+    @needs_git_checkout
     def test_a_changed_fixture_discards_the_results(self):
         changes = ("from core.models import Student\n"
                    "Student.objects.filter(student_number='PERF0001').update(full_name='Changed')\n"
@@ -402,6 +443,7 @@ class ToolGuardTests(SimpleTestCase):
                           completed.stderr)
             self.assertFalse(output.exists())
 
+    @needs_git_checkout
     def test_a_gradebook_without_exactly_one_grade_form_stops_the_run(self):
         hides_form = ("response = real_get(self, path, *args, **kwargs)\n"
                       "response.content = response.content.replace(b'data-grade-form', b'data-other')\n"
@@ -415,6 +457,7 @@ class ToolGuardTests(SimpleTestCase):
             self.assertIn("Expected one grade form on the gradebook page, found 0.", completed.stderr)
             self.assertFalse(output.exists())
 
+    @needs_git_checkout
     def test_kept_databases_hold_the_measured_fixture(self):
         import sqlite3
         with tempfile.TemporaryDirectory() as temporary:
@@ -434,13 +477,14 @@ class ToolGuardTests(SimpleTestCase):
             self.assertEqual(numbers, ["PERF0001", "PERF0002", "PERF0003"])
             self.assertEqual(usable, 0)
 
+    @needs_git_checkout
     def test_schema_tool_measures_the_performance_fixture(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "out"
             completed = self.tool(TOOLS / "measure_schema.py", "--recipe", "perf", "--students", "10",
                                   "--output-dir", output)
             self.assertEqual(completed.returncode, 0, completed.stderr)
-            inventory = json.loads((output / "schema_inventory.json").read_text())
+            inventory = json.loads((output / "schema_inventory.json").read_text(encoding="utf-8"))
         self.assertEqual(inventory["fixture_digest"], DIGEST_10_V1)
         self.assertIn("core.perf_fixture.build_fixture(10) v1", inventory["recipe"])
         rows = {table["table"]: table["row_count"] for table in inventory["tables"]}
