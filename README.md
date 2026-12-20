@@ -97,6 +97,10 @@ eleven-outcome departmental framework.
 
 Follow the [SQLite recovery runbook](docs/sqlite_recovery.md) to back up a consistent database and verify a fresh fictional restore.
 
+## Release UI check
+
+`python docs/tools/release_ui_check.py <new-directory> --axe <axe.min.js>` builds new fictional databases, starts local servers and checks every role's screens and flows in a browser at desktop and phone widths, including axe-core accessibility rules. See [the 18 December results, screens and request paths](docs/data/ui_release_2026-12-18/README.md), and [design inputs for the final reports](docs/reports/design_inputs.md).
+
 ## Teammate verification
 
 Use [the fresh setup and short review checklist](docs/teammate_verification.md)

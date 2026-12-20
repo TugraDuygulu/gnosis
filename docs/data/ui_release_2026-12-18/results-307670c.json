@@ -1,0 +1,258 @@
+[
+ {
+  "check": "sign-in: axe and reflow clean at 1366/390/320",
+  "ok": true
+ },
+ {
+  "check": "a login with no academic role is told why, with no workspace",
+  "ok": true
+ },
+ {
+  "check": "no-role page: axe and reflow clean at 1366/390/320",
+  "ok": true
+ },
+ {
+  "check": "admin: lands on /",
+  "ok": true
+ },
+ {
+  "check": "admin: sidebar shows Overview, Students, Courses, Register student, Academic management",
+  "ok": true
+ },
+ {
+  "check": "admin: Tab reaches 'Skip to content' first and focus stays visible",
+  "ok": true
+ },
+ {
+  "check": "admin /: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "admin /overview/?framework=1: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "admin /courses/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "admin /students/1/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "admin /students/new/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "admin /manage/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "overview: PILOT331 reads 'No assessments' in the alert colour",
+  "ok": true
+ },
+ {
+  "check": "overview: the summary names the class without assessments",
+  "ok": true
+ },
+ {
+  "check": "overview: PILOT331 on its own never says 'Done' or 'All grades are in'",
+  "ok": true
+ },
+ {
+  "check": "overview: with every assessed class complete it still isn't 'All grades are in'",
+  "ok": true
+ },
+ {
+  "check": "coordinator: lands on /",
+  "ok": true
+ },
+ {
+  "check": "coordinator: sidebar shows Overview, Students, Courses, Register student, Academic management",
+  "ok": true
+ },
+ {
+  "check": "coordinator: Tab reaches 'Skip to content' first and focus stays visible",
+  "ok": true
+ },
+ {
+  "check": "coordinator /overview/?framework=1: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "coordinator /overview/?framework=1&offering=1: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "coordinator /students/1/frameworks/1/outcomes/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "coordinator /offerings/1/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "coordinator /offerings/1/report/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "coordinator /enrollments/1/grades/history/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "coordinator /manage/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "coordinator: the Students picker narrows to one class",
+  "ok": true
+ },
+ {
+  "check": "coordinator: a heat-map cell opens that student's PO row",
+  "ok": true
+ },
+ {
+  "check": "coordinator: the class report CSV downloads with a header row",
+  "ok": true
+ },
+ {
+  "check": "coordinator: Django Admin is not offered",
+  "ok": true
+ },
+ {
+  "check": "instructor: lands on /courses/",
+  "ok": true
+ },
+ {
+  "check": "instructor: sidebar shows My courses",
+  "ok": true
+ },
+ {
+  "check": "instructor: Tab reaches 'Skip to content' first and focus stays visible",
+  "ok": true
+ },
+ {
+  "check": "instructor /courses/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "instructor /offerings/1/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "instructor /offerings/1/grades/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "instructor /enrollments/1/grades/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "instructor /enrollments/1/outcomes/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "instructor /offerings/1/report/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "instructor /offerings/1/grades/import/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "instructor: Enter moves down the column",
+  "ok": true
+ },
+ {
+  "check": "instructor: the change is counted",
+  "ok": true
+ },
+ {
+  "check": "instructor: the save is confirmed",
+  "ok": true
+ },
+ {
+  "check": "instructor: grade history lists the change",
+  "ok": true
+ },
+ {
+  "check": "grade history after a save: axe and reflow clean at 1366/390/320",
+  "ok": true
+ },
+ {
+  "check": "import preview: axe and reflow clean at 1366/390/320",
+  "ok": true
+ },
+ {
+  "check": "instructor: the preview offers one confirm button",
+  "ok": true
+ },
+ {
+  "check": "instructor: the import returns to the grade book with a message",
+  "ok": true
+ },
+ {
+  "check": "instructor: a semicolon file is refused with 'Nothing was saved'",
+  "ok": true
+ },
+ {
+  "check": "import rejection: axe and reflow clean at 1366/390/320",
+  "ok": true
+ },
+ {
+  "check": "instructor: another instructor's grade book is refused",
+  "ok": true
+ },
+ {
+  "check": "student: lands on /students/1/",
+  "ok": true
+ },
+ {
+  "check": "student: sidebar shows My courses and outcomes",
+  "ok": true
+ },
+ {
+  "check": "student: Tab reaches 'Skip to content' first and focus stays visible",
+  "ok": true
+ },
+ {
+  "check": "student /students/1/frameworks/1/outcomes/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "student /enrollments/1/outcomes/: 200, one marked section, axe/reflow clean",
+  "ok": true
+ },
+ {
+  "check": "student: /students/2/frameworks/1/outcomes/ is refused",
+  "ok": true
+ },
+ {
+  "check": "student: /offerings/1/grades/ is refused",
+  "ok": true
+ },
+ {
+  "check": "student: /overview/?framework=1 is refused",
+  "ok": true
+ },
+ {
+  "check": "student refusal page: axe and reflow clean at 1366/390/320",
+  "ok": true
+ },
+ {
+  "check": "large class: page 1 shows Students 1–50 of 350 and a pager",
+  "ok": true
+ },
+ {
+  "check": "large class grade book: axe and reflow clean at 1366/390/320",
+  "ok": true
+ },
+ {
+  "check": "large class: 'IŞIL' finds only Işıl students",
+  "ok": true
+ },
+ {
+  "check": "no console errors apart from the deliberate refusals",
+  "ok": true
+ }
+]
