@@ -25,6 +25,8 @@ All data is fictional.
 python docs/tools/release_ui_check.py <new-directory> --axe <axe.min.js> [--channel msedge] [--django-python .venv/Scripts/python.exe]
 ```
 
+A relative `<new-directory>` is taken from where you run the command. The directory must not exist yet, and the tool refuses to migrate or seed a database file that already exists. Add `--prepare-only` to create the two databases and stop.
+
 The tool:
 - creates both databases in the new directory and gives the logins a random password that is never printed;
 - runs two local servers on the current checkout and runs the checks;
@@ -89,10 +91,10 @@ These come from fictional data on `307670c`, captured at 1366 px unless the name
 | Screen | What it shows |
 | --- | --- |
 | [Sign-in](screens/01-sign-in.png) | The single sign-in page for every role |
-| [Instructor: my courses](screens/02-instructor-my-courses.png) | Only the assigned class; the sidebar shows "My courses" alone |
-| [Grade book](screens/03-grade-book.png) | Students × assessments with compact inputs; "Not graded" is hatched and a recorded 0 is a value |
+| [Instructor: my courses](screens/02-instructor-my-courses.png) | The instructor's two assigned classes, PILOT311 and PILOT331. PILOT321, another instructor's class, isn't listed, and the sidebar shows "My courses" alone. |
+| [Grade book](screens/03-grade-book.png) | Students × assessments with compact inputs. An ungraded cell is hatched "Not graded". The recorded 0 appears in screens 04 and 05. |
 | [CSV import preview](screens/04-import-preview.png) | Current score beside the score in the file, "a real 0" kept apart from "Not graded", one confirm for the whole file |
-| [Grade history](screens/05-grade-history.png) | Each change with time (UTC), actor, previous and new score and source |
+| [Grade history](screens/05-grade-history.png) | Each change with time (UTC), actor, previous and new score and source. Here the import's 0 replaced an ungraded Project. |
 | [350 students, page 3](screens/06-large-class-page-3.png) | "Students 101–150 of 350" and "Save this page"; each save covers one page |
 | [Program overview](screens/07-program-overview.png) | PO averages, the student × PO heat map, and grading progress with PILOT331 "No assessments" |
 | [Class report](screens/08-class-report.png) | One class's averages and heat map, with CSV download and print |
@@ -100,6 +102,19 @@ These come from fictional data on `307670c`, captured at 1366 px unless the name
 | [Phone: grade book](screens/10-phone-grade-book.png) | The table scrolls inside its box; the page doesn't |
 | [Phone: course evidence](screens/11-phone-course-evidence.png) | Grades table, score flow (a named, keyboard-scrollable region) and LO/PO results |
 | [Phone: grading progress](screens/12-phone-grading-progress.png) | Done, 1 missing and No assessments side by side |
+
+### How the screens were made
+
+The 12 screens come from a fresh `seed_pilot` with PILOT331 added and nothing else changed. They were captured in order, 01 to 12. Screen 04's import confirmed two changes: Pilot Student A's Midterm became 61.25, and Pilot Student B's Project became a recorded 0. Screens 05–12 therefore show those values. In 07 and 12, PILOT311 reads **Done** (its only missing grade was that Project), PILOT321 reads **1 missing** (Pilot Student A's Lab) and PILOT331 reads **No assessments**.
+
+**To add PILOT331 by hand,** sign in as a coordinator on a disposable copy of the pilot:
+
+1. In **Academic management → Courses**, add `PILOT331`, "Pilot Seminar (no assessments yet)", 3 credits.
+2. In curriculum configuration (`/configuration/`), add a course curriculum for PILOT331, version 1.
+3. In **Academic management → Offerings**, add PILOT331 with that curriculum, the Fictional Pilot Instructor, the PILOT framework v1, 2026, Fall, section PILOT.
+4. Under **Students**, enroll Pilot Student A and Pilot Student B in PILOT331. Add no assessment.
+
+The release check tool builds the same class itself. Its `screens/admin-overview-1366.png` and `-390.png` show the mixed state on a fresh pilot, before the tool fills the missing grades: PILOT311 and PILOT321 each read **1 missing**, and PILOT331 reads **No assessments**. The admin then enters every missing grade as 0, so later screenshots show PILOT311 and PILOT321 as **Done**.
 
 ## Request paths: browser → Django → services/ORM → SQLite
 

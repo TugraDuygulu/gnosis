@@ -1,6 +1,11 @@
 """Release UI check (#55): every role's screens and flows on new fictional databases.
 
     python docs/tools/release_ui_check.py <new-directory> --axe <axe.min.js> [--channel msedge]
+    python docs/tools/release_ui_check.py <new-directory> --prepare-only
+
+A relative <new-directory> is taken from where you run the command. It must not exist yet, and
+the tool refuses to migrate or seed any database file that already exists. --prepare-only stops
+after creating the databases (their logins' password is not recoverable).
 
 Creates <new-directory> with two disposable SQLite databases: the fictional pilot (seed_pilot,
 one login per role, and PILOT331 with two students and no assessments) and #52's 350-student
@@ -48,8 +53,19 @@ def configure(path):
     django.setup()
 
 
+def own_path(path):
+    """Children run from the repository root, so a relative path would point into the checkout."""
+    if not path.is_absolute():
+        raise SystemExit(f"Refusing a relative database path: {path}")
+    return path
+
+
 def seed(kind, path):
     """Runs in a child process; the password arrives in the environment."""
+    try:
+        own_path(path).touch(mode=0o600, exist_ok=False)  # never migrate or seed an existing database
+    except FileExistsError:
+        raise SystemExit(f"Refusing an existing database: {path}") from None
     configure(path)
     from django.contrib.auth import get_user_model
     from django.contrib.auth.models import Group
@@ -97,7 +113,7 @@ def seed(kind, path):
 
 
 def serve(path, port):
-    configure(path)
+    configure(own_path(path).resolve(strict=True))
     from django.core.management import call_command
 
     call_command("runserver", f"127.0.0.1:{port}", use_reloader=False, verbosity=0)
@@ -367,26 +383,37 @@ FLOWS = {"admin": admin_flows, "coordinator": coordinator_flows, "instructor": i
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("directory", type=Path, help="a new directory for the databases and results")
-    parser.add_argument("--axe", type=Path, required=True, help="axe-core's axe.min.js")
+    parser.add_argument("--axe", type=Path, help="axe-core's axe.min.js (required unless --prepare-only)")
     parser.add_argument("--channel", default="msedge", help="Playwright browser channel (default msedge)")
     parser.add_argument("--django-python", default=sys.executable,
                         help="the project's Python for the databases and servers, if Playwright lives elsewhere")
+    parser.add_argument("--prepare-only", action="store_true",
+                        help="create the two databases and stop, without a browser or servers")
     args = parser.parse_args()
-    from playwright.sync_api import sync_playwright
+    if not args.prepare_only and args.axe is None:
+        parser.error("--axe is required")
 
-    axe = args.axe.read_text(encoding="utf-8")
-    args.directory.mkdir(mode=0o700)
-    screens = args.directory / "screens"
-    screens.mkdir()
+    # Anchor the directory to the caller before any child runs from the repository root.
+    directory = args.directory.resolve()
+    directory.mkdir(mode=0o700)  # a new directory only
+    databases = {kind: directory / f"{kind}.sqlite3" for kind in ("pilot", "large")}
     password = secrets.token_urlsafe(24)
     me = [args.django_python, str(Path(__file__).resolve())]
     env = {**os.environ, "PYTHONUTF8": "1"}
-    for kind in ("pilot", "large"):
-        subprocess.run([*me, "_seed", kind, str(args.directory / f"{kind}.sqlite3")], cwd=ROOT, check=True,
+    for kind, database in databases.items():
+        subprocess.run([*me, "_seed", kind, str(database)], cwd=ROOT, check=True,
                        env={**env, "RELEASE_UI_PASSWORD": password})
-    ports = {kind: free_port() for kind in ("pilot", "large")}
-    log = (args.directory / "servers.log").open("w", encoding="utf-8")
-    servers = [subprocess.Popen([*me, "_serve", str(args.directory / f"{kind}.sqlite3"), str(port)], cwd=ROOT, env=env,
+    if args.prepare_only:
+        print(f"Created {', '.join(str(database) for database in databases.values())}")
+        return
+    from playwright.sync_api import sync_playwright
+
+    axe = args.axe.read_text(encoding="utf-8")
+    screens = directory / "screens"
+    screens.mkdir()
+    ports = {kind: free_port() for kind in databases}
+    log = (directory / "servers.log").open("w", encoding="utf-8")
+    servers = [subprocess.Popen([*me, "_serve", str(databases[kind]), str(port)], cwd=ROOT, env=env,
                                 stdout=log, stderr=subprocess.STDOUT) for kind, port in ports.items()]
     try:
         for server, port in zip(servers, ports.values()):
@@ -404,7 +431,7 @@ def main():
             server.wait()
         log.close()
     failed = [r["check"] for r in run.results if not r["ok"]]
-    (args.directory / "results.json").write_text(json.dumps(run.results, indent=1, ensure_ascii=False), encoding="utf-8")
+    (directory / "results.json").write_text(json.dumps(run.results, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"{len(run.results) - len(failed)}/{len(run.results)} checks pass")
     sys.exit(1 if failed else 0)
 

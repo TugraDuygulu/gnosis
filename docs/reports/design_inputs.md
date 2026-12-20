@@ -58,7 +58,7 @@ Use a disposable database with `seed_pilot`. Create one login per role through *
    3. The preview counts changes and unchanged rows, and marks the 0 as "a real 0". **Import N grades**.
    4. Upload a semicolon-separated file. It is refused with "Nothing was saved" and a hint.
    - Screen: [preview](../data/ui_release_2026-12-18/screens/04-import-preview.png).
-3. **Coordinator reads the program, about 3 minutes.**
+3. **Coordinator reads the program, about 3 minutes.** Add PILOT331 first, as described in [How the screens were made](../data/ui_release_2026-12-18/README.md#how-the-screens-were-made).
    1. Sign in as a coordinator and open **Overview**: PO averages with n, the student × PO heat map, and grading progress.
    2. Show the three progress states: "Done", "1 missing" and "No assessments". A class with students and nothing to grade is not done.
    3. Pick **Taking PILOT311** in the Students picker, then click a heat-map cell. The student's PO row opens and shows which courses and LOs it comes from.
