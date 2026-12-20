@@ -1,0 +1,1732 @@
+{
+  "inventory": {
+    "pragmas": {
+      "page_size": 4096,
+      "page_count": 106,
+      "freelist_count": 0,
+      "journal_mode": "delete",
+      "foreign_keys": 1
+    },
+    "dbstat_available": true,
+    "dbstat_reader": {
+      "engine": "Python sqlite3",
+      "version": "3.53.0"
+    },
+    "dbstat_error": null,
+    "other_dbstat_objects": [
+      {
+        "name": "sqlite_schema",
+        "pages": 6,
+        "allocated_bytes": 24576,
+        "payload_bytes": 16994,
+        "unused_bytes": 7013
+      }
+    ],
+    "tables": [
+      {
+        "table": "auth_group",
+        "scope": "Django infrastructure",
+        "app_label": "auth",
+        "row_count": 1,
+        "column_count": 2,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "name"
+        ],
+        "logical_payload_bytes": 27,
+        "record_payload_bytes": 22,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 1,
+        "index_allocated_bytes": 4096,
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_auth_group_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "name"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "auth_group_permissions",
+        "scope": "Django infrastructure",
+        "app_label": "auth",
+        "row_count": 0,
+        "column_count": 3,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "group_id",
+          "permission_id"
+        ],
+        "logical_payload_bytes": 0,
+        "record_payload_bytes": 0,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 3,
+        "index_allocated_bytes": 12288,
+        "indexes": [
+          {
+            "name": "auth_group_permissions_permission_id_84c5c92e",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "permission_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "auth_group_permissions_group_id_b120cbf9",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "group_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "auth_group_permissions_group_id_permission_id_0cd325b0_uniq",
+            "unique": true,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "group_id",
+              "permission_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "auth_permission",
+        "scope": "Django infrastructure",
+        "app_label": "auth",
+        "row_count": 88,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "content_type_id",
+          "codename",
+          "name"
+        ],
+        "logical_payload_bytes": 4732,
+        "record_payload_bytes": 3848,
+        "table_pages": 3,
+        "table_allocated_bytes": 12288,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "auth_permission_content_type_id_2f476e4b",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "content_type_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "auth_permission_content_type_id_codename_01ab375a_uniq",
+            "unique": true,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "content_type_id",
+              "codename"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "auth_user",
+        "scope": "Django infrastructure",
+        "app_label": "auth",
+        "row_count": 4,
+        "column_count": 11,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "password",
+          "last_login",
+          "is_superuser",
+          "username",
+          "last_name",
+          "email",
+          "is_staff",
+          "is_active",
+          "date_joined",
+          "first_name"
+        ],
+        "logical_payload_bytes": 553,
+        "record_payload_bytes": 473,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 1,
+        "index_allocated_bytes": 4096,
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_auth_user_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "username"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "auth_user_groups",
+        "scope": "Django infrastructure",
+        "app_label": "auth",
+        "row_count": 1,
+        "column_count": 3,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "user_id",
+          "group_id"
+        ],
+        "logical_payload_bytes": 24,
+        "record_payload_bytes": 5,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 3,
+        "index_allocated_bytes": 12288,
+        "indexes": [
+          {
+            "name": "auth_user_groups_group_id_97559544",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "group_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "auth_user_groups_user_id_6a12ed8b",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "user_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "auth_user_groups_user_id_group_id_94350c0c_uniq",
+            "unique": true,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "user_id",
+              "group_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "auth_user_user_permissions",
+        "scope": "Django infrastructure",
+        "app_label": "auth",
+        "row_count": 0,
+        "column_count": 3,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "user_id",
+          "permission_id"
+        ],
+        "logical_payload_bytes": 0,
+        "record_payload_bytes": 0,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 3,
+        "index_allocated_bytes": 12288,
+        "indexes": [
+          {
+            "name": "auth_user_user_permissions_permission_id_1fbb5f2c",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "permission_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "auth_user_user_permissions_user_id_a95ead1b",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "user_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "auth_user_user_permissions_user_id_permission_id_14a6b632_uniq",
+            "unique": true,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "user_id",
+              "permission_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_assessment",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 2,
+        "column_count": 5,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "name",
+          "max_score",
+          "course_grade_weight",
+          "offering_id"
+        ],
+        "logical_payload_bytes": 78,
+        "record_payload_bytes": 30,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 1,
+        "index_allocated_bytes": 4096,
+        "indexes": [
+          {
+            "name": "core_assessment_offering_id_3e279ed1",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "offering_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_assessmentlomapping",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 4,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "weight",
+          "assessment_id",
+          "learning_outcome_id"
+        ],
+        "logical_payload_bytes": 128,
+        "record_payload_bytes": 28,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 3,
+        "index_allocated_bytes": 12288,
+        "indexes": [
+          {
+            "name": "core_assessmentlomapping_learning_outcome_id_7c0a66b7",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "learning_outcome_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "core_assessmentlomapping_assessment_id_d56c4af7",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "assessment_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_assessmentlomapping_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "assessment_id",
+              "learning_outcome_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_course",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 1,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "code",
+          "title",
+          "credits"
+        ],
+        "logical_payload_bytes": 53,
+        "record_payload_bytes": 43,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 1,
+        "index_allocated_bytes": 4096,
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_core_course_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "code"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_coursecurriculum",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 1,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "version_number",
+          "status",
+          "course_id"
+        ],
+        "logical_payload_bytes": 29,
+        "record_payload_bytes": 10,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "core_coursecurriculum_course_id_18a1867e",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "course_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_coursecurriculum_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "course_id",
+              "version_number"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_courseoffering",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 1,
+        "column_count": 9,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "year",
+          "term",
+          "section",
+          "status",
+          "course_id",
+          "curriculum_id",
+          "instructor_id",
+          "po_framework_id"
+        ],
+        "logical_payload_bytes": 61,
+        "record_payload_bytes": 25,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 5,
+        "index_allocated_bytes": 20480,
+        "indexes": [
+          {
+            "name": "core_courseoffering_po_framework_id_9729f169",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "po_framework_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "core_courseoffering_instructor_id_7a8603ff",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "instructor_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "core_courseoffering_curriculum_id_f20e5d4e",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "curriculum_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "core_courseoffering_course_id_17cf7317",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "course_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_courseoffering_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "course_id",
+              "year",
+              "term",
+              "section"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_coursepocontribution",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 2,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "weight",
+          "curriculum_id",
+          "program_outcome_id"
+        ],
+        "logical_payload_bytes": 64,
+        "record_payload_bytes": 14,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 3,
+        "index_allocated_bytes": 12288,
+        "indexes": [
+          {
+            "name": "core_coursepocontribution_program_outcome_id_67c6910c",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "program_outcome_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "core_coursepocontribution_curriculum_id_df1bff12",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "curriculum_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_coursepocontribution_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "curriculum_id",
+              "program_outcome_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_enrollment",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 350,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "status",
+          "offering_id",
+          "student_id"
+        ],
+        "logical_payload_bytes": 10500,
+        "record_payload_bytes": 4422,
+        "table_pages": 3,
+        "table_allocated_bytes": 12288,
+        "index_pages": 3,
+        "index_allocated_bytes": 12288,
+        "indexes": [
+          {
+            "name": "core_enrollment_student_id_e42e49b3",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "student_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "core_enrollment_offering_id_3bc3e4fc",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "offering_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_enrollment_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "student_id",
+              "offering_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_grade",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 595,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "score",
+          "assessment_id",
+          "enrollment_id"
+        ],
+        "logical_payload_bytes": 18200,
+        "record_payload_bytes": 5250,
+        "table_pages": 3,
+        "table_allocated_bytes": 12288,
+        "index_pages": 9,
+        "index_allocated_bytes": 36864,
+        "indexes": [
+          {
+            "name": "core_grade_enrollment_id_022947b3",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "enrollment_id"
+            ],
+            "pages": 3,
+            "allocated_bytes": 12288
+          },
+          {
+            "name": "core_grade_assessment_id_aa4db391",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "assessment_id"
+            ],
+            "pages": 3,
+            "allocated_bytes": 12288
+          },
+          {
+            "name": "sqlite_autoindex_core_grade_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "enrollment_id",
+              "assessment_id"
+            ],
+            "pages": 3,
+            "allocated_bytes": 12288
+          }
+        ]
+      },
+      {
+        "table": "core_gradeimportreceipt",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 0,
+        "column_count": 2,
+        "hidden_columns": [],
+        "columns": [
+          "nonce",
+          "confirmed_at"
+        ],
+        "logical_payload_bytes": 0,
+        "record_payload_bytes": 0,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 1,
+        "index_allocated_bytes": 4096,
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_core_gradeimportreceipt_1",
+            "unique": true,
+            "origin": "pk",
+            "partial": false,
+            "columns": [
+              "nonce"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_instructor",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 1,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "full_name",
+          "email",
+          "user_id"
+        ],
+        "logical_payload_bytes": 79,
+        "record_payload_bytes": 69,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_core_instructor_2",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "user_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_instructor_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "email"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_learningoutcome",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 2,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "code",
+          "description",
+          "curriculum_id"
+        ],
+        "logical_payload_bytes": 105,
+        "record_payload_bytes": 83,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "core_learningoutcome_curriculum_id_856a4c62",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "curriculum_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_learningoutcome_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "curriculum_id",
+              "code"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_lopomapping",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 3,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "strength",
+          "learning_outcome_id",
+          "program_outcome_id"
+        ],
+        "logical_payload_bytes": 96,
+        "record_payload_bytes": 22,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 3,
+        "index_allocated_bytes": 12288,
+        "indexes": [
+          {
+            "name": "core_lopomapping_program_outcome_id_757c9376",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "program_outcome_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "core_lopomapping_learning_outcome_id_40bbe6c3",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "learning_outcome_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_lopomapping_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "learning_outcome_id",
+              "program_outcome_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_poframework",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 1,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "version_number",
+          "status",
+          "program_id"
+        ],
+        "logical_payload_bytes": 29,
+        "record_payload_bytes": 10,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "core_poframework_program_id_867444d4",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "program_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_poframework_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "program_id",
+              "version_number"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_program",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 1,
+        "column_count": 3,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "code",
+          "name"
+        ],
+        "logical_payload_bytes": 43,
+        "record_payload_bytes": 39,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 1,
+        "index_allocated_bytes": 4096,
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_core_program_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "code"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_programoutcome",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 11,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "code",
+          "description",
+          "framework_id"
+        ],
+        "logical_payload_bytes": 2335,
+        "record_payload_bytes": 2225,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "core_programoutcome_framework_id_e5357323",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "framework_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_programoutcome_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "framework_id",
+              "code"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "core_student",
+        "scope": "application",
+        "app_label": "core",
+        "row_count": 350,
+        "column_count": 5,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "student_number",
+          "full_name",
+          "program_id",
+          "user_id"
+        ],
+        "logical_payload_bytes": 14479,
+        "record_payload_bytes": 10972,
+        "table_pages": 5,
+        "table_allocated_bytes": 20480,
+        "index_pages": 5,
+        "index_allocated_bytes": 20480,
+        "indexes": [
+          {
+            "name": "core_student_program_id_4836c078",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "program_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_student_2",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "user_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_core_student_1",
+            "unique": true,
+            "origin": "u",
+            "partial": false,
+            "columns": [
+              "student_number"
+            ],
+            "pages": 3,
+            "allocated_bytes": 12288
+          }
+        ]
+      },
+      {
+        "table": "django_admin_log",
+        "scope": "Django infrastructure",
+        "app_label": "admin",
+        "row_count": 0,
+        "column_count": 8,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "object_id",
+          "object_repr",
+          "action_flag",
+          "change_message",
+          "content_type_id",
+          "user_id",
+          "action_time"
+        ],
+        "logical_payload_bytes": 0,
+        "record_payload_bytes": 0,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "django_admin_log_user_id_c564eba6",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "user_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "django_admin_log_content_type_id_c4bce8eb",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "content_type_id"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "django_content_type",
+        "scope": "Django infrastructure",
+        "app_label": "contenttypes",
+        "row_count": 22,
+        "column_count": 3,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "app_label",
+          "model"
+        ],
+        "logical_payload_bytes": 515,
+        "record_payload_bytes": 427,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 1,
+        "index_allocated_bytes": 4096,
+        "indexes": [
+          {
+            "name": "django_content_type_app_label_model_76bd3d3b_uniq",
+            "unique": true,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "app_label",
+              "model"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "django_migrations",
+        "scope": "Django infrastructure",
+        "app_label": null,
+        "row_count": 29,
+        "column_count": 4,
+        "hidden_columns": [],
+        "columns": [
+          "id",
+          "app",
+          "name",
+          "applied"
+        ],
+        "logical_payload_bytes": 1978,
+        "record_payload_bytes": 1891,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 0,
+        "index_allocated_bytes": 0,
+        "indexes": []
+      },
+      {
+        "table": "django_session",
+        "scope": "Django infrastructure",
+        "app_label": "sessions",
+        "row_count": 4,
+        "column_count": 3,
+        "hidden_columns": [],
+        "columns": [
+          "session_key",
+          "session_data",
+          "expire_date"
+        ],
+        "logical_payload_bytes": 1138,
+        "record_payload_bytes": 1158,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 2,
+        "index_allocated_bytes": 8192,
+        "indexes": [
+          {
+            "name": "django_session_expire_date_a5c62663",
+            "unique": false,
+            "origin": "c",
+            "partial": false,
+            "columns": [
+              "expire_date"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          },
+          {
+            "name": "sqlite_autoindex_django_session_1",
+            "unique": true,
+            "origin": "pk",
+            "partial": false,
+            "columns": [
+              "session_key"
+            ],
+            "pages": 1,
+            "allocated_bytes": 4096
+          }
+        ]
+      },
+      {
+        "table": "sqlite_sequence",
+        "scope": "SQLite internal",
+        "app_label": null,
+        "row_count": 22,
+        "column_count": 2,
+        "hidden_columns": [],
+        "columns": [
+          "name",
+          "seq"
+        ],
+        "logical_payload_bytes": 528,
+        "record_payload_bytes": 434,
+        "table_pages": 1,
+        "table_allocated_bytes": 4096,
+        "index_pages": 0,
+        "index_allocated_bytes": 0,
+        "indexes": []
+      }
+    ]
+  },
+  "pending_migrations": 0,
+  "autocommit": true,
+  "atomic_requests": false,
+  "has_select_for_update": false,
+  "read_uncommitted": 0,
+  "synchronous": 2,
+  "busy_timeout": 5000,
+  "foreign_keys": 1,
+  "journal_mode": "delete",
+  "integrity_check": "ok",
+  "foreign_key_violations": 0,
+  "migrations": [
+    [
+      "admin",
+      "0001_initial"
+    ],
+    [
+      "admin",
+      "0002_logentry_remove_auto_add"
+    ],
+    [
+      "admin",
+      "0003_logentry_add_action_flag_choices"
+    ],
+    [
+      "auth",
+      "0001_initial"
+    ],
+    [
+      "auth",
+      "0002_alter_permission_name_max_length"
+    ],
+    [
+      "auth",
+      "0003_alter_user_email_max_length"
+    ],
+    [
+      "auth",
+      "0004_alter_user_username_opts"
+    ],
+    [
+      "auth",
+      "0005_alter_user_last_login_null"
+    ],
+    [
+      "auth",
+      "0006_require_contenttypes_0002"
+    ],
+    [
+      "auth",
+      "0007_alter_validators_add_error_messages"
+    ],
+    [
+      "auth",
+      "0008_alter_user_username_max_length"
+    ],
+    [
+      "auth",
+      "0009_alter_user_last_name_max_length"
+    ],
+    [
+      "auth",
+      "0010_alter_group_name_max_length"
+    ],
+    [
+      "auth",
+      "0011_update_proxy_permissions"
+    ],
+    [
+      "auth",
+      "0012_alter_user_first_name_max_length"
+    ],
+    [
+      "contenttypes",
+      "0001_initial"
+    ],
+    [
+      "contenttypes",
+      "0002_remove_content_type_name"
+    ],
+    [
+      "core",
+      "0001_initial"
+    ],
+    [
+      "core",
+      "0002_student_coursecurriculum"
+    ],
+    [
+      "core",
+      "0003_courseoffering_enrollment_and_more"
+    ],
+    [
+      "core",
+      "0004_assessment_grade_learningoutcome"
+    ],
+    [
+      "core",
+      "0005_assessmentlomapping"
+    ],
+    [
+      "core",
+      "0006_poframework_programoutcome_lopomapping_and_more"
+    ],
+    [
+      "core",
+      "0007_courseoffering_po_framework"
+    ],
+    [
+      "core",
+      "0008_coursepocontribution"
+    ],
+    [
+      "core",
+      "0009_assessment_positive_assessment_max_score"
+    ],
+    [
+      "core",
+      "0010_academic_accounts"
+    ],
+    [
+      "core",
+      "0011_grade_import_receipt"
+    ],
+    [
+      "sessions",
+      "0001_initial"
+    ]
+  ],
+  "grades_rows_scored_zero": [
+    595,
+    490,
+    70
+  ],
+  "relationships": [
+    [
+      "auth_group_permissions",
+      "permission_id",
+      "auth_permission",
+      "id"
+    ],
+    [
+      "auth_group_permissions",
+      "group_id",
+      "auth_group",
+      "id"
+    ],
+    [
+      "auth_permission",
+      "content_type_id",
+      "django_content_type",
+      "id"
+    ],
+    [
+      "auth_user_groups",
+      "group_id",
+      "auth_group",
+      "id"
+    ],
+    [
+      "auth_user_groups",
+      "user_id",
+      "auth_user",
+      "id"
+    ],
+    [
+      "auth_user_user_permissions",
+      "permission_id",
+      "auth_permission",
+      "id"
+    ],
+    [
+      "auth_user_user_permissions",
+      "user_id",
+      "auth_user",
+      "id"
+    ],
+    [
+      "core_assessment",
+      "offering_id",
+      "core_courseoffering",
+      "id"
+    ],
+    [
+      "core_assessmentlomapping",
+      "learning_outcome_id",
+      "core_learningoutcome",
+      "id"
+    ],
+    [
+      "core_assessmentlomapping",
+      "assessment_id",
+      "core_assessment",
+      "id"
+    ],
+    [
+      "core_coursecurriculum",
+      "course_id",
+      "core_course",
+      "id"
+    ],
+    [
+      "core_courseoffering",
+      "po_framework_id",
+      "core_poframework",
+      "id"
+    ],
+    [
+      "core_courseoffering",
+      "instructor_id",
+      "core_instructor",
+      "id"
+    ],
+    [
+      "core_courseoffering",
+      "curriculum_id",
+      "core_coursecurriculum",
+      "id"
+    ],
+    [
+      "core_courseoffering",
+      "course_id",
+      "core_course",
+      "id"
+    ],
+    [
+      "core_coursepocontribution",
+      "program_outcome_id",
+      "core_programoutcome",
+      "id"
+    ],
+    [
+      "core_coursepocontribution",
+      "curriculum_id",
+      "core_coursecurriculum",
+      "id"
+    ],
+    [
+      "core_enrollment",
+      "student_id",
+      "core_student",
+      "id"
+    ],
+    [
+      "core_enrollment",
+      "offering_id",
+      "core_courseoffering",
+      "id"
+    ],
+    [
+      "core_grade",
+      "enrollment_id",
+      "core_enrollment",
+      "id"
+    ],
+    [
+      "core_grade",
+      "assessment_id",
+      "core_assessment",
+      "id"
+    ],
+    [
+      "core_instructor",
+      "user_id",
+      "auth_user",
+      "id"
+    ],
+    [
+      "core_learningoutcome",
+      "curriculum_id",
+      "core_coursecurriculum",
+      "id"
+    ],
+    [
+      "core_lopomapping",
+      "program_outcome_id",
+      "core_programoutcome",
+      "id"
+    ],
+    [
+      "core_lopomapping",
+      "learning_outcome_id",
+      "core_learningoutcome",
+      "id"
+    ],
+    [
+      "core_poframework",
+      "program_id",
+      "core_program",
+      "id"
+    ],
+    [
+      "core_programoutcome",
+      "framework_id",
+      "core_poframework",
+      "id"
+    ],
+    [
+      "core_student",
+      "user_id",
+      "auth_user",
+      "id"
+    ],
+    [
+      "core_student",
+      "program_id",
+      "core_program",
+      "id"
+    ],
+    [
+      "django_admin_log",
+      "user_id",
+      "auth_user",
+      "id"
+    ],
+    [
+      "django_admin_log",
+      "content_type_id",
+      "django_content_type",
+      "id"
+    ]
+  ],
+  "views": [],
+  "plans": {
+    "SELECT score FROM core_grade WHERE enrollment_id=%s AND assessment_id=%s": [
+      "SEARCH core_grade USING INDEX sqlite_autoindex_core_grade_1 (enrollment_id=? AND assessment_id=?)"
+    ],
+    "SELECT id FROM core_enrollment WHERE offering_id=%s": [
+      "SEARCH core_enrollment USING COVERING INDEX core_enrollment_offering_id_3bc3e4fc (offering_id=?)"
+    ],
+    "SELECT id FROM core_student WHERE student_number=%s": [
+      "SEARCH core_student USING COVERING INDEX sqlite_autoindex_core_student_1 (student_number=?)"
+    ],
+    "SELECT id FROM core_student WHERE instr(tr_fold(full_name),tr_fold(%s)) > 0": [
+      "SCAN core_student"
+    ]
+  },
+  "outcome_controls": [
+    [
+      "PERF0001",
+      "PO1",
+      "unmeasured",
+      "None",
+      "0"
+    ],
+    [
+      "PERF0001",
+      "PO2",
+      "full",
+      "36.34285714285714285714285712",
+      "100"
+    ],
+    [
+      "PERF0001",
+      "PO3",
+      "full",
+      "51.42857142857142857142857144",
+      "100"
+    ],
+    [
+      "PERF0004",
+      "PO1",
+      "unmeasured",
+      "None",
+      "0"
+    ],
+    [
+      "PERF0004",
+      "PO2",
+      "none",
+      "None",
+      "0"
+    ],
+    [
+      "PERF0004",
+      "PO3",
+      "none",
+      "None",
+      "0"
+    ],
+    [
+      "PERF0002",
+      "PO1",
+      "unmeasured",
+      "None",
+      "0"
+    ],
+    [
+      "PERF0002",
+      "PO2",
+      "some",
+      "43.99999999999999999999999998",
+      "49.52380952380952380952380952"
+    ],
+    [
+      "PERF0002",
+      "PO3",
+      "some",
+      "44.00000000000000000000000000",
+      "28.57142857142857142857142856"
+    ]
+  ],
+  "summaries": [
+    [
+      "PO1",
+      "None",
+      0,
+      350,
+      {
+        "full": 0,
+        "some": 0,
+        "none": 0,
+        "unmeasured": 350,
+        "error": 0
+      }
+    ],
+    [
+      "PO2",
+      "58.76615646258503401360544232",
+      280,
+      70,
+      {
+        "full": 210,
+        "some": 70,
+        "none": 70,
+        "unmeasured": 0,
+        "error": 0
+      }
+    ],
+    [
+      "PO3",
+      "58.69132653061224489795918364",
+      280,
+      70,
+      {
+        "full": 210,
+        "some": 70,
+        "none": 70,
+        "unmeasured": 0,
+        "error": 0
+      }
+    ]
+  ],
+  "overview": [
+    {
+      "state": "zero_assessments",
+      "status": 200,
+      "done": false,
+      "all_in": false,
+      "one_missing": false
+    },
+    {
+      "state": "missing",
+      "status": 200,
+      "done": false,
+      "all_in": false,
+      "one_missing": true
+    },
+    {
+      "state": "recorded_zero",
+      "status": 200,
+      "done": true,
+      "all_in": true,
+      "one_missing": false
+    }
+  ],
+  "contention": [
+    {
+      "journal": "delete",
+      "timeout_ms": 200,
+      "blocked_ms": 221.41,
+      "before_commit": 80,
+      "competing_writer": "SQLITE_BUSY",
+      "after_commit": 75
+    },
+    {
+      "journal": "wal",
+      "timeout_ms": 200,
+      "blocked_ms": 215.25,
+      "before_commit": 80,
+      "competing_writer": "SQLITE_BUSY",
+      "after_commit": 75
+    }
+  ]
+}
