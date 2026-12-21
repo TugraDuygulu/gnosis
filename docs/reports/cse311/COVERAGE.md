@@ -1,6 +1,6 @@
 # CSE311 first-draft coverage and evidence
 
-**Draft date:** 20 December 2026. **Owner:** Tuğra. **Issue:** [#88](https://github.com/TugraDuygulu/gnosis/issues/88). [Rendered first draft](preview.pdf) · [editable report](report.html) · [canonical 96-item matrix](../academic-requirements.md).
+**Draft date:** 20 December 2026; final-report proof 01 on 21 December 2026 under [#60](https://github.com/TugraDuygulu/gnosis/issues/60). **Owner:** Tuğra. **Issue:** [#88](https://github.com/TugraDuygulu/gnosis/issues/88). [Rendered first draft](preview.pdf) · [editable report](report.html) · [canonical 96-item matrix](../academic-requirements.md).
 
 The six-section format follows the official *CSE 311 – Report Format*, physical pp. 1–2. The shared *Team Project Guidelines*, pp. 15–17, give the final presentation/print rules. The *Team Project Brief*, especially pp. 2–22, supplies the product and worked-example context. The supplied *Getting Real* textbook is the authority for the numbered chapter titles. The published 12 November combined checkpoint report supplies the dated initial backlog and attribution narrative; its presentation and length rules were checkpoint-specific. No original artifacts were edited or republished here.
 
@@ -34,7 +34,7 @@ pdfinfo "$work/proof.pdf"
 pdftoppm -png -r 90 "$work/proof.pdf" "$work/page"
 ```
 
-**Before final printing under #60.** Record actual Sprint 5 and 6 outcomes, refresh the figures at the agreed delivery cutoff, confirm chapter interpretations and credits, and proof the final paper copy. The technical result in #35 is separate from its review record.
+**Before final printing under #60.** Record actual Sprint 5 and 6 outcomes, refresh the figures at the agreed delivery cutoff, confirm chapter interpretations and credits, and proof the final paper copy. The technical result in #35 is separate from its review record. **Proof 01 (21 Dec, branch `docs/60-final-cse311-report`):** Sprints 4 and 5 are recorded as closed from [#35 review/retrospective](https://github.com/TugraDuygulu/gnosis/issues/35#issuecomment-7906154722), [#36 delivery](https://github.com/TugraDuygulu/gnosis/issues/36#issuecomment-7893106369), [#36 review](https://github.com/TugraDuygulu/gnosis/issues/36#issuecomment-7893862387) and [#36 retrospective](https://github.com/TugraDuygulu/gnosis/issues/36#issuecomment-7893863313). Figures stay at the 20 December snapshot until the final cutoff.
 
 ## Traceability readback
 
@@ -132,8 +132,8 @@ Each canonical ID appears once below. Draft assembly moved from #56/#57 to #88/#
 | A04 | Attribute actual completed work to each person | F311 1 · G 14, 17 | 2 | **Draft covered.** All four members confirmed their respective contributions. See the dated revision references above. |
 | A05 | Explain how difficulty was estimated | F311 1 · G 14, 17 | 3 | **Covered.** [#32](https://github.com/TugraDuygulu/gnosis/issues/32), [#33](https://github.com/TugraDuygulu/gnosis/issues/33), [#34](https://github.com/TugraDuygulu/gnosis/issues/34), [#35](https://github.com/TugraDuygulu/gnosis/issues/35), [#36](https://github.com/TugraDuygulu/gnosis/issues/36) · methods, exceptions and uncertainty. |
 | A06 | State sprint duration | F311 1 · G 14, 17 | 3 | **Covered.** [#27](https://github.com/TugraDuygulu/gnosis/issues/27) · one-week iterations and exact windows. |
-| A07 | State how many sprints were completed | F311 1 · G 14, 17 | 3 | **To date.** Four delivered increments, three closed controls, #35 meeting record outstanding. #36 awaits acceptance. #37 is scheduled. |
-| A08 | State velocity and the basis of the measure | F311 1 · G 14, 17 | 3 | **To date.** Sprint 1 retrospective 16 is excluded. Sprints 2–4 yielded 16, 21 and 34, mean 23.7. Sprint 5 has 26 accepted points at this cutoff. Final velocity and carryover await closeout. |
+| A07 | State how many sprints were completed | F311 1 · G 14, 17 | 3 | **To date.** Five delivered increments with closed controls #32–#36 ([#35 record](https://github.com/TugraDuygulu/gnosis/issues/35#issuecomment-7906154722), [#36 review](https://github.com/TugraDuygulu/gnosis/issues/36#issuecomment-7893862387)). #37 is in progress. |
+| A08 | State velocity and the basis of the measure | F311 1 · G 14, 17 | 3 | **Covered through Sprint 5.** Sprint 1 retrospective 16 is excluded. Sprints 2–5 yielded 16, 21, 34 and 42 with zero carryover, mean 28.25 ([#36 delivery](https://github.com/TugraDuygulu/gnosis/issues/36#issuecomment-7893106369)). Sprint 6 is added at closeout. |
 | A09 | Include Tuğra Duygulu’s individual GitHub contribution chart | F311 1–2 · G 17 | 4 | **Snapshot.** [20 December weekly counts](github-activity.csv) · Fig. 1, TugraDuygulu, 52 commits. |
 | A10 | Include Omar Vali’s individual GitHub contribution chart | F311 1–2 · G 17 | 4 | **Snapshot.** [20 December weekly counts](github-activity.csv) · Fig. 2, OmerV7, 56 commits. |
 | A11 | Include Emir Becerik’s individual GitHub contribution chart | F311 1–2 · G 17 | 5 | **Snapshot.** [20 December weekly counts](github-activity.csv) · Fig. 3, emirbecerik, 26 commits. |
