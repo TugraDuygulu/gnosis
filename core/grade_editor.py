@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from decimal import Decimal
 
 from django import forms
@@ -15,7 +16,8 @@ from core.models import Assessment, CourseOffering, Enrollment, Grade
 from core.grade_history import grade_state, history_entries, record_grade_change
 
 
-SALT = "gnosis.enrollment-grade-editor.v1"
+# Require a fresh form after replacing the ambiguous numeric controls.
+SALT = "gnosis.enrollment-grade-editor.v2"
 STALE_MESSAGE = (
     "Grades or course settings changed since you opened this page. "
     "Nothing was saved. Reload grades and review the latest values."
@@ -53,6 +55,22 @@ def snapshot(enrollment, *, lock=False):
     return assessments, grades, revision
 
 
+class GradeScoreField(forms.DecimalField):
+    # Number inputs can send an unfinished "7e" as an empty string. Only an
+    # explicitly empty text input should request clearing a recorded grade.
+    widget = forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"})
+    default_error_messages = {"invalid": "Enter a complete number like 42.5 or 42,5."}
+
+    def to_python(self, value):
+        if isinstance(value, str) and value:
+            # Retain the decimal comma and complete numeric forms accepted by
+            # the old control. Decimal alone would also accept "7." and "1_0".
+            value = value.strip().replace(",", ".")
+            if not re.fullmatch(r"[+-]?(?:[0-9]*\.)?[0-9]+(?:[eE][+-]?[0-9]+)?", value):
+                raise ValidationError(self.error_messages["invalid"], code="invalid")
+        return super().to_python(value)
+
+
 class EnrollmentGradeForm(forms.Form):
     revision = forms.CharField(widget=forms.HiddenInput)
 
@@ -60,7 +78,7 @@ class EnrollmentGradeForm(forms.Form):
         super().__init__(*args, **kwargs)
         for assessment in assessments:
             grade = grades.get(assessment.pk)
-            self.fields[f"score_{assessment.pk}"] = forms.DecimalField(
+            field = GradeScoreField(
                 label=assessment.name,
                 required=False,
                 min_value=Decimal("0"),
@@ -69,13 +87,14 @@ class EnrollmentGradeForm(forms.Form):
                 decimal_places=2,
                 initial=grade.score if grade else None,
                 help_text=f"Out of {assessment.max_score}. Leave blank if ungraded.",
-                widget=forms.NumberInput(attrs={
-                    "step": "0.01", "inputmode": "decimal", "placeholder": "Not graded",
-                    "data-max": str(assessment.max_score),
-                    # The stored score: entries shown again after a failed save still count as unsaved.
-                    "data-initial": "" if grade is None or grade.score is None else str(grade.score),
-                }),
             )
+            field.widget.attrs.update({
+                "placeholder": "Not graded",
+                "data-max": str(assessment.max_score),
+                # Entries shown again after a failed save still count as unsaved.
+                "data-initial": "" if grade is None or grade.score is None else str(grade.score),
+            })
+            self.fields[f"score_{assessment.pk}"] = field
 
     def clean(self):
         cleaned = super().clean()

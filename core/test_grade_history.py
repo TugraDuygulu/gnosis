@@ -42,6 +42,11 @@ class GradeHistoryTests(TestCase):
         form = self.client.get(url).context["adminform"].form
         return {"revision": form["revision"].value(), "score": score, "_save": "Save"}
 
+    def bulk_delete_payload(self, ids):
+        data = {"action": "delete_selected", "_selected_action": ids}
+        page = self.client.post(reverse("admin:core_grade_changelist"), data)
+        return {**data, "post": "yes", "delete_revision": page.context["delete_revision"]}
+
     def rows(self):
         return [history_row(entry) for entry in history_entries(self.enrollment.pk)]
 
@@ -120,7 +125,10 @@ class GradeHistoryTests(TestCase):
     def test_admin_create_change_clear_noop_and_single_delete(self):
         self.client.force_login(self.admin)
         Grade.objects.filter(enrollment=self.enrollment, assessment=self.lab).delete()
-        response = self.client.post(reverse("admin:core_grade_add"), {
+        add_url = reverse("admin:core_grade_add")
+        form = self.client.get(add_url).context["adminform"].form
+        response = self.client.post(add_url, {
+            "choice_revision": form["choice_revision"].value(),
             "enrollment": self.enrollment.pk, "assessment": self.lab.pk, "score": "0", "_save": "Save",
         })
         self.assertEqual(response.status_code, 302)
@@ -130,7 +138,9 @@ class GradeHistoryTests(TestCase):
             self.assertEqual(self.client.post(url, self.admin_payload(url, score)).status_code, 302)
         self.client.post(url, self.admin_payload(url, ""))
         self.assertEqual(LogEntry.objects.count(), 3)
-        self.assertEqual(self.client.post(reverse("admin:core_grade_delete", args=[grade.pk]), {"post": "yes"}).status_code, 302)
+        url = reverse("admin:core_grade_delete", args=[grade.pk])
+        revision = self.client.get(url).context["delete_revision"]
+        self.assertEqual(self.client.post(url, {"post": "yes", "delete_revision": revision}).status_code, 302)
         self.assertFalse(Grade.objects.filter(pk=grade.pk).exists())
         self.assertEqual(len(self.rows()), 4)
         self.assertEqual(self.rows()[0]["operation"], "delete")
@@ -141,9 +151,8 @@ class GradeHistoryTests(TestCase):
         self.client.force_login(self.admin)
         grades = Grade.objects.filter(enrollment=self.enrollment)
         count = grades.count()
-        self.assertEqual(self.client.post(reverse("admin:core_grade_changelist"), {
-            "action": "delete_selected", "_selected_action": list(grades.values_list("pk", flat=True)), "post": "yes",
-        }).status_code, 302)
+        data = self.bulk_delete_payload(list(grades.values_list("pk", flat=True)))
+        self.assertEqual(self.client.post(reverse("admin:core_grade_changelist"), data).status_code, 302)
         self.assertFalse(grades.exists())
         self.assertEqual(len(self.rows()), count)
         other = Enrollment.objects.exclude(pk=self.enrollment.pk).first()
@@ -159,9 +168,7 @@ class GradeHistoryTests(TestCase):
                 self.client.post(url, self.admin_payload(url, "25"))
         with patch("core.admin.record_grade_change", side_effect=RuntimeError("History unavailable")):
             with self.assertRaises(RuntimeError):
-                self.client.post(reverse("admin:core_grade_changelist"), {
-                    "action": "delete_selected", "_selected_action": [grade.pk], "post": "yes",
-                })
+                self.client.post(reverse("admin:core_grade_changelist"), self.bulk_delete_payload([grade.pk]))
         grade.refresh_from_db()
         self.assertEqual(grade.score, Decimal("0"))
         self.assertEqual(LogEntry.objects.count(), 0)
