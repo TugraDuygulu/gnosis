@@ -115,7 +115,7 @@ Neutrals are cool greys derived from the navy. Hatching (`repeating-linear-gradi
 
 ## Typography
 
-Source Serif 4 (headings and big figures) and Source Sans 3 (everything else) are one Adobe family designed together, so the academic serif headings sit naturally on a highly legible sans. Numbers use Source Sans 3 tabular figures so percentages align in tables. Loaded from Google Fonts in `core/templates/core/base.html`; self-host the woff2 files under `core/static/core/fonts/` if the demo network is unreliable.
+Source Serif 4 (headings and big figures) and Source Sans 3 (everything else) are one Adobe family designed together, so the academic serif headings sit naturally on a highly legible sans. Numbers use Source Sans 3 tabular figures so percentages align in tables. The workspace, login and error pages use local WOFF2 files in `core/static/core/fonts/` so a stalled internet connection cannot hold up the demo. Keep both SIL OFL notices with the fonts.
 Scale: page title 32px serif, panel heading 19px serif, body 16px, table and secondary text 13.5-15px, labels 13px bold.
 
 ## Layout
