@@ -1,21 +1,25 @@
 {% load gnosis_ui %}<section class="panel flow">
     <div class="panel-head">
         <h2>How the scores flow</h2>
-        <span class="hint">Grades feed learning outcomes, which feed program outcomes. A percentage on a line is that grade’s share of its LO; n/5 is the LO’s strength toward the PO.</span>
+        <span class="hint">Read left to right. A percentage gives the share of a learning outcome. Strength toward a program outcome is rated out of 5. Dashed lines start at ungraded items.</span>
     </div>
+    <p class="pan-hint screen-only">Scroll across to follow the connections →</p>
     <div class="flow-scroll" tabindex="0" role="region" aria-label="Score flow diagram">
         <svg viewBox="0 0 {{ flow.width }} {{ flow.height }}" width="{{ flow.width }}" role="img" aria-labelledby="flow-title flow-desc">
             <title id="flow-title">Score flow for {{ enrollment.student.full_name }} in {{ enrollment.offering.course.code }}</title>
             <desc id="flow-desc">{% for node in flow.nodes %}{{ node.title }}: {{ node.value }}. {% endfor %}</desc>
             <defs>
+                <marker id="flow-tip" orient="auto" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="8" refX="7" refY="4">
+                    <path d="M0,0 L7,4 L0,8 Z" fill="var(--navy)"/>
+                </marker>
                 <pattern id="flow-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                     <rect width="6" height="6" class="hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="hatch-line"/>
                 </pattern>
             </defs>
             {% for column in flow.columns %}<text class="col-head" x="{{ column.x }}" y="14">{{ column.label }}</text>{% endfor %}
-            {% for edge in flow.edges %}<path class="edge{% if edge.missing %} missing{% endif %}" d="{{ edge.d }}"/>{% endfor %}
+            {% for edge in flow.edges %}<path class="edge-clearance" d="{{ edge.d }}" aria-hidden="true"/><path class="edge{% if edge.missing %} missing{% endif %}" d="{{ edge.d }}" marker-end="url(#flow-tip)"/>{% endfor %}
             {% for edge in flow.edges %}
-                <g class="edge-label">
+                <g class="edge-label{% if edge.missing %} awaiting{% endif %}">
                     <rect x="{{ edge.lx|floatformat:1 }}" y="{{ edge.ly|floatformat:1 }}" width="{{ edge.lw }}" height="20" rx="10" transform="translate(-{% widthratio edge.lw 2 1 %} -10)"/>
                     <text x="{{ edge.lx|floatformat:1 }}" y="{{ edge.ly|floatformat:1 }}" dy="4">{{ edge.label }}</text>
                 </g>
@@ -23,11 +27,38 @@
             {% for node in flow.nodes %}
                 <g class="node{% if node.missing %} missing{% endif %}">
                     <title>{{ node.hint }}</title>
-                    <rect x="{{ node.x }}" y="{{ node.y|floatformat:1 }}" width="{{ node.w }}" height="{{ node.h }}" rx="10"/>
-                    <text class="node-title" x="{{ node.x|add:16 }}" y="{{ node.y|floatformat:1 }}" dy="23">{{ node.title }}</text>
-                    <text class="node-value" x="{{ node.x|add:16 }}" y="{{ node.y|floatformat:1 }}" dy="43"{% if node.percent is not None %} style="fill:{{ node.percent|score_text }}"{% endif %}>{{ node.value }}</text>
+                    <rect class="node-box" x="{{ node.x }}" y="{{ node.y|floatformat:1 }}" width="{{ node.w }}" height="{{ node.h }}" rx="10"/>
+                    {% if node.x and node.title|length <= 5 %}
+                    <rect class="outcome-chip" x="{{ node.x|add:10 }}" y="{{ node.y|floatformat:1 }}" width="58" height="38" rx="6" transform="translate(0 9)"/>
+                    <text class="node-code" x="{{ node.x|add:39 }}" y="{{ node.y|floatformat:1 }}" dy="34">{{ node.title }}</text>
+                    {% else %}
+                    <text class="node-title" {% if node.title|length > 20 %}textLength="174" lengthAdjust="spacingAndGlyphs" {% endif %}x="{{ node.x|add:16 }}" y="{{ node.y|floatformat:1 }}" dy="23">{{ node.title|truncatechars:26 }}</text>
+                    {% endif %}
+                    <text class="node-value" {% if node.x and node.title|length <= 5 %}x="{{ node.x|add:82 }}" y="{{ node.y|floatformat:1 }}" dy="34"{% else %}x="{{ node.x|add:16 }}" y="{{ node.y|floatformat:1 }}" dy="44"{% endif %}{% if node.percent is not None %} style="fill:{{ node.percent|score_text }}"{% endif %}>{{ node.value }}</text>
                 </g>
             {% endfor %}
         </svg>
+    </div>
+    <div class="flow-key{% if assessment_results|length >= 4 %} many-inputs{% endif %}">
+        <div>
+            <h3>Assessment shares by learning outcome</h3>
+            {% for row in lo_results %}{% if row.sources %}
+            <div class="incoming">
+                <strong>{{ row.outcome.code }}</strong>
+                {% for item in row.sources %}<span>{{ item.assessment.name }} <b>{{ item.weight|share:row.weight_total }}</b></span>{% endfor %}
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+        {% if po_results %}
+        <div>
+            <h3>Strengths by program outcome</h3>
+            {% for row in po_results %}{% if row.sources %}
+            <div class="incoming">
+                <strong>{{ row.outcome.code }}</strong>
+                {% for item in row.sources %}{% if item.lo %}<span>{{ item.mapping.learning_outcome.code }} <b>{{ item.mapping.strength }}/5</b></span>{% endif %}{% endfor %}
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+        {% endif %}
     </div>
 </section>

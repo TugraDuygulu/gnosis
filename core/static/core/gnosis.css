@@ -220,6 +220,7 @@ svg.i { width: 18px; height: 18px; flex: none; }
 .outcome > summary:focus-visible { outline-offset: -3px; border-radius: 0; }
 .badge { padding: 8px 0; border-radius: var(--r-sm); background: var(--gray-soft); text-align: center; font: 700 13.5px/1 var(--sans); }
 .outcome .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+.outcome[open] > summary .t { display: block; overflow: visible; -webkit-line-clamp: unset; }
 .outcome .from { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
 .chev { width: 18px; height: 18px; color: var(--muted); transition: transform 160ms ease-out; }
 .outcome[open] .chev { transform: rotate(180deg); color: var(--text); }
@@ -372,7 +373,7 @@ table.list { width: 100%; border-collapse: collapse; }
 .info > button::after { content: ""; position: absolute; inset: -10px; }
 
 /* Links inside prose read as links, not as coloured text. */
-.notice a, .callout a, .panel-note a, .empty p a, .detail .full a, .detail .foot a, .attn p a, .s a, .admin-link {
+.notice a, .callout a:not(.btn), .panel-note a, .empty p a, .detail .full a, .detail .foot a, .attn p a, .s a, .admin-link {
   color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
 }
 .notice-error a { font-weight: 700; }
@@ -654,6 +655,316 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed; transform: no
 .left-out p { margin: 0; }
 
 /* ---------- Print: the report on paper, with its context and no clipped tables ---------- */
+
+/* Keep the completeness marker with the outcome code and separate from the score. */
+.student-chart .bars .c { display: inline-flex; gap: 3px; justify-content: center; align-items: center; min-height: 21px; font-size: 14px; color: var(--text); }
+.bars .c svg { width: 18px; height: 18px; flex: none; color: var(--navy); }
+.bars .c:has(svg) { background: var(--navy-soft); color: var(--navy-ink); border-radius: 5px; }
+.key svg { width: 18px; height: 18px; }
+@media screen {
+  :root { --focus-ring: #325c93; }
+  .head h1, .page-title h1 { letter-spacing: -.025em; }
+  .meta-list, .report-context, .entry, .gradebook, .flow, .heat, .contrib, .bars, .facts { font-variant-numeric: tabular-nums; }
+  .crumbs { margin-bottom: 10px; }
+  .grade-row:focus-within { background: var(--changed-surface); }
+  .grade-row .n b { font-size: 18px; }
+  .grade-row .n span { font-size: 14px; }
+  .grade-row .entry input { border-color: #8899b2; }
+  .grade-row .entry input[aria-invalid="true"] { border-color: var(--danger); }
+  .grade-row .entry input:focus { box-shadow: 0 0 0 2px var(--focus-ring); }
+  .grade-row .entry input:placeholder-shown:not([aria-invalid="true"]) { border-color: var(--alert); }
+  .bars .v { font-size: 15px; }
+  .bars a:focus-visible { outline-offset: -2px; }
+  .bars .col.unmeasured, .key .sw.unmeasured { border-color: #8795aa; }
+  .key { font-size: 14px; gap: 10px 18px; }
+  .key .grad { width: 80px; }
+  .flow .edge { stroke: #657e9f; stroke-width: 1.8; }
+  .flow .edge.missing { stroke: var(--alert); stroke-width: 2.1; stroke-dasharray: 6 3; }
+  .flow .edge-label rect { stroke: #9eafc4; }
+  .flow .edge-label text { font-size: 13px; fill: var(--navy-ink); }
+  .flow .node rect { stroke: #97a9bf; }
+  .flow .node.missing rect { stroke: var(--alert); }
+  .flow .hatch-bg { fill: var(--alert-surface); }
+  .flow .hatch-line { stroke: #eddfbf; stroke-width: 1.4; }
+  .flow .node-value { font-size: 16px; }
+  .flow .node.missing .node-value { fill: #744707; }
+  .flow .col-head { font-size: 14px; fill: var(--navy-ink); }
+  .flow-scroll svg { margin-inline: auto; }
+}
+
+/* Outcome reading order: chart, extent of coverage, missing work. */
+.student-chart { grid-template-columns: minmax(0, 1fr) 284px; grid-template-rows: auto 1fr; }
+.student-chart .chart { grid-row: 1 / 3; }
+.evidence-summary { min-width: 0; background: var(--subtle); border-radius: 0 var(--r) 0 0; }
+.evidence-summary .fact { padding-block: 17px; }
+.evidence-summary .fact .v { font-size: 32px; }
+.evidence-summary .fact .k { color: var(--navy); font-weight: 700; }
+.attention-block { border-top: 1px solid var(--border); }
+.attention-block .panel-head { padding-block: 13px; }
+.attention-block .k { font: 700 19px/1.25 var(--serif); letter-spacing: -0.01em; }
+.attention-block .v { min-width: 22px; border-radius: 999px; padding-inline: 7px; background: var(--subtle); font-weight: 700; text-align: center; }
+.attention-block:has(.attn) .v { background: var(--alert-soft); color: var(--alert); }
+.attention-block .attn { padding-top: 13px; background: var(--alert-surface); }
+.attention-block .attn b { color: #724707; font-size: 17px; }
+.attention-block .attn p { color: var(--text); font-size: 15px; }
+.attention-block .attn a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.student-chart .chart-top h2, .flow .panel-head h2 { font-size: 23px; }
+.student-chart .chart-top { margin-bottom: 18px; }
+.student-chart .bars { gap: 8px; }
+.student-chart .bars .v:not(.na) { font-size: 16px; }
+.student-chart .bars .c { min-height: 25px; font-size: 15px; }
+.student-chart .bars .c:has(svg) { color: var(--surface); background: var(--navy); }
+.student-chart .bars .c svg { color: inherit; }
+.flow .node .outcome-chip { fill: var(--navy); stroke: none; }
+.flow .node .node-code { fill: var(--on-dark); text-anchor: middle; font-size: 17px; font-weight: 700; }
+.flow .node.missing .outcome-chip { fill: #77500c; stroke: none; }
+.flow .node .node-value { font-size: 17px; }
+.flow .node .node-title { font-size: 16px; }
+.flow .edge-label.awaiting rect { fill: var(--alert-soft); stroke: var(--alert); }
+.flow .edge-label.awaiting text { fill: #704908; }
+.flow .node .node-box { stroke-width: 1.5; }
+.flow .node:hover .node-box { stroke: var(--navy); }
+.flow .panel-head { align-items: baseline; }
+.flow .panel-head .hint { flex: 1 1 480px; }
+.sheet-head { display: none; }
+@media screen {
+  .flow-scroll svg { width: 100%; max-width: 930px; min-width: 815px; }
+  .marking-sheet { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .marking-sheet .grade-row { padding-block: 12px; }
+  .marking-sheet .grade-row:has(input:placeholder-shown) { box-shadow: inset 4px 0 var(--alert-line); background: var(--alert-surface); }
+  .marking-sheet .grade-row:focus-within { box-shadow: inset 4px 0 var(--navy); }
+  .marking-sheet .entry input { height: 48px; font-size: 21px; }
+  .marking-sheet .entry .max { font-size: 17px; }
+  .marking-sheet .n b { font-size: 19px; }
+  .marking-sheet .live:not(.empty):not(.err) { font-size: 22px; }
+  .marking-sheet .live.empty { color: var(--alert); font-size: 16px; font-weight: 700; }
+  .marking-sheet .live i { width: 44px; height: 8px; }
+  .marking-sheet .savebar { background: var(--subtle); }
+  .marking-sheet aside .panel-head { padding-bottom: 10px; }
+  .marking-sheet .rules { grid-template-columns: 1fr .85fr 1.3fr; column-gap: 20px; }
+}
+@media screen and (min-width: 861px) {
+  .marking-sheet .sheet-head, .marking-sheet .grade-row { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) minmax(210px, 26%) minmax(140px, 20%); gap: 16px; }
+  .sheet-head { background: var(--navy); color: white; padding: 9px 20px; font-weight: 600; font-size: 15px; }
+}
+@media (max-width: 1210px) {
+  .student-chart { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; }
+  .student-chart .chart { grid-row: auto; }
+  .evidence-summary { display: block; }
+  .evidence-summary .fact { display: flex; flex-direction: row; gap: 12px; align-items: baseline; justify-content: flex-start; flex-wrap: wrap; padding-block: 8px; }
+}
+@media (max-width: 860px) {
+  .marking-sheet .rules, .evidence-summary { grid-template-columns: minmax(0,1fr); }
+  .student-chart .bars { grid-template-columns: repeat(var(--n), 56px); }
+  .attention-block { border-left: 0; border-top: 1px solid var(--border); }
+}
+
+/* Presentation only. Bar heights, score colours, table values and paths are data-driven. */
+.flow .edge-clearance { fill: none; stroke: var(--surface); stroke-width: 5; }
+.pan-hint, .axis-hint { display: none; }
+@media screen {
+  .main, .evidence-summary, .student-chart .chart, .marking-sheet .panel { min-width: 0; }
+  .side .me .role, .side .group { color: #b9c7df; }
+  .side .nav[aria-current] { font-weight: 700; }
+  .side .nav:hover { color: white; }
+  .meta-list { font-size: 15px; }
+  .page-title, .head { margin-bottom: 20px; }
+  .panel-head h2 { letter-spacing: -.017em; }
+  .report-bar { margin-top: 0; margin-bottom: 16px; }
+  .report-context { color: #44536c; }
+  .report-actions .btn { min-height: 36px; }
+  .panel, .form-body input, .form-body select, .form-body textarea { border-color: #d2dbe7; }
+  .panel:has(.list) .toolbar { gap: 12px; }
+  .list thead th { color: #374b69; background: #eef2f7; font-size: 14px; }
+  .list tbody tr:focus-within > td { background: var(--changed-surface); }
+  .list td { font-variant-numeric: tabular-nums; }
+  .list:not(.heat, .gradebook, .import-preview) :is(td,th) { padding-block: 11px; }
+  .panel .who b, .list .code { color: var(--navy-ink); }
+  .entry input[data-max] { border-color: #8494ab; }
+  .entry input[aria-invalid="true"] { border-color: var(--danger); }
+  .notice, .callout { border-inline-start: 4px solid var(--alert); }
+  .notice-success { border-color: var(--navy); }
+  .notice-error { border-color: var(--danger); }
+  .empty h2 { color: var(--navy-ink); }
+  .form-body :is(input,select,textarea):not([aria-invalid="true"]) { border-color: #8796ac; }
+  .form-body label, .field label, .toolbar .count { color: #344560; }
+  .error-card, .login-form { font-variant-numeric: tabular-nums; }
+  .login-pitch h1 { letter-spacing: -.025em; }
+  .login-form h2 { font-size: 34px; }
+  .login-chain b { font-size: 17px; }
+  .login-chain span, .login-foot { color: var(--side-text); }
+  .login-submit { min-height: 46px; }
+  .report-filter select { border-color: #8796ac; }
+  .detail .full, .detail .foot, .contrib .line .s { line-height: 1.45; overflow-wrap: anywhere; }
+  .outcome[open] > summary { box-shadow: inset 3px 0 var(--navy); }
+  .outcome[open] .badge { background: var(--navy); color: var(--on-dark); }
+  .outcome .score .val:not(.na) { font-size: 18px; }
+  .score .note, .contrib .line .w small { font-size: 14px; }
+  .detail h3 { font-size: 17px; }
+  .contrib .line .w b, .contrib .line .p { font-size: 17px; }
+  .contrib .line .s { font-size: 14px; }
+  .contrib .line.missing .s { color: var(--alert); }
+  .flow .panel-head { padding-bottom: 12px; }
+  .flow .edge-label text { font-variant-numeric: tabular-nums; }
+  .student-chart .key { gap: 8px 14px; }
+  .student-chart .key .grad { width: 68px; }
+  .student-chart .bars { min-height: 180px; }
+  .student-chart .chart-top { margin-bottom: 12px; }
+  .student-chart .attn { border-radius: 0 0 var(--r) 0; }
+  .attention-block.panel { margin-bottom: 20px; }
+  .student-chart:has(.attn:nth-of-type(4)) { display: block; }
+  .student-chart:has(.attn:nth-of-type(4)) .attention-block { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(295px,100%),1fr)); }
+  .student-chart:has(.attn:nth-of-type(4)) .panel-head { grid-column: 1 / -1; }
+  .bars:has(> a:nth-child(13)) { grid-template-columns: repeat(var(--n),minmax(56px,1fr)); overflow-x: auto; }
+  .bars:has(> a:nth-child(13)) .tip { display: none; }
+  .chart:has(.bars > a:nth-child(13)) .axis-hint { display: block; }
+  .marking-sheet .grade-row:has(input.changed) { box-shadow: inset 4px 0 var(--navy); background: var(--changed-surface); }
+  .marking-sheet .grade-row:has(input[aria-invalid="true"]) { box-shadow: inset 4px 0 var(--danger); background: var(--danger-soft); }
+  .marking-sheet .rules .ex { background-color: var(--subtle); }
+  .savebar { z-index: 3; }
+  .savebar .pending.has { color: var(--navy); }
+  .savebar .pending { font-size: 15px; }
+  .savebar .btn { min-height: 42px; }
+  .gradebook input, .grade-row input { scroll-margin-block: 96px 130px; }
+  .gradebook .entry input { text-align: right; }
+  .gradebook .entry input:focus { box-shadow: 0 0 0 2px var(--focus-ring); }
+  .gradebook .entry input::placeholder { font-size: 13px; }
+  .import-preview .row-error td { color: var(--danger); }
+  .import-preview .num { font-weight: 600; }
+  .pan-hint, .axis-hint { font-size: 14px; color: var(--navy); font-weight: 600; margin: 0 16px 10px; }
+  .axis-hint { margin-inline: 0; }
+  .pan-hint:has(+ .table-scroll .gradebook th:nth-child(7)),
+  .pan-hint:has(+ .table-scroll .heat th:nth-child(14)) { display: block; }
+  /* A bounded name column lets the last PO fit at classroom width. */
+  .cols:has(> #heatmap) { gap: 16px; }
+  .heat th[scope="col"]:first-child, .heat th[scope="row"], .heat tfoot th:first-child {
+    padding: 9px 10px 9px 14px; min-width: 150px; width: 155px; max-width: 162px; overflow-wrap: anywhere; }
+  .heat td { padding: 5px 3px; }
+  .heat .cell { min-width: 42px; }
+  .heat .cell:focus-visible { outline-offset: 0; }
+  .table-scroll:has(.heat) { scroll-padding-inline: var(--pin) 16px; }
+  .table-scroll:has(.heat) { --pin: 166px; }
+  .heat tr > th[scope]:first-child {
+    position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 var(--border); }
+  :is(.gradebook,.heat) tbody tr > th:first-child { background: var(--surface); }
+  :is(.gradebook,.heat) tbody tr:is(:focus-within,:hover) > th:first-child { background: var(--navy-soft); }
+  .gradebook tbody .who { min-width: 0; overflow-wrap: anywhere; }
+  .gradebook th[scope="row"] { width: 220px; max-width: 220px; }
+  .gradebook :is(td,th) { padding-inline: 12px; }
+  .gradebook thead th.r { white-space: normal; overflow-wrap: anywhere; min-width: 112px; }
+  .gradebook thead th.r:last-child { min-width: 65px; }
+  .gradebook tr.row-error th[scope="row"] { box-shadow: inset 3px 0 0 var(--danger), 1px 0 var(--border); }
+}
+@media screen and (min-width: 1141px) {
+  .cols:has(> #heatmap) { grid-template-columns: minmax(0,1fr) 290px; }
+}
+@media screen and (min-width: 861px) and (max-width: 1040px) {
+  .marking-sheet .grade-row, .marking-sheet .sheet-head { grid-template-columns: minmax(0,1fr) 200px 120px; gap: 10px; }
+  .marking-sheet .entry input { width: 115px; }
+  .marking-sheet .rules { grid-template-columns: 1fr; }
+}
+@media screen and (max-width: 1259px) {
+  .pan-hint:has(+ .table-scroll .heat th:nth-child(10)) { display: block; }
+}
+@media screen and (max-width: 860px) {
+  .pan-hint:has(+ .table-scroll .gradebook), .pan-hint:has(+ .table-scroll .heat th:nth-child(6)),
+  .chart:has(.bars > a:nth-child(6)) .axis-hint { display: block; }
+  .table-scroll:has(.heat) { --pin: 130px; }
+  .gradebook .who .avatar { display: none; }
+  .gradebook .who, .heat tbody th { font-size: 14px; line-height: 1.3; }
+  .gradebook .who .num, .heat .num { display: block; margin-top: 4px; }
+  .gradebook tr > th:first-child, .heat tr > th[scope]:first-child {
+    padding: 9px 8px; min-width: 118px; width: 118px; max-width: 118px; overflow-wrap: anywhere; }
+  .gradebook td, .gradebook thead th.r { padding-inline: 7px; }
+  .gradebook td:last-child { padding-inline: 6px; }
+  .marking-sheet .grade-row { gap: 8px 12px; }
+  .grade-row .entry { flex-wrap: wrap; }
+  .marking-sheet .grade-row .live { min-height: 28px; }
+  .savebar { padding: 12px; gap: 8px; }
+  .savebar .sp { gap: 8px; flex-wrap: wrap; }
+  .gradebook .row-message { max-width: 102px; }
+  .flow .panel-head { align-items: flex-start; }
+  .info .pop { max-width: calc(100vw - 72px); }
+  .student-chart .chart-top { justify-content: space-between; }
+  .student-chart .info .pop { left: auto; right: 0; }
+}
+@container outcomes (max-width: 460px) {
+  .contrib .line { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px; }
+  .contrib .line > :first-child { grid-column: 1 / -1; }
+  .contrib .line .w { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+}
+
+/* Narrow grade entry. Keep the table and its column order in the DOM.
+   Each student and graded count sit above the labelled fields. */
+.mobile-label { display: none; }
+@media screen and (max-width: 680px) {
+  .pan-hint:has(+ .table-scroll .gradebook) { display: none; }
+  .table-scroll:has(.gradebook) { scroll-padding-inline: 0; }
+  .gradebook, .gradebook tbody { display: block; }
+  .gradebook thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .gradebook tbody tr {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(96px,1fr)); gap: 10px 8px;
+    padding: 12px; border-top: 1px solid var(--border-strong); align-items: start;
+  }
+  .gradebook tbody tr > th:first-child, .gradebook tbody tr td.r {
+    min-width: 0; width: auto; max-width: none; padding: 0; border: none; text-align: left;
+  }
+  .gradebook tr > th[scope="row"]:first-child { grid-column: 1 / -1; padding-right: 58px; grid-row: 1; }
+  .gradebook .who, .gradebook .row-message { min-width: 0; max-width: none; }
+  .gradebook .who .num { margin-top: 1px; }
+  .gradebook .who b { font-size: 16px; }
+  .gradebook td:last-child { grid-column: -2 / -1; grid-row: 1; justify-self: end; align-self: start; }
+  .gradebook .progress-count { display: block; font-size: 14px; }
+  .gradebook tbody tr:is(:focus-within, :hover) { background: var(--changed-surface); }
+  .gradebook tbody tr:is(:focus-within, :hover) > * { background: transparent; }
+  .gradebook tbody tr.row-error { box-shadow: inset 3px 0 var(--danger); }
+  .gradebook tr.row-error th[scope="row"] { box-shadow: none; }
+  .mobile-label { display: block; color: var(--navy-ink); font-size: 14px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; margin-bottom: 5px; }
+  .mobile-label small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
+  .gradebook .entry.compact input { width: 100%; min-width: 0; padding-inline: 8px; height: 44px; }
+  .gradebook .entry input::placeholder { font-size: 13px; }
+  .gradebook .errorlist { text-align: left; overflow-wrap: anywhere; }
+  .gradebook .who a:focus-visible { outline-offset: 1px; }
+  .marking-sheet .grade-row { grid-template-columns: 1fr; }
+  .marking-sheet .entry input { max-width: 115px; }
+}
+@media screen and (max-width: 360px) {
+  .savebar .sp { margin-inline: 0; width: 100%; justify-content: space-between; }
+  .savebar .btn { padding-inline: 10px; }
+  .student-chart .chart-top { flex-wrap: wrap; }
+  .student-chart .chart-top h2 { max-width: calc(100% - 40px); font-size: 20px; }
+}
+
+/* Four labels at a single port would overlap. Keep the connections and
+   move their existing values into a key grouped by receiving outcome. */
+.flow-key { display: none; }
+.flow:has(.many-inputs, .incoming span:nth-of-type(4)) .edge-label { display: none; }
+.flow-key.many-inputs, .flow-key:has(.incoming span:nth-of-type(4)) {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 20px; padding: 16px 20px; border-top: 1px solid var(--border); }
+.flow-key h3 { margin-bottom: 8px; font-size: 16px; }
+.flow-key .incoming {
+  position: relative; padding: 8px 0 8px 52px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; overflow-wrap: anywhere; }
+.flow-key strong { position: absolute; left: 0; max-width: 48px; }
+.flow-key b { color: var(--navy); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media screen and (max-width: 860px) {
+  .table-scroll:has(.heat) { --pin: 118px; scroll-padding-inline-end: 0; scroll-snap-type: x mandatory; container-type: inline-size; }
+  .heat thead th:not(:first-child) { scroll-snap-align: start; }
+  .heat td { min-width: calc((100cqw - var(--pin)) / 4); }
+  .heat tfoot th { white-space: normal; }
+}
+@media screen and (max-width: 359px) {
+  .heat td { min-width: calc((100cqw - var(--pin)) / 3); }
+}
+@media screen and (min-width: 1024px) and (max-width: 1199px) {
+  .flow-scroll { padding-inline: 10px; }
+  .flow-scroll svg { min-width: 680px; }
+}
+@media screen and (max-width: 1023px) {
+  .flow .pan-hint { display: block; }
+}
+
 @media print {
   @page { margin: 14mm 12mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -698,4 +1009,19 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed; transform: no
   .outcome .detail { animation: none; }
   .chev { display: none; }
   .filter-status:not(:empty) { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin: 0; padding: 0 20px 8px; color: var(--text); font-size: 12px; }
+  .student-chart { display: block; }
+  .student-chart .chart, .student-chart .evidence-summary { display: block; }
+  .student-chart .fact { flex-direction: row; gap: 10px; align-items: baseline; justify-content: flex-start; padding: 6px 12px; }
+  .student-chart .fact .v { font-size: 17px; }
+  .student-chart .panel-head, .student-chart .attn { padding: 7px 12px; }
+  .student-chart .chart-top h2 { font-size: 18px; }
+  .student-chart .bars .v:not(.na), .bars .c, .student-chart .bars .c { font-size: 12px; }
+  .student-chart .bars { gap: 4px; }
+  .student-chart .bars .c svg { width: 13px; height: 13px; }
+  .outcome .detail { padding: 0 12px 10px; }
+  .outcome > summary { padding: 8px 12px; }
+  .outcome .detail h3 { break-after: avoid; }
+  .outcome .detail .full, .outcome .detail .foot { font-size: 13px; margin-block: 6px; }
+  .contrib .line { padding: 6px 10px; gap: 8px; }
+  .left-out, .key-inline, .panel-head { break-inside: avoid; }
 }

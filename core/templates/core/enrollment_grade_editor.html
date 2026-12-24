@@ -21,13 +21,13 @@
     {% endif %}
 </div>
 
-<div class="editor-grid">
+<div class="editor-grid marking-sheet">
     <section class="panel">
         {% if has_assessments %}
         <form method="post" data-grade-form novalidate>
             {% csrf_token %}
             {{ form.revision }}
-            <div class="panel-head"><h2>Assessments</h2><span class="hint">Enter raw scores, not percentages.</span></div>
+            <div class="panel-head"><h2>Assessments</h2><span class="hint">Enter each grade in points.</span></div>
             {% if form.errors %}
             <div class="panel-body">
                 <div class="notice notice-error flush" role="alert">
@@ -41,6 +41,9 @@
                 </div>
             </div>
             {% endif %}
+            <div class="sheet-head" aria-hidden="true">
+                <span>Assessment</span><span>Raw grade</span><span>Percentage</span>
+            </div>
             {% for row in rows %}
             <div class="grade-row">
                 <label class="n" for="{{ row.field.auto_id }}">
