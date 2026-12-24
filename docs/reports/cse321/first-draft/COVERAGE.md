@@ -15,27 +15,27 @@ Page numbers refer to the [17-page PDF](preview.pdf) unless labeled 311. B is th
 
 | ID | Requirement and source | Page | Draft status | Evidence and remaining action | Original issue references |
 |---|---|---|---|---|---|
-| T01 | Prepare all six prescribed CSE321 sections on the final release (F321 1–2 · G 15–16, 18) | 1-17 | Draft complete | Six sections on bf9c793. Check final selection under #61. | #13, #57, #61 |
+| T01 | Prepare all six prescribed CSE321 sections on the final release (F321 1–2 · G 15–16, 18) | 1-17 | Proof 01 | Six sections refreshed with PR #97 (0c76f4d, 6beabd1) evidence and p. 13 clarification. Final SHA lock pending #58 merge. | #13, #57, #61 |
 | T02 | Describe current key features (F321 1 · G 18) | 1-2 | Covered | Read. Operational features, precision and source tracing. | #13, #38–49, #57, #61 |
 | T03 | Draw and discuss interactions between actual system components (F321 1 · G 14, 18) | 3-4 | RC checked | Omar confirmed the unchanged interaction paths and figures under #55. | #13, #55, #57, #61 |
 | T04 | Account for architecture examples and omitted services (F321 1 · G 14, 18) | 3, 12, 14 | Covered | App. Actual filesystem, SQLite and CSV paths. Explicit absence of optional services. | #55, #57, #61 |
 | T05 | Draw a class/object diagram and explain relationships (F321 1 · G 14, 18) | 5 | RC checked | Schema. Focused UML diagram and operations match the selected application. | #13, #55, #57, #61 |
 | T06 | Draw the implemented data model and its relationships (F321 1 · G 14, 18) | 6-8 | RC checked | Schema. Two ER panels cover all 22 application foreign keys, including grade/audit boundaries and a separate receipt. | #2, #3, #52, #55, #57, #61 |
 | T07 | Name every table and define the final inventory’s scope (F321 1 · G 18) | 9-10 | Measured | Run. 16 application + 10 Django + sqlite_sequence. Catalog bytes separate. | #3, #52, #57, #61 |
-| T08 | Measure final row counts for each table (F321 1 · G 18) | 9-10 | Measured | Run. Counts for 27 tables on 350-student data. Refresh for #61. | #52, #57, #61 |
+| T08 | Measure final row counts for each table (F321 1 · G 18) | 9-10 | Measured | Run. Counts for 27 tables on 350-student data unchanged on bf9c793 and PR #97 (0c76f4d). Re-verify on final #58 SHA. | #52, #57, #61 |
 | T09 | Measure final column counts for each table (F321 1 · G 18) | 9-10 | Measured | Run. Physical columns by table, 68 application columns and 114 across the inventory. | #3, #52, #57, #61 |
-| T10 | Measure each table’s raw size at the final stage (F321 1 · G 18) | 9-10 | Measured | Run. Value estimate, SQLite record payload and separate table/index bytes. 434,176 B reconciled. | #52, #57, #61 |
+| T10 | Measure each table’s raw size at the final stage (F321 1 · G 18) | 9-10 | Measured | Run. 434,176 B (106 pages) and logical payload (55,772 B) confirmed on PR #97 (0c76f4d, Windows); per-table dbstat bytes need macOS/Linux refresh on final #58 SHA. | #52, #57, #61 |
 | T11 | Classify schema shape and explain normalization (F321 1 · G 18) | 8 | Covered | Schema. Transactional normalization, alternate keys, deliberate redundancy and cross-parent validation. | #2, #3, #57, #61 |
 | T12 | Describe index types and demonstrate their use in queries (F321 1 · G 18) | 11 | Measured | Run. Composite lookup, covering search, exact identifier and folded-name scan. | #4, #50, #52, #57, #61 |
 | T13 | Discuss materialized views as precomputation (F321 1 · G 18) | 3, 12 | Answered | Read. No materialized results. Batching is local to a report. | #50, #57, #61 |
 | T14 | Discuss analytical cubes as precomputation (F321 1 · G 18) | 12 | Answered | Read. No cube. Results are derived on demand. | #57, #61 |
 | T15 | State whether data is partitioned (F321 1 · G 18) | 12 | Answered | App. No data partitioning. A gradebook page bounds requests. | #57, #61 |
 | T16 | State whether data is replicated (F321 1 · G 18) | 12, 14 | Answered | Restore. Single file and point-in-time recovery. No replica. | #54, #57, #61 |
-| T17 | Support scalability claims with measurements and limits (F321 1 · G 18) | 11-13 | Measured | Bench. Paired Linux evidence and local spot checks. Preserve HTTP outcome changes. No load inference. | #50–52, #57, #61 |
+| T17 | Support scalability claims with measurements and limits (F321 1 · G 18) | 11-13 | Measured | Bench. Paired Linux evidence, bf9c793 macOS checks, and PR #97 (0c76f4d) Windows run (student HTML 28→30, others unchanged). No load inference. | #50–52, #57, #61 |
 | T18 | Explain fault tolerance in the different components (F321 1 · G 18) | 13-16 | Covered | QA. Validation, lost response, lock, rollback, single-file risk and fallback. | #35, #53, #54, #57, #61, #78, #79 |
-| T19 | Demonstrate evidence for any backup/recovery claim (F321 1 · G 18 (fault-tolerance discussion)) | 14 | Verified on RC | Restore. Windows backup 0.047 s and restore 0.046 s. Distinct earlier and macOS controls retained. | #54, #57, #58, #61 |
+| T19 | Demonstrate evidence for any backup/recovery claim (F321 1 · G 18 (fault-tolerance discussion)) | 14 | Verified on RC + #97 | Restore. Windows backup/restore verified on bf9c793 (0.047/0.046 s) and PR #97 0c76f4d (0.118/0.104 s); repeat on final #58 SHA. | #54, #57, #58, #61 |
 | T20 | Explain where and how transactions are used (F321 1 · G 18) | 15-16 | Covered | Write. Correction, page, import, model and read transaction boundaries with failure controls. | #11, #42, #44, #53, #57, #61, #78, #79 |
-| T21 | Name the actual isolation level and verified concurrency behavior (F321 1 · G 18) | 16 | Measured | Locks. Private connections, serialized writers, settings and separate DELETE/WAL probes. | #13, #53, #57, #61, #79 |
+| T21 | Name the actual isolation level and verified concurrency behavior (F321 1 · G 18) | 16 | Measured | Locks. Private connections, serialized writers, DELETE/WAL probes, and 360/360 tests on PR #97 (0c76f4d, 6beabd1) with snapshot/ABA/delete guards. | #13, #53, #57, #61, #79 |
 | T22 | Explain explicit per-member teamwork (F321 2 · G 18) | 17 | Draft covered | Team. Three peer attributions confirmed on bec3e14. Tuğra confirmed his own account on 20 December. | #27, #56, #57, #60, #61 |
 
 ## Product requirements
