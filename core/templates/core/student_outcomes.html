@@ -40,11 +40,11 @@
 
 {% include "core/_report_bar.html" %}
 
+<section class="panel{% if po_results %} overview student-chart{% endif %}">
 {% if po_results %}
-<section class="panel overview">
     <div class="chart">
         <div class="chart-top">
-            <h2>Overview</h2>
+            <h2>Program outcome scores</h2>
             <span class="info"><button aria-label="How to read this chart">?</button>
                 <span class="pop" role="tooltip">
                     <p>Each bar is the student’s score for one PO, from red (low) to green (high).</p>
@@ -52,11 +52,12 @@
                 </span>
             </span>
         </div>
+        <span class="axis-hint screen-only">Scroll across to see more outcomes →</span>
         <div class="bars" style="--n:{{ po_results|length }}">
             {% for result in po_results %}
             <a href="#outcome-{{ result.outcome.pk }}" aria-label="{{ result.outcome.code }}: {% if result.score is not None %}{{ result.score|floatformat:2 }}%{% if result.state == 'some' %}, grades missing{% endif %}{% elif result.state == 'none' %}not graded yet{% elif result.state == 'error' %}can’t be calculated{% else %}not measured{% endif %}"{% if result.score is not None %} style="--c:{{ result.score|score_fill }};--t:{{ result.score|score_text }}"{% endif %}>
                 {% if result.score is not None %}
-                    <span class="v sc">{{ result.score|floatformat:1 }}%{% if result.state == "some" %}<svg aria-hidden="true"><use href="#i-some"/></svg>{% endif %}</span>
+                    <span class="v sc">{{ result.score|floatformat:1 }}%</span>
                     <span class="col{% if result.score == 0 %} zero{% endif %}"><span class="f sf" style="height:{{ result.score|pct }}%"></span></span>
                 {% elif result.state == "error" %}
                     <span class="v err"><svg aria-hidden="true"><use href="#i-alert"/></svg></span>
@@ -65,26 +66,39 @@
                     <span class="v na">–</span>
                     <span class="col {% if result.state == 'none' %}missing{% else %}unmeasured{% endif %}"></span>
                 {% endif %}
-                <span class="c">{{ result.outcome.code }}</span>
+                <span class="c">{% if result.state == "some" %}<svg aria-hidden="true"><use href="#i-some"/></svg>{% endif %}{{ result.outcome.code }}</span>
                 <span class="tip" aria-hidden="true"><b>{{ result.outcome.code }} · {% if result.score is not None %}{{ result.score|floatformat:2 }}%{% elif result.state == "none" %}Not graded yet{% elif result.state == "error" %}Can’t calculate{% else %}Not measured{% endif %}</b>{{ result.outcome.description|truncatechars:120 }}</span>
             </a>
             {% endfor %}
         </div>
         <div class="key">
             <span><span>0%</span><span class="grad"></span><span>100%</span></span>
-            <span><svg aria-hidden="true"><use href="#i-some"/></svg>Grades missing</span>
+            <span><svg aria-hidden="true"><use href="#i-some"/></svg>Partly graded</span>
             <span><span class="sw missing"></span>Not graded yet</span>
             <span><span class="sw unmeasured"></span>No course measures it</span>
             {% if error_count %}<span><span class="sw error"></span>Can’t calculate</span>{% endif %}
         </div>
     </div>
-    <div class="facts">
+    <div class="evidence-summary">
         <div class="fact"><div class="k">POs scored</div><div class="v num">{{ scored_count }} <small>of {{ po_results|length }}</small></div><div class="d">{% if unmeasured_count %}{{ unmeasured_count }} not covered by any course yet{% elif not error_count %}Every PO is covered{% endif %}{% if unmeasured_count and error_count %}; {% endif %}{% if error_count %}{{ error_count }} can’t be calculated{% endif %}</div></div>
-        <div class="fact{% if attention %} warn{% endif %}"><div class="k">Missing grades</div><div class="v num">{{ attention|length }}</div><div class="d">{% if attention %}{% for item in attention|slice:":2" %}{{ item.assessment.name }} in {{ item.enrollment.offering.course.code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if attention|length > 2 %} and more{% endif %}{% else %}All grades are in{% endif %}</div></div>
-        <div class="fact"><div class="k">Courses</div><div class="v num">{{ enrollments|length }}</div><div class="d">Framework v{{ framework.version_number }}</div></div>
     </div>
-</section>
 {% endif %}
+    <section class="attention-block" id="attention">
+        <div class="panel-head" role="heading" aria-level="2"><div class="k">Missing grades</div><div class="v num">{{ attention|length }}</div></div>
+        {% for item in attention %}
+            <div class="attn">
+                <span class="ic"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></span>
+                <div>
+                    <b>{{ item.assessment.name }}, {{ item.enrollment.offering.course.code }}</b>
+                    <p>{% if item.outcomes %}{% for outcome in item.outcomes %}{{ outcome.code }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} and {% else %}, {% endif %}{% endif %}{% endfor %} {{ item.outcomes|length|pluralize:"stays,stay" }} incomplete until it’s entered.{% else %}{{ item.enrollment.offering.course.title }}{% endif %}</p>
+                    {% if academic_can_grade %}<a class="btn btn-primary btn-sm" href="{% url 'enrollment_grade_editor' item.enrollment.pk %}#id_score_{{ item.assessment.pk }}">Enter grade</a>{% else %}<a href="{% url 'enrollment_outcomes' item.enrollment.pk %}">Open course</a>{% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p class="panel-note">Nothing missing. All grades are in.</p>
+        {% endfor %}
+    </section>
+</section>
 
 <div class="cols">
     <section class="panel">
@@ -122,7 +136,6 @@
                     <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
                 </summary>
                 <div class="detail">
-                    <p class="full">{{ result.outcome.code }}: {{ result.outcome.description }}</p>
                     {% if result.state == "error" %}
                         <h3>Why there’s no score</h3>
                         <p class="full">This student has two or more active enrollments in the same course, and that course counts toward {{ result.outcome.code }}. Gnosis doesn’t pick one of them until a retake rule is agreed, so {{ result.outcome.code }} has no score here. It isn’t a 0 and it isn’t missing grades: it’s left out of class and program averages.</p>
@@ -132,11 +145,12 @@
                         <p class="full">{% if not enrollments %}This student isn’t taking any course that uses this framework.{% else %}None of this student’s courses count toward {{ result.outcome.code }}. An admin can link a course to it in Django Admin.{% endif %}</p>
                     {% else %}
                         <h3>{% if result.score is not None %}How {{ result.score|floatformat:2 }}% is calculated{% else %}Why there’s no score yet{% endif %}</h3>
+                        <p class="full"><b>Share when fully graded</b> · Each course’s weight (1–5) is shown as a share of the total weight ({{ result.weight_total }}).{% if result.status != "complete" %} A course counts less while grades are missing. Only its graded portion counts toward the current score.{% endif %}</p>
                         <div class="contrib">
                         {% for course in result.courses %}
                             <div class="line{% if course.status != 'complete' %} missing{% endif %}">
                                 <span><a href="{% url 'enrollment_outcomes' course.enrollment.pk %}"><b>{{ course.enrollment.offering.course.code }}</b></a> {{ course.enrollment.offering.course.title }}<br>
-                                    <span class="s">{% if course.missing %}Missing: {% for assessment in course.missing %}{{ assessment.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% elif course.status == "complete" %}All graded{% else %}{{ course.coverage|floatformat:"-1" }}% graded{% endif %}</span></span>
+                                    <span class="s">{% if course.missing %}{{ course.coverage|floatformat:"-1" }}% graded · Missing: {% for assessment in course.missing %}{{ assessment.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% elif course.status == "complete" %}All graded{% else %}{{ course.coverage|floatformat:"-1" }}% graded{% endif %}</span></span>
                                 <span class="w"><b>{{ course.weight|share:result.weight_total }}</b><small>weight {{ course.weight }}</small></span>
                                 <span class="p sc" {% if course.score is not None %}style="--t:{{ course.score|score_text }}"{% endif %}>{% if course.score is not None %}{{ course.score|floatformat:2 }}%{% else %}–{% endif %}</span>
                                 <span>
@@ -148,7 +162,6 @@
                             </div>
                         {% endfor %}
                         </div>
-                        <p class="foot">Each course counts by its weight (1–5) as a share of the total weight ({{ result.weight_total }}).{% if result.status != "complete" %} A course with missing grades counts less, in proportion to how much of it is graded, so this score can still change.{% endif %}</p>
                         {% if result.unmapped_enrollments %}
                             <p class="foot">{{ result.unmapped_enrollments|length }} other course{{ result.unmapped_enrollments|length|pluralize }} {{ result.unmapped_enrollments|length|pluralize:"doesn’t,don’t" }} count toward {{ result.outcome.code }}.</p>
                         {% endif %}
@@ -162,21 +175,6 @@
     </section>
 
     <aside class="side-col">
-        <section class="panel" id="attention">
-            <div class="panel-head"><h2>Missing grades</h2>{% if attention %}<span class="count-badge">{{ attention|length }}</span>{% endif %}</div>
-            {% for item in attention %}
-                <div class="attn">
-                    <span class="ic"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></span>
-                    <div>
-                        <b>{{ item.assessment.name }}, {{ item.enrollment.offering.course.code }}</b>
-                        <p>{% if item.outcomes %}{% for outcome in item.outcomes %}{{ outcome.code }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} and {% else %}, {% endif %}{% endif %}{% endfor %} {{ item.outcomes|length|pluralize:"stays,stay" }} incomplete until it’s entered.{% else %}{{ item.enrollment.offering.course.title }}{% endif %}</p>
-                        {% if academic_can_grade %}<a class="btn btn-primary btn-sm" href="{% url 'enrollment_grade_editor' item.enrollment.pk %}#id_score_{{ item.assessment.pk }}">Enter grade</a>{% else %}<a href="{% url 'enrollment_outcomes' item.enrollment.pk %}">Open course</a>{% endif %}
-                    </div>
-                </div>
-            {% empty %}
-                <p class="panel-note">Nothing missing. All grades are in.</p>
-            {% endfor %}
-        </section>
         <section class="panel">
             <div class="panel-head"><h2>Courses</h2></div>
             {% for course in courses %}

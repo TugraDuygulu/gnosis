@@ -148,8 +148,22 @@ def student_enroll(request, student_id):
 @require_roles(*COURSES, STUDENT)
 @require_http_methods(["GET"])
 def enrollment_outcomes(request, enrollment_id):
+    context = _enrollment_evidence(request, enrollment_id)
+    context["flow"] = build_flow(context["assessment_results"], context["lo_results"], context["po_results"])
+    return render(request, "core/enrollment_outcomes.html", context)
+
+
+@transaction.atomic
+def _enrollment_evidence(request, enrollment_id):
+    """Read the table, explanations and calculators from one SQLite snapshot.
+
+    Load template relationships here so rendering can run outside the read
+    transaction without mixing grades from a later instructor save.
+    """
     enrollment = get_object_or_404(
-        enrollments_for(request),
+        enrollments_for(request).select_related(
+            "student", "offering__course", "offering__curriculum", "offering__po_framework",
+        ),
         pk=enrollment_id,
     )
 
@@ -164,9 +178,9 @@ def enrollment_outcomes(request, enrollment_id):
     for assessment in offering.assessments.order_by("pk"):
         grade = grades_by_assessment.get(assessment.pk)
         score = grade.score if grade is not None else None
-        mappings = assessment.lo_mappings.select_related(
+        mappings = list(assessment.lo_mappings.select_related(
             "learning_outcome"
-        ).order_by("learning_outcome__pk")
+        ).order_by("learning_outcome__pk"))
 
         assessment_results.append({
             "assessment": assessment,
@@ -210,12 +224,12 @@ def enrollment_outcomes(request, enrollment_id):
         for po in ProgramOutcome.objects.filter(
             framework=offering.po_framework
         ):
-            mappings = LOPOMapping.objects.filter(
+            mappings = list(LOPOMapping.objects.filter(
                 program_outcome=po,
                 learning_outcome__curriculum=offering.curriculum,
             ).select_related(
                 "learning_outcome"
-            ).order_by("learning_outcome__pk")
+            ).order_by("learning_outcome__pk"))
             if not mappings:
                 unmapped_po_count += 1
                 continue
@@ -231,8 +245,8 @@ def enrollment_outcomes(request, enrollment_id):
                 "strength_total": sum(mapping.strength for mapping in mappings),
                 "state": evidence_state(result, True),
             })
-    missing = missing_assessments(enrollment)
-    return render(request, "core/enrollment_outcomes.html", {
+    missing = [row["assessment"] for row in assessment_results if row["score"] is None]
+    return {
         "enrollment": enrollment,
         "lo_results": lo_results,
         "po_results": po_results,
@@ -240,24 +254,33 @@ def enrollment_outcomes(request, enrollment_id):
         "assessment_results": assessment_results,
         "missing": missing,
         "graded_count": len(assessment_results) - len(missing),
-        "flow": build_flow(assessment_results, lo_results, po_results),
-    })
+    }
+
+
 @report_request(*DIRECTORY, STUDENT)
 def student_outcomes(request, student_id, framework_id):
     query_ids(request)
     try:
-        report = build_report(request, report_type="student", delivery="html",
-                              student_id=student_id, framework_id=framework_id)
+        context = _student_evidence(request, student_id, framework_id)
     except ReportLimitExceeded as exc:
+        frameworks = report_frameworks().filter(program_id=exc.framework.program_id)
         return render_report_limit(request, exc, report_type="student", student_id=student_id,
-                                   frameworks=report_frameworks().filter(program_id=exc.framework.program_id))
+                                   frameworks=list(frameworks))
+    return render(request, "core/student_outcomes.html", context)
+
+
+@transaction.atomic
+def _student_evidence(request, student_id, framework_id):
+    """Keep cumulative scores, missing assessments and course progress on one snapshot."""
+    report = build_report(request, report_type="student", delivery="html",
+                          student_id=student_id, framework_id=framework_id)
     student = report.students[0]
     framework = get_object_or_404(POFramework, pk=report.framework_id)
 
-    enrollments = student.enrollments.filter(
+    enrollments = list(student.enrollments.filter(
         status="active",
         offering__po_framework=framework,
-    ).select_related("offering__course", "offering__instructor").order_by("offering__course__code", "pk")
+    ).select_related("offering__course", "offering__instructor").order_by("offering__course__code", "pk"))
 
     # Missing grades and the program outcomes each one holds back.
     contributions = set(CoursePOContribution.objects.filter(
@@ -303,11 +326,11 @@ def student_outcomes(request, student_id, framework_id):
         po_results.append(row)
 
     states = [row["state"] for row in po_results]
-    return render(request, "core/student_outcomes.html", {
+    return {
         "report": report, "report_csv_url": csv_url(report, request),
         "student": student,
         "framework": framework,
-        "frameworks": student.program.po_frameworks.order_by("version_number", "pk"),
+        "frameworks": list(student.program.po_frameworks.order_by("version_number", "pk")),
         "enrollments": enrollments,
         "po_results": po_results,
         "courses": courses,
@@ -317,7 +340,9 @@ def student_outcomes(request, student_id, framework_id):
         "pending_count": states.count("some") + states.count("none"),
         "unmeasured_count": states.count("unmeasured"),
         "error_count": states.count("error"),
-    })
+    }
+
+
 @require_roles(*COURSES, STUDENT)
 @require_http_methods(["GET"])
 def student_list(request):
@@ -556,21 +581,34 @@ def offering_gradebook(request, offering_id):
 @report_request(*DIRECTORY)
 def program_overview(request):
     filters = query_ids(request, "framework", "offering")
-    frameworks = report_frameworks()
-    cohort_id = filters.get("offering")
-    if not filters and not frameworks.exists():
-        return render(request, "core/program_overview.html", {
+    with transaction.atomic():
+        frameworks = {f.pk: f for f in report_frameworks()}
+        try:
+            context = _program_evidence(request, filters, frameworks)
+        except ReportLimitExceeded as exc:
+            # Reuse the selector's framework with its program already loaded.
+            limit = exc
+            limit.framework = frameworks[exc.framework.pk]
+            options = list(report_offerings(request).filter(po_framework=exc.framework))
+        else:
+            limit = None
+    if limit:
+        return render_report_limit(request, limit, report_type="program", frameworks=list(frameworks.values()),
+                                   selected_cohort_offering_id=filters.get("offering"), cohort_offerings=options)
+    return render(request, "core/program_overview.html", context)
+
+
+def _program_evidence(request, filters, frameworks):
+    """Read the cumulative report and offering-scoped progress in the same transaction."""
+    if not filters and not frameworks:
+        return {
             "frameworks": [], "cohort_offerings": [], "selected_cohort_offering_id": None,
             "report": None, "report_csv_url": None,
-        })
-    try:
-        report = build_report(request, report_type="program", delivery="html",
-                              framework_id=filters.get("framework"), cohort_offering_id=cohort_id)
-    except ReportLimitExceeded as exc:
-        return render_report_limit(request, exc, report_type="program", frameworks=frameworks,
-                                   selected_cohort_offering_id=cohort_id,
-                                   cohort_offerings=report_offerings(request).filter(po_framework=exc.framework))
-    framework = get_object_or_404(POFramework, pk=report.framework_id)
+        }
+    cohort_id = filters.get("offering")
+    report = build_report(request, report_type="program", delivery="html",
+                          framework_id=filters.get("framework"), cohort_offering_id=cohort_id)
+    framework = frameworks[report.framework_id]
     cohort_offerings = report_offerings(request).filter(po_framework=framework)
     outcomes = report.outcomes
     students = []
@@ -607,10 +645,10 @@ def program_overview(request):
             "missing": active * assessments - graded,
         })
 
-    return render(request, "core/program_overview.html", {
+    return {
         "report": report, "report_csv_url": csv_url(report, request),
-        "frameworks": frameworks, "framework": framework,
-        "cohort_offerings": cohort_offerings, "selected_cohort_offering_id": cohort_id,
+        "frameworks": list(frameworks.values()), "framework": framework,
+        "cohort_offerings": list(cohort_offerings), "selected_cohort_offering_id": cohort_id,
         "outcomes": outcomes,
         "students": students,
         "summary": summary,
@@ -621,4 +659,4 @@ def program_overview(request):
         # with students but no assessments has nothing to grade yet.
         "expected_total": sum(item["expected"] for item in classes),
         "without_assessments": sum(1 for item in classes if item["students"] and not item["assessments"]),
-    })
+    }

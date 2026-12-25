@@ -12,6 +12,31 @@ def history_key(enrollment_id):
     return f"Gnosis grade history / enrollment {enrollment_id}"
 
 
+def has_history(enrollment_ids, using):
+    return LogEntry.objects.using(using).filter(
+        object_repr__in=[history_key(pk) for pk in enrollment_ids],
+        content_type=ContentType.objects.db_manager(using).get_for_model(Grade),
+    ).exists()
+
+
+def has_assessment_history(assessment_id, using):
+    # An Admin delete can leave only the assessment identifier in the JSON
+    # event. This fallback runs only for a move without live grades or links.
+    entries = LogEntry.objects.using(using).filter(
+        content_type=ContentType.objects.db_manager(using).get_for_model(Grade),
+        object_repr__startswith=history_key(""),
+    )
+    for message in entries.values_list("change_message", flat=True).iterator():
+        try:
+            event = json.loads(message)[1]["gnosis_grade_change"]
+            if (event["after"] or event["before"])["assessment_id"] == assessment_id:
+                return True
+        except (ValueError, KeyError, IndexError, TypeError):
+            # Unreadable grade history cannot establish that a move is safe.
+            return True
+    return False
+
+
 def grade_state(grade):
     return {
         "score": None if grade.score is None else str(grade.score),

@@ -151,12 +151,15 @@
   function update(input) {
     var live = document.getElementById(input.id + "_live");
     var raw = input.value.trim().replace(",", ".");
+    // Match GradeScoreField. An exponent shifts the decimal point before
+    // the server checks precision (e.g. 1e-2 has two decimal places).
+    var parts = /^[+-]?(?=\d|\.)\d*(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(raw);
     var max = parseFloat(input.dataset.max);
     var bad = false;
     if (live) { live.className = "live"; live.removeAttribute("style"); }
-    if (raw === "") {
+    if (input.value === "") {
       if (live) { live.className = "live empty"; live.textContent = "Not graded yet"; }
-    } else if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
+    } else if (!parts || Number(raw) < 0 || (parts[1] || "").length - Number(parts[2] || 0) > 2) {
       bad = "Use a number like 42.5";
     } else if (parseFloat(raw) > max) {
       bad = "Maximum is " + input.dataset.max;
@@ -169,8 +172,8 @@
     }
     if (bad && live) { live.className = "live err"; live.textContent = bad; }
     if (bad) input.setAttribute("aria-invalid", "true"); else if (!input.dataset.serverError) input.removeAttribute("aria-invalid");
-    input.classList.toggle("changed", input.value.trim() !== input.dataset.initial);
-    return { changed: input.value.trim() !== input.dataset.initial, bad: !!bad };
+    input.classList.toggle("changed", input.value !== input.dataset.initial);
+    return { changed: input.value !== input.dataset.initial, bad: !!bad };
   }
   function refresh() {
     var changed = 0, bad = 0;

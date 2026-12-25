@@ -81,6 +81,7 @@
             </div>
         </div>
         {% endif %}
+        <p class="pan-hint screen-only">Scroll across for more columns →</p>
         <div class="table-scroll">
             <table class="list gradebook">
                 <thead>
@@ -109,6 +110,7 @@
                         </th>
                         {% for field in row.fields %}
                             <td class="r">
+                                <span class="mobile-label" aria-hidden="true">{{ field.label }}<small>out of {{ field.field.max_value|floatformat:"-2" }}</small></span>
                                 <span class="entry compact"><label class="sr-only" for="{{ field.auto_id }}">{{ field.label }}, {{ row.enrollment.student.full_name }}</label>{{ field }}<span class="sr-only" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span></span>
                                 {{ field.errors }}
                             </td>

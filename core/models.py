@@ -50,7 +50,52 @@ class Student(models.Model):
         return f"{self.student_number} — {self.full_name}"
 
 
-class CourseCurriculum(models.Model):
+class _EvidenceParent(models.Model):
+    """Validate moves on the form, then recheck against persisted links when saving."""
+
+    class Meta:
+        abstract = True
+
+    def _check_move(self, using, fields, *, lock=False):
+        if self.pk is None or not fields:
+            return
+        original = type(self).objects.using(using).filter(pk=self.pk)
+        if lock:
+            original = original.select_for_update()
+        previous = original.values(*fields).first()
+        if previous:
+            changed = [field for field in fields if previous[field] != getattr(self, field + "_id")]
+            if changed and self._has_dependents(using):
+                raise ValidationError({field: "Cannot reassign this record while linked academic evidence "
+                                              "or grade history depends on it." for field in changed})
+
+    def clean_fields(self, exclude=None):
+        super().clean_fields(exclude=exclude)
+        fields = [field for field in self.guarded_fields if not exclude or field not in exclude]
+        self._check_move(router.db_for_write(type(self), instance=self), fields)
+
+    def save(self, *, using=None, update_fields=None, **kwargs):
+        using = using or router.db_for_write(type(self), instance=self)
+        fields = self.guarded_fields
+        if update_fields is not None:
+            update_fields = frozenset(update_fields)
+            fields = [f for f in fields if f in update_fields or f + "_id" in update_fields]
+        elif using == self._state.db:
+            # Don't load deferred keys and unintentionally expand a partial update.
+            fields = [f for f in fields if f + "_id" not in self.get_deferred_fields()]
+        if self.pk is None or not fields:
+            return super().save(using=using, update_fields=update_fields, **kwargs)
+        with transaction.atomic(using=using):
+            self._check_move(using, fields, lock=True)
+            return super().save(using=using, update_fields=update_fields, **kwargs)
+
+
+class CourseCurriculum(_EvidenceParent):
+    guarded_fields = ("course",)
+
+    def _has_dependents(self, using):
+        return self.offerings.using(using).exists()
+
     course = models.ForeignKey(
         Course,
         on_delete=models.PROTECT,
@@ -112,7 +157,16 @@ class ProgramOutcome(models.Model):
     def __str__(self):
         return f"{self.framework} - {self.code}"
 
-class CourseOffering(models.Model):
+class CourseOffering(_EvidenceParent):
+    guarded_fields = ("course", "curriculum")
+
+    def _has_dependents(self, using):
+        from .grade_history import has_history
+
+        return (AssessmentLOMapping.objects.using(using).filter(assessment__offering=self).exists()
+                or Grade.objects.using(using).filter(enrollment__offering=self).exists()
+                or has_history(self.enrollments.using(using).values_list("pk", flat=True), using))
+
     course = models.ForeignKey(
         Course,
         on_delete=models.PROTECT,
@@ -160,9 +214,13 @@ class CourseOffering(models.Model):
                     )
                 })
 
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        return super().save(*args, **kwargs)
+    def save(self, *, using=None, **kwargs):
+        using = using or router.db_for_write(type(self), instance=self)
+        with transaction.atomic(using=using):
+            if self.curriculum_id is not None:
+                self.curriculum = CourseCurriculum.objects.using(using).select_for_update().get(pk=self.curriculum_id)
+            self.full_clean()
+            return super().save(using=using, **kwargs)
 
     def __str__(self):
         return (
@@ -171,7 +229,14 @@ class CourseOffering(models.Model):
         )
 
 
-class Enrollment(models.Model):
+class Enrollment(_EvidenceParent):
+    guarded_fields = ("student", "offering")
+
+    def _has_dependents(self, using):
+        from .grade_history import has_history
+
+        return self.grades.using(using).exists() or has_history([self.pk], using)
+
     student = models.ForeignKey(
         Student,
         on_delete=models.PROTECT,
@@ -194,7 +259,20 @@ class Enrollment(models.Model):
 
     def __str__(self):
         return f"{self.student.student_number} — {self.offering}"
-class Assessment(models.Model):
+
+
+class Assessment(_EvidenceParent):
+    guarded_fields = ("offering",)
+
+    def _has_dependents(self, using):
+        from .grade_history import has_assessment_history
+
+        return (self.grades.using(using).exists()
+                or self.lo_mappings.using(using).exclude(
+                    learning_outcome__curriculum__offerings__pk=self.offering_id,
+                ).exists()
+                or has_assessment_history(self.pk, using))
+
     offering = models.ForeignKey(
         CourseOffering,
         on_delete=models.PROTECT,
@@ -295,7 +373,12 @@ class Grade(models.Model):
     def save(self, *, using=None, **kwargs):
         using = using or router.db_for_write(Grade, instance=self)
         with transaction.atomic(using=using):
-            # A caller may still hold an Assessment from before a maximum change.
+            # A caller may hold a parent from before a reassignment or maximum change.
+            if self.enrollment_id is not None:
+                current = Enrollment.objects.using(using).select_for_update().get(pk=self.enrollment_id)
+                if self.enrollment.student_id != current.student_id:
+                    raise ValidationError("The enrollment has changed. Reload before entering grades.")
+                self.enrollment = current
             if self.assessment_id is not None:
                 assessments = Assessment.objects.using(using).select_for_update()
                 self.assessment = assessments.get(pk=self.assessment_id)
@@ -314,7 +397,12 @@ class Grade(models.Model):
         return f"{self.enrollment} — {self.assessment.name}: {self.score}"
 
 
-class LearningOutcome(models.Model):
+class LearningOutcome(_EvidenceParent):
+    guarded_fields = ("curriculum",)
+
+    def _has_dependents(self, using):
+        return self.assessment_mappings.using(using).exists()
+
     curriculum = models.ForeignKey(
         CourseCurriculum,
         on_delete=models.PROTECT,
@@ -374,9 +462,19 @@ class AssessmentLOMapping(models.Model):
                     )
                 })
 
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        return super().save(*args, **kwargs)
+    def save(self, *, using=None, **kwargs):
+        using = using or router.db_for_write(type(self), instance=self)
+        with transaction.atomic(using=using):
+            if self.assessment_id is not None:
+                self.assessment = Assessment.objects.using(using).select_for_update().select_related(
+                    "offering",
+                ).get(pk=self.assessment_id)
+            if self.learning_outcome_id is not None:
+                self.learning_outcome = LearningOutcome.objects.using(using).select_for_update().get(
+                    pk=self.learning_outcome_id,
+                )
+            self.full_clean()
+            return super().save(using=using, **kwargs)
 
     def __str__(self):
         return (
