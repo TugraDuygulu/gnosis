@@ -1,6 +1,6 @@
 # Development workflow and evidence
 
-Use [AGENTS.md](../AGENTS.md) and the linked sprint control issue for current owners, reviewers and acceptance requirements. The original workflow was approved by Tuğra on 31 October 2026. Keep project context in repository Markdown and linked issues or PRs. Keep private notes private. Branch-protection configuration is a separate decision. Record actual reviews and checks at the revision where they occurred.
+Use [AGENTS.md](../AGENTS.md), the work issue and any linked sprint control issue for owners, reviewers and acceptance requirements. The original workflow was approved by Tuğra on 31 October 2026. Keep project context in repository Markdown and linked issues or PRs. Keep private notes private. Branch-protection configuration is a separate decision. Record actual reviews and checks at the revision where they occurred.
 
 ## One bounded change
 
@@ -35,11 +35,14 @@ python manage.py test --verbosity 2
 git diff --check
 ```
 
-The Django checks workflow runs the dependency, configuration, migration and
-test checks on Ubuntu with SQLite for pushes and pull requests. Tests create
-their own database using migrations; they do not use local student records.
-This checks the development configuration. It does not certify production
-deployment or cross-database compatibility.
+[Django checks](../.github/workflows/django.yml) run on pushes, pull requests
+and manual dispatch. The Ubuntu job checks dependencies, configuration,
+migration drift and tests with SQLite. The suite uses disposable data.
+In the [PowerShell setup](../README.md#windows-powershell), replace `python`
+in these checks with `.\.venv\Scripts\python.exe`.
+[Packaging](release_artifact.md) runs on pushes to `main`, manual dispatch and
+PRs changing the release workflow or `requirements.txt`. A documentation-only
+PR normally runs Django checks alone. Neither workflow deploys the application.
 
 After pushing, inspect the actual Actions result for the PR's current revision
 and attach its run link to the PR or issue. A local pass is not a successful

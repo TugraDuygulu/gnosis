@@ -1,6 +1,34 @@
 # Academic requirements checklist
 
-Use these 96 IDs from the 6 December academic requirements matrix for the CSE311 and CSE321 drafts (#56 and #57) and final reports (#60 and #61). For each applicable row, record the report page, evidence revision or artifact, and review outcome in the report evidence log. Refresh those references against the selected release at final submission. A recorded delivery needs its own confirmation. For examples and optional technologies, a reasoned account of use or non-use is sufficient.
+## Reading the evidence
+
+The [final review](https://github.com/TugraDuygulu/gnosis/issues/37#issuecomment-8120973266)
+records approval of two eight-page reports. [CSE311](https://github.com/TugraDuygulu/gnosis/issues/60)
+and [CSE321](https://github.com/TugraDuygulu/gnosis/issues/61) give their respective PDF
+hashes and evidence. The reporting cutoff was **27 December 2026 at 16:30
+Europe/Istanbul**. Use that snapshot for contributor and code-frequency figures.
+The [approved application](https://github.com/TugraDuygulu/gnosis/issues/58#issuecomment-8120969983)
+is a separate reference. For Windows verification, see the [original measurements on PR #99](https://github.com/TugraDuygulu/gnosis/pull/99#issuecomment-8067432383)
+and the [summary and Mac inventory in #61](https://github.com/TugraDuygulu/gnosis/issues/61).
+
+The 96 rows below preserve the 6 December matrix and original issue assignments.
+[Sprint 5](https://github.com/TugraDuygulu/gnosis/issues/36) split draft assembly
+out of [installation #56](https://github.com/TugraDuygulu/gnosis/issues/56)
+and [independent recovery #57](https://github.com/TugraDuygulu/gnosis/issues/57).
+
+| Course | December first draft | Later review proof | Final acceptance |
+| --- | --- | --- | --- |
+| CSE311 | [#88](https://github.com/TugraDuygulu/gnosis/issues/88) · [coverage](cse311/COVERAGE.md) | [PR #98](https://github.com/TugraDuygulu/gnosis/pull/98) | [#60](https://github.com/TugraDuygulu/gnosis/issues/60) |
+| CSE321 | [#89](https://github.com/TugraDuygulu/gnosis/issues/89) · [coverage](cse321/first-draft/COVERAGE.md) | [PR #99](https://github.com/TugraDuygulu/gnosis/pull/99) | [#61](https://github.com/TugraDuygulu/gnosis/issues/61) |
+
+The [November workspace](cse321/README.md), [design inputs](design_inputs.md),
+repository previews and review proofs describe their own revisions. For current
+account setup, follow the [role walkthrough](../academic_roles.md#fictional-walkthrough).
+Use the
+[delivery record](https://github.com/TugraDuygulu/gnosis/issues/31) for the revised
+29 December presentation date (D13) and separate physical handover requirements.
+For each applicable row, retain the page, evidence revision or artifact and review
+outcome. For optional technologies, an explanation of use or non-use is sufficient.
 
 Page references use the **physical PDF page**, starting at one. B = CSE311/CSE321 Team Project Brief, G = Team Project Guidelines, F311 = CSE311 Report Format, F321 = CSE321 Report Format. The November joint checkpoint had separate instructor instructions. Its limits applied to that checkpoint.
 
@@ -13,9 +41,10 @@ Page references use the **physical PDF page**, starting at one. B = CSE311/CSE32
 | Academic responsibilities and design choices | Q01–Q13 |
 | Final delivery and human evidence | D01–D03, D05–D17, A04, T22 |
 
-[Board evidence](https://github.com/users/TugraDuygulu/projects/1/views/2) and the [23 November decision](https://github.com/TugraDuygulu/gnosis/issues/33#issuecomment-7097720736) support 16 retrospectively estimated Sprint 1 completed points, zero carryover and no recorded original point commitment. The exact estimation date is uncertain. Keep this result outside prospective velocity averages and forecasts.
+The [board](https://github.com/users/TugraDuygulu/projects/1/views/2) may require access.
+The [Sprint 1 record](../sprints/SPRINT_01.md) and [23 November decision](https://github.com/TugraDuygulu/gnosis/issues/33#issuecomment-7097720736) support 16 retrospectively estimated Sprint 1 completed points, zero carryover and no recorded original point commitment. The exact estimation date is uncertain. Keep this result outside prospective velocity averages and forecasts.
 
-The [Sprint 3 review](https://github.com/TugraDuygulu/gnosis/issues/34) records 21/21 delivered points, velocity 21 and zero carryover. The [Sprint 4 commitment](https://github.com/TugraDuygulu/gnosis/issues/35) records 34 original points and zero incoming carryover. Use #78 and #79 for the two Admin implementations and #53 for independent results when available. For P10, discussion of a further distinguishing feature remains open. No new feature has been selected or included in this commitment.
+The [Sprint 3 review](https://github.com/TugraDuygulu/gnosis/issues/34) records 21/21 delivered points, velocity 21 and zero carryover. The [Sprint 4 commitment](https://github.com/TugraDuygulu/gnosis/issues/35) records 34 original points and zero incoming carryover. See [#78](https://github.com/TugraDuygulu/gnosis/issues/78) and [#79](https://github.com/TugraDuygulu/gnosis/issues/79) for the Admin protections and [#53](https://github.com/TugraDuygulu/gnosis/issues/53) for independent verification. For P10 see the [rehearsed outcome walkthrough](https://github.com/TugraDuygulu/gnosis/issues/59#issuecomment-8120970849).
 
 ## Product requirements
 

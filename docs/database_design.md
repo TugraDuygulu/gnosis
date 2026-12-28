@@ -1,12 +1,46 @@
-# Gnosis v0.1 database model and ERD
+# Gnosis database design
 
-**Historical measurement scope.** The counts, diagrams and scripts below describe core migrations through 0009. Main subsequently added academic identity links (0010) and grade import receipts (0011). Use the [archived inventory](data/pilot_2026-11-01/schema_inventory.json) for the original figures. Since #52 the measurement script discovers and classifies every table instead of asserting 15 models. The [7 December snapshot](data/schema_2026-12-07/table_metrics.md) records 16 application models and 27 tables with logical, record and page sizes. The [measurement guide](measurement.md) defines these measures. `build_schema_docs.py` still regenerates the archived 15-model dictionary and diagrams.
+## Approved application schema
+
+At [`8361a6c`](https://github.com/TugraDuygulu/gnosis/commit/8361a6cdaa691db1f3b25f6009edc8412bb141ea),
+the [models](../core/models.py) and [migrations](../core/migrations/) define **16 application
+tables, 68 columns, 22 foreign keys and 37 indexes**. The measured SQLite file also
+contains ten Django tables and `sqlite_sequence`. See the [CSE321 inventory](https://github.com/TugraDuygulu/gnosis/issues/61#issuecomment-8069811955)
+for the 350-student fixture and the [measurement guide](measurement.md) for reproduction.
+
+Two migrations extend the November ERD. The December draft diagrams show the
+[identity and version links](reports/cse321/first-draft/figures/identity-version.svg)
+and [evidence keys](reports/cse321/first-draft/figures/evidence-keys.svg).
+
+- [0010](../core/migrations/0010_academic_accounts.py) adds optional, unique
+  `user_id` links on Student and Instructor. Django uses `SET_NULL` on these two links.
+- [0011](../core/migrations/0011_grade_import_receipt.py) adds GradeImportReceipt.
+  Its UUID primary key prevents replay of a confirmed CSV preview. The receipt,
+  grade changes and history share [one transaction](../core/grade_import.py).
+  Grade history still lives in `django_admin_log`.
+
+An assessment maximum cannot be reduced below a recorded score through the
+supported forms. Django also restricts reassignment of records with dependent
+evidence. [Grade edits](../core/grade_editor.py)
+recheck signed revisions and compare the previous score on update. SQLite
+serializes writers and provides no row locks for `select_for_update()`.
+These safeguards depend on the supported write paths. Bulk operations and raw SQL
+can bypass model validation. See [integrity tests](../core/test_grade_integrity_guards.py)
+and [independent verification](https://github.com/TugraDuygulu/gnosis/pull/99#issuecomment-8067432383).
+
+## Historical v0.1 database model and ERD
+
+**Sections 1–9 document the November checkpoint through migration 0009.**
+The figures, validation limits and review plans below belong to that date.
+[Issue #2](https://github.com/TugraDuygulu/gnosis/issues/2) closed after review.
+The [SQL guide](../sql/README.md) and [CSE321 acceptance](https://github.com/TugraDuygulu/gnosis/issues/61)
+record the subsequent results.
 
 Verified on 1 November 2026 against application source at `31890b81b43c9479c4d4ec5ea8fa4b87ee48f403`, migrations `core.0001`–`core.0009`, and a fresh fictional pilot database. This documents existing behavior; it does not approve a schema redesign or institutional policy. Prepared for review under [issue #2](https://github.com/TugraDuygulu/gnosis/issues/2) and the CSE321 Section 3 material tracked by #13.
 
 ## 1. Scope and evidence
 
-The application has **15 models, 15 application tables, 64 columns and 20 foreign keys**. Django authentication, sessions, content types, migration records and admin logging are separate infrastructure tables. Grade-change history uses `django_admin_log`; it is not a sixteenth application model.
+The November application had **15 models, 15 application tables, 64 columns and 20 foreign keys**. Django authentication, sessions, content types, migration records and admin logging are separate infrastructure tables. Grade-change history uses `django_admin_log`; it is not a sixteenth application model.
 
 Sources of truth, in order: [models](../core/models.py), [migrations](../core/migrations/), [calculation services](../core/services/), [native intake validation](../core/student_intake.py), and [calculation policy](calculation_policy.md). The supplied `Gnosis_database_design_v01_review_draft.md` was a review input, independently checked rather than adopted as authority.
 
@@ -106,7 +140,7 @@ SQLite tables are not STRICT. `varchar(n)` lengths and `DecimalField(max_digits,
 
 `full_clean()` also invokes Django field, uniqueness and constraint validation. Other model classes do not automatically call it on ordinary `save()`; admin/ModelForms can perform validation. `QuerySet.update()`, bulk operations and raw SQL can bypass validating model saves. Existing tests exercise the supported flows; this is not a claim that arbitrary writes are safe.
 
-Changing an assessment maximum or related configuration can invalidate previously valid grades/mappings without resaving those dependents. The database's FKs and CHECKs do not enforce cross-table equality, grade upper bounds, program compatibility or frozen historical configuration. This is an existing integrity limitation, documented here without changing behavior.
+In v0.1, changing an assessment maximum or related configuration could invalidate previously valid grades or mappings without resaving those dependents. The database's FKs and CHECKs do not enforce cross-table equality, grade upper bounds, program compatibility or frozen historical configuration. The [approved application](#approved-application-schema) adds checks in Django.
 
 Unresolved policies remain: retake/equivalence selection; publication/finalization and immutable versions; status lifecycle transitions; institution-wide required-course coverage; and rules for editing historical configuration. `status` fields are stored strings, not an implemented approval state machine. Native enrollment guards reduce ambiguity but do not settle institutional retake policy. The calculator fails explicitly if multiple eligible, mapped enrollments represent the same course.
 
@@ -159,18 +193,23 @@ The snapshot was built with **migrate then seed_pilot once**, in a new temporary
 
 The [table metrics](data/pilot_2026-11-01/table_metrics.md) list every application, Django infrastructure and SQLite internal table with rows, columns, record payload bytes, allocated table bytes and separately allocated index bytes. The file measured **344,064 bytes**, 84 pages of 4,096 bytes, zero free pages. Each tiny application table occupies one 4,096-byte B-tree page; its record payload is much smaller. `dbstat` payload measures encoded B-tree records, not a sum of declared field widths, and allocated pages include overhead/unused space. Neither figure is a production capacity estimate. Infrastructure and the SQLite catalog account for space outside the 15 application tables.
 
-Reproduce from a checkout using the project's existing environment (choose a new output directory):
+To run the same pilot recipe on the **checked-out schema**, use the pinned Python
+environment from the repository root and a new output directory. With 0011 applied,
+expect 16 application tables. The [archived inventory](data/pilot_2026-11-01/schema_inventory.json)
+preserves the original 15-table measurements.
 
 ```sh
-.venv/bin/python docs/tools/measure_schema.py --output-dir /tmp/gnosis-schema-review
+python docs/tools/measure_schema.py --output-dir ../gnosis-schema-review
 ```
 
-The script configures an isolated database before Django setup, verifies migration/model state agreement, checks all migrated tables/columns, runs integrity and FK checks, and captures PRAGMA DDL/index/FK metadata. Size measurement uses Python `dbstat` when available, otherwise a read-only system SQLite CLI with `dbstat`; absence of both is reported as unavailable, not invented. Measurements can vary with engine versions and page configuration. The checked-in snapshot records those conditions and source hashes. It is a **November 1 checkpoint**, not the report's final-stage database: regenerate against the selected final fictional dataset before submission.
+The script configures an isolated database before Django setup, verifies migration/model state agreement, checks all migrated tables/columns, runs integrity and FK checks, and captures PRAGMA DDL/index/FK metadata. Size measurement uses Python `dbstat` when available, otherwise a read-only system SQLite CLI with `dbstat`; absence of both is reported as unavailable, not invented. Measurements can vary with engine versions and page configuration. The checked-in snapshot records those conditions and source hashes. The [7 December snapshot](data/schema_2026-12-07/table_metrics.md) uses the pilot recipe after migrations 0010 and 0011.
 
-To regenerate diagram sources/dictionaries from this checked-in inventory:
+The following optional generator **overwrites tracked files**. Run it only in a
+disposable copy to rebuild diagrams and dictionaries from the archived November
+inventory. It ignores new measurements.
 
 ```sh
-python3 docs/tools/build_schema_docs.py
+python -X utf8 docs/tools/build_schema_docs.py
 ```
 
 Mermaid is version-controlled and can render in GitHub. The optional SVG/PNG exports are generated from sibling Graphviz DOT sources derived from the **same inventory**, not a separate hand-maintained schema. Renderer setup and command are in [render_schema.mjs](tools/render_schema.mjs); its pinned npm packages are documentation-only and are not application requirements.
@@ -183,7 +222,7 @@ This supports a normalized transactional design, but a blanket claim of strict 3
 
 For the official **CSE321 Report Format 2**, Section 3 should use the full ERD plus legible focused figures, the field dictionary, relationship/normalization explanation and measured table metrics. Check figures at the specified 125% viewing scale. Section 2 separately requests system components and a class/object diagram: the relational ERD does not show services, views, forms, object behavior or component dependencies and should not be presented as satisfying both purposes. This task supplies Section 3 material, not a new complete Section 2 architecture diagram.
 
-The report also asks for physical design (Section 4), transactions/isolation (Section 5), actual member work (Section 6), and final-stage sizes. The index inventory supplies evidence for Section 4; it does not claim optimizations or transaction guarantees that were not implemented. Team contributions, review evidence, final dataset measurements and Section 2/5 narrative still require their own truthful report preparation under #13. Do not turn this documentation into retroactive team/sprint history.
+The report also asks for physical design (Section 4), transactions/isolation (Section 5), actual member work (Section 6), and final-stage sizes. The index inventory supplies evidence for Section 4; it does not claim optimizations or transaction guarantees that were not implemented. The [November report workspace](reports/cse321/README.md) documents the checkpoint work under #13.
 
 Official sources consulted: **CSE321 Report Format 2**, pp. 1–2 (six report sections and readability); **CSE311 & CSE321 Guidelines**, October 22 version, pp. 14, 16, 18 (November 12 checkpoint, figure readability and report outline), pp. 5–7 (calculation example); **Team Project Brief**, October 22 version, p. 2 (official POs), pp. 12–14 (worked outcome example), pp. 18–20 (course contribution weights and clarifications). The brief's worked example contains rounding inconsistency; implemented Decimal calculations and the approved calculation policy are preserved rather than copying a prematurely rounded result.
 
@@ -203,4 +242,4 @@ Official sources consulted: **CSE321 Report Format 2**, pp. 1–2 (six report se
 
 The old repository document omitted CoursePOContribution, proposed credits-based cross-course weighting, overstated minimum-child cardinalities and implied publication/finalization and grade-history policies that no longer described v0.1. Those proposals are replaced by verified behavior. The supplied review draft correctly identified most of these issues; this revision additionally makes the physical SQL constraints/indexes, SQLite type limits, FK deletion semantics, normalization exception and reproducible measurements explicit.
 
-Issue #2 criteria: CoursePOContribution and its constraints are documented; actual contribution/coverage formulas replace credits; keys/nullability/validation boundaries match source and migrated DDL; active/exact-framework selection and unresolved policies are explicit. The resulting ERD and Section 3 material are **ready for user/team review for #13**. Final acceptance, commit/PR and issue closure remain subject to approval. No schema, calculation or application behavior change is part of this work, and issue #4's SQL deliverables are not started.
+Issue #2 criteria: CoursePOContribution and its constraints are documented; actual contribution/coverage formulas replace credits; keys/nullability/validation boundaries match source and migrated DDL; active/exact-framework selection and unresolved policies are explicit. The owner reviewed the documentation in [PR #21](https://github.com/TugraDuygulu/gnosis/pull/21). [PR #22](https://github.com/TugraDuygulu/gnosis/pull/22) subsequently supplied the SQL evidence.
