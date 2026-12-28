@@ -1,6 +1,12 @@
 # SQLite backup and restore
 
-Use this runbook for #54 and the independent #57 drill. It applies to the Gnosis SQLite database. The drill creates its own fictional source and uses the existing ten-student #52 fixture. Run the commands from a clean clone at the exact revision in the [#57 handoff](https://github.com/TugraDuygulu/gnosis/issues/57). Use [the setup instructions](../README.md#local-setup) to activate Python 3.14 and install the pinned dependencies. The drill handles migration itself.
+This drill uses the ten-student [measurement fixture](measurement.md) in a new
+fictional database. For the approved build, use a [clean clone](release_artifact.md#clean-installation-from-a-clone)
+at `8361a6cdaa691db1f3b25f6009edc8412bb141ea`. Follow [local setup](../README.md#local-setup)
+through installing the pinned dependencies only. The drill runs migrations itself.
+[The Sprint 5 handoff](https://github.com/TugraDuygulu/gnosis/issues/57) and the
+[approved revision’s Windows drill](https://github.com/TugraDuygulu/gnosis/pull/99#issuecomment-8067432383)
+cover different revisions.
 
 ## Independent drill
 
@@ -18,7 +24,7 @@ $work = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()
 $rev = git rev-parse HEAD
 ```
 
-The following commands work in either shell. Keep the source, backup and restore directories distinct. A line that fails must be investigated before continuing.
+Run these commands from the clone root with the virtual environment’s Python. In PowerShell, substitute `.\.venv\Scripts\python.exe` for `python` if the environment is inactive. Keep the source, backup and restore directories distinct. A line that fails must be investigated before continuing.
 
 ```sh
 python -m docs.tools.recovery_fixture seed "$work/source"
@@ -28,7 +34,7 @@ python -m docs.tools.sqlite_recovery restore "$work/backup" "$work/restored"
 python -m docs.tools.recovery_fixture verify "$work/restored/pilot.sqlite3"
 ```
 
-Record the commit, OS, Python/Django/SQLite versions, initial fixture digest, backup checksum, timings and final output in #57. Use `python -c "import sys, django, sqlite3; print(sys.version, django.get_version(), sqlite3.sqlite_version)"`. Keep the JSON manifest with the snapshot. Save only fictional, non-sensitive evidence in the issue. On RC selection record the selected revision and repeat affected checks. The author’s drill and CI provide a starting point for the independent reviewer.
+Record the commit, OS, Python/Django/SQLite versions, initial fixture digest, backup checksum, timings and final output for your own run. Use `python -c "import sys, django, sqlite3; print(sys.version, django.get_version(), sqlite3.sqlite_version)"`. Keep the JSON manifest with the snapshot. Share only fictional, non-sensitive results.
 
 ### Expected results
 

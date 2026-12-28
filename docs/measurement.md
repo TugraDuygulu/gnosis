@@ -1,10 +1,22 @@
 # Reproducible measurement fixtures and baseline (#52)
 
-Shared inputs and a repeatable method for Sprint 4 performance work
-([#35](https://github.com/TugraDuygulu/gnosis/issues/35)). #50 and #51 compare their before/after
-results on these fixtures; #53 can use the same data for independent checks. The results describe
-fictional fixtures on one machine. They are not production performance promises, and final
-counts are refreshed in Sprint 6 (#57, #61).
+## Which numbers to use
+
+- **Approved application [`8361a6c`](https://github.com/TugraDuygulu/gnosis/commit/8361a6cdaa691db1f3b25f6009edc8412bb141ea).**
+  The [Mac inventory and measurements](https://github.com/TugraDuygulu/gnosis/issues/61#issuecomment-8069811955)
+  and [independent Windows run](https://github.com/TugraDuygulu/gnosis/pull/99#issuecomment-8067432383)
+  agree on SQL counts at 10 and 350 students. Overview HTML/CSV used 27/19
+  statements, class HTML/CSV 19/18 and student HTML 30 at both sizes.
+  Processing more rows still takes time. CSE321 uses the Mac inventory because
+  the Windows installation lacked `dbstat`.
+- **Sprint 4 [before/after comparison](data/performance_2026-12-13/README.md)** for
+  [#52](https://github.com/TugraDuygulu/gnosis/issues/52). This compares two clean
+  revisions on one machine. Student HTML used 28 statements after that change.
+  At 334 and 350 students, grade book saves went from HTTP 400 to 302.
+  The later requests succeeded where earlier ones failed, so their times are incomparable.
+
+These are sequential Django test-client requests on fictional data. They exclude
+network and browser time and do not measure concurrent load.
 
 ## What the fixture contains
 
@@ -32,7 +44,9 @@ create a new temporary SQLite file for every class size and never open the confi
 empty.
 
 `fixture_digest()` is a SHA-256 over every `core` row (primary keys included, creation
-timestamps excluded) and the fixture accounts. Equal digests mean identical inputs:
+timestamps excluded) and selected account fields including group names.
+It excludes session data and login times. Use the digests below to check the
+fixture inputs across runs.
 
 | Students | Fixture v1 digest |
 | ---: | --- |
@@ -47,23 +61,35 @@ timestamps excluded) and the fixture accounts. Equal digests mean identical inpu
 
 ## Commands
 
-Use the project's Python 3.14 environment from a checkout. Every output directory must be new;
-existing results are never overwritten.
+Run from the root of a clean Git checkout in the pinned Python 3.14 environment.
+Choose new output directories outside the repository. In a source archive without
+Git metadata, pass `--source-ref` with the verified full commit SHA to either tool.
+The flag records your supplied value without checking the source.
+
+To repeat the CSE321 request and inventory procedure, run the following at
+`8361a6c`. Read the 350-student entry in `details.json`. The tool signs in
+four accounts before timing requests. Running `measure_schema.py` alone omits those session rows.
 
 ```sh
-# Baseline: 10/100/350 students, 1 warm-up and 5 timed requests per page (about 4 minutes)
+python docs/tools/measure_performance.py --sizes 10 350 --warmup 1 --repeat 5 --details --output-dir ../gnosis-cse321
+```
+
+### Other examples for macOS and Linux
+
+```sh
+# Default sizes 10/100/350 with 1 warm-up and 5 timed requests per page
 python docs/tools/measure_performance.py --output-dir /tmp/gnosis-perf
 
-# Gradebook field-count boundary
+# Check both sides of the former whole-class field limit
 python docs/tools/measure_performance.py --sizes 333 334 --no-plans \
     --endpoints gradebook_get gradebook_post_unchanged gradebook_post_one_change \
     --output-dir /tmp/gnosis-fields
 
-# After a change (#50/#51): same fixtures, plus a comparison table
+# Compare counts and statuses with the historical baseline. Check runtime before comparing times.
 python docs/tools/measure_performance.py --output-dir /tmp/gnosis-after \
     --compare docs/data/performance_2026-12-07/performance.json
 
-# Keep copies of the fixture databases for a browser walkthrough or #53's probes
+# Keep private copies of the fictional databases for further checks
 python docs/tools/measure_performance.py --sizes 350 --repeat 1 \
     --keep-databases /tmp/gnosis-fixture-db --output-dir /tmp/gnosis-perf-350
 
@@ -73,17 +99,19 @@ python docs/tools/measure_schema.py --recipe perf --students 350 --output-dir /t
 ```
 
 `performance.json` holds the counts, statuses, times and digests that `--compare` needs. Add
-`--details` for a `details.json` with every run, statement template, query plan and table
-inventory. `--compare` writes `comparison.md`. It marks a size as "not comparable" when the
+`--details` for a `details.json` with individual runs, the most frequent statement
+templates, sampled query plans and the table inventory. `--compare` writes `comparison.md`. It marks a size as "not comparable" when the
 baseline lacks that size or its fixture digest differs, and an endpoint as "not measured" when
 the baseline did not measure it. Each row shows the HTTP status before and after. The check
 column reads `same` only when both runs returned one, unchanged, expected status. Otherwise it
 names the problem: mixed status, a changed status (for example the #51 gradebook POST at 334
 students going from 400 to 302), or an unexpected status on either side. Such a row describes a
 functional change, so its query and time differences are not an optimization. A line above the
-table names any difference in fixture version, runtime, warmup or repetitions. The fixture accounts in a kept database copy have no usable
-password. To browse a copy, point a disposable settings module at it and set a password there.
-Never repoint a server whose database you want to keep.
+table names any difference in fixture version, runtime, warmup or repetitions.
+
+Treat kept databases as private because they contain sessions. The fixture
+accounts have no usable passwords. To browse a copy, point a disposable settings
+module at it and set a password there. Never repoint an existing server.
 
 ## Method
 
@@ -93,17 +121,21 @@ Never repoint a server whose database you want to keep.
 - **Statements:** counted with a connection execute wrapper. This includes session, role and
   transaction statements and has no 9,000-query cap.
 - **Times:** wall-clock `time.perf_counter()` around one request, after a warm-up. The JSON keeps
-  the min/median/max (`details.json` keeps every run). Repeat runs on the same machine differed by about 10%. These
-  numbers compare revisions on the same machine and are not HTTP or load benchmarks.
+  the min/median/max (`details.json` keeps every run). Compare timings only
+  across matched runs on the same machine.
 - **Gradebook POSTs:** the tool submits every field the page's form contains, as a browser would.
   The one-change submission edits one score. Each POST runs inside a transaction that is rolled
   back, so its statement count includes that transaction's `BEGIN`, and the view's own
-  transaction runs as a savepoint. After all requests the tool recomputes the fixture digest and discards the run if
-  anything changed.
-- **Query plans:** `EXPLAIN QUERY PLAN` for every distinct SELECT issued by the overview, program
-  CSV, class report, gradebook and name search at the largest size.
+  transaction runs as a savepoint. After all requests the tool recomputes the fixture
+  digest and discards the run if the digest changed.
+- **Query plans:** the tool runs `EXPLAIN QUERY PLAN` on a sample of each SELECT
+  template from the last timed request for overview HTML, program CSV, class
+  HTML, grade book GET and name search at the largest size, unless disabled.
 
-## Baseline at `26c4d32` (main, 7 December 2026)
+## Historical baseline · 7 December 2026
+
+The run started from `26c4d32`. Its JSON records `source_dirty: true`, so use the
+[13 December comparison](data/performance_2026-12-13/README.md) for a clean baseline.
 
 Measured with Python 3.14.6, Django 6.1.2 and SQLite 3.53.1 on Linux x86_64 (2 CPUs). The full
 results are in [performance.md](data/performance_2026-12-07/performance.md) and
@@ -129,16 +161,16 @@ results are in [performance.md](data/performance_2026-12-07/performance.md) and
   report grows by 20 statements per student.
 - **Comparison with the Sprint 3 review.** That review recorded 296 / 2,816 / 9,816 overview
   statements, 28 per student, and 2.91 s at 350 on another machine and an unpublished fixture.
-  The growth has the same linear form; the constants differ. From now on, compare against this
-  fixture's numbers.
+  The statement count grew linearly on both fixtures, at different rates.
 - **Gradebook page: 2 statements per student** (each row's revision snapshot).
 - **Student list and search: constant statements.** Search scans `core_student`, because a
   contains-match cannot use the student-number index. The list's time grows with the rows rendered.
 
 ## Gradebook field limit
 
-A full gradebook submission sends one CSRF token, plus each student's scores and revision field:
-`1 + students × (assessments + 1)` fields. Django's `DATA_UPLOAD_MAX_NUMBER_FIELDS` is 1,000.
+On **7 December** the form submitted the whole class. It sent
+`1 + students × (assessments + 1)` fields, including a CSRF token and one revision
+per student. Django's `DATA_UPLOAD_MAX_NUMBER_FIELDS` is 1,000.
 
 | Students (2 assessments) | Fields | Result |
 | ---: | ---: | --- |
@@ -150,16 +182,19 @@ A full gradebook submission sends one CSRF token, plus each student's scores and
 The fixture digest was unchanged after the rejected submissions. Results:
 [field_limit/performance.md](data/performance_2026-12-07/field_limit/performance.md).
 
-## Supported limits at this revision
+## Supported limits in the approved application
 
-- **Full-gradebook save:** at most `⌊999 / (assessments + 1)⌋` students per submission (333 with
-  two assessments). Larger classes cannot save from the full page; #51 addresses this.
-- **Reports:** at most 500 students, 25 outcomes, 10,000 student×outcome cells and 50,000 source
-  pairs (`core/reporting.py`). Larger requests get the "report too large" page. In this
-  environment a 350-student program report took about 8–9 s in-process, before any network or
-  browser time.
-- **Measured range:** classes up to 350 students. Larger classes, several classes, more mapped
-  POs and concurrent users have not been measured.
+- **Grade book:** a [page](gradebook_guide.md#pages) now contains at most 50
+  students, fewer for many assessments. With two assessments, 350 students
+  need seven pages of 151 fields each. The tool's
+  `gradebook_max_students_one_submission_with_2_assessments` value of 333
+  describes Django's theoretical field budget. The [view](../core/views.py)
+  applies the smaller page limit. Each save covers only the submitted page.
+- **Reports:** at most 500 students, 25 outcomes, 10,000 student × outcome
+  cells and 50,000 enrollment × outcome pairs. The [report builder](../core/reporting.py)
+  rejects larger selections before calculating scores.
+- **Measured range:** up to 350 students in one class with two assessments
+  and two mapped POs. Other workloads need separate measurements.
 
 ## Table statistics
 
@@ -174,7 +209,7 @@ each table by the installed app that owns it:
 A table that matches none of these rules stops the run. Model and table counts are observed, not
 required. All sizes are in bytes or SQLite pages (`docs/tools/sqlite_inventory.py`):
 
-- **Logical payload:** the stored size of every value. TEXT/BLOB count their bytes,
+- **Logical payload:** a comparison convention. TEXT/BLOB count their bytes,
   INTEGER/REAL count 8 and NULL counts 0. It excludes record headers and page overhead.
 - **Record payload:** SQLite `dbstat` payload of the table B-tree.
 - **Table and index pages/bytes:** whole allocated pages, with indexes counted separately.

@@ -1,225 +1,119 @@
 # Gnosis
 
-## Shared project context
+Gnosis shows how assessment grades contribute to a student's learning outcomes
+(LOs) and program outcomes (POs). Open a score to see which grades count, how
+much weight they carry and what evidence is still missing.
 
-Team Nous: start with [AGENTS.md](AGENTS.md), then the dated
-[project snapshot](docs/PROJECT_CONTEXT.md) and the relevant GitHub issue.
-See the [delivery roadmap](https://github.com/TugraDuygulu/gnosis/issues/27) for sprint goals and the [Project](https://github.com/users/TugraDuygulu/projects/1) for status, iteration, points and target dates. Each sprint control issue records its original commitment, estimation method and delivery evidence.
+**Team Nous** · CSE311 Software Engineering · CSE321 Data Systems
 
-Use [task handoffs](docs/handoffs/README.md) to preserve unfinished work.
-Tool-specific entry points link to these shared files rather than duplicate them.
-No access to a personal Notion workspace or another sprint app is required.
+Tuğra Duygulu, Omar Vali, Emir Becerik and Ramazan Öztekin
 
-## About
+[Try it locally](#local-setup) · [Approved build](https://github.com/TugraDuygulu/gnosis/issues/58#issuecomment-8120969983) · [CSE311 report record](https://github.com/TugraDuygulu/gnosis/issues/60) · [CSE321 report record](https://github.com/TugraDuygulu/gnosis/issues/61)
 
-Gnosis is a web application for managing course assessments,
-learning outcomes (LOs), and program outcomes (POs).
+## What to look for
 
-It aims to help instructors and coordinators track student
-performance and evaluate achievement of educational outcomes.
+- **Students** can trace their own scores across active courses. A score measures
+  attainment. Coverage measures how much of the configured weight has grades.
+  A recorded zero counts as evidence. A missing grade leaves coverage incomplete.
+- **Instructors** grade assigned classes, review grade history and preview CSV
+  changes before confirming them. A stale edit is rejected. Grade changes and
+  their history entries save in the same transaction.
+- **Coordinators** manage academic records and accounts, inspect a program or
+  cohort and export results. The server checks both role and record access.
 
-## Tech Stack
+## Local setup
 
-- Python 3.14
-- Django 6.1
-- SQLite (development database)
-- Git and GitHub
+Use Git, Python 3.14 and a **fresh clone** for fictional data. The pinned
+[dependencies](requirements.txt) include Django 6.1.2. Python supplies SQLite.
+The commands below select the [approved classroom source](https://github.com/TugraDuygulu/gnosis/commit/8361a6cdaa691db1f3b25f6009edc8412bb141ea)
+in a separate folder. Keep this guide open while you work. The pinned checkout
+contains its original documentation.
 
-## Local Setup
+**Choose one dataset** and a location where `gnosis-review` does not exist.
+Run one command at a time and stop on any error. Use another fresh clone to
+try the other dataset.
 
-### 1. Clone the repository
+| Command | What you can inspect |
+| --- | --- |
+| `seed_demo` (shown below) | One student, DEMO311 and DEMO321, one weighted PO. |
+| `seed_pilot` (replace `seed_demo`) | Two students, PILOT311 and PILOT321, eleven departmental POs and a [role walkthrough](docs/academic_roles.md#fictional-walkthrough). |
 
-```bash
-git clone https://github.com/TugraDuygulu/gnosis.git
-cd gnosis
-```
+Neither command creates login accounts. Choose private credentials when
+prompted. The local administrator has broader access than the academic roles.
 
-### 2. Create a virtual environment
-
-```bash
-python3.14 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 4. Initialize the database
-
-```bash
-python manage.py migrate
-```
-
-### 5. Start the development server
-
-```bash
-python manage.py runserver
-```
-
-Open the local address shown in the terminal.
-
-### Windows setup notes
-
-The commands above are for macOS/Linux. On Windows (PowerShell in VS Code):
-
-```powershell
-py -m venv .venv
-.venv\Scripts\activate
-python -m pip install -r requirements.txt
-python manage.py test
-```
-## Running the demo (for teammates)
-
-After completing Local Setup:
-
-1. Run `python manage.py migrate`.
-2. Run `python manage.py seed_demo`.
-3. Create your own local admin account with `python manage.py createsuperuser`.
-4. Start the server with `python manage.py runserver`.
-5. Open http://127.0.0.1:8000/, sign in with that account,
-   and select Demo Student → Framework v1.
-
-On a fresh database, the fictional demo combines DEMO311
-(80%, contribution weight 5) and DEMO321 (60%, weight 3),
-giving PO1 achievement of 72.50% with 100% evidence coverage.
-Open a course and select **Edit course grades** to change raw assessment
-scores. Save returns to course evidence with recalculated results.
-
-Running `seed_demo` again preserves existing grade edits,
-so your results may differ from the initial example.
-This small demo contains one fictional PO, not the full
-eleven-outcome departmental framework.
-
-## SQLite backup and restore
-
-Follow the [SQLite recovery runbook](docs/sqlite_recovery.md) to back up a consistent database and verify a fresh fictional restore.
-
-## Release UI check
-
-`python docs/tools/release_ui_check.py <new-directory> --axe <axe.min.js>` builds new fictional databases, starts local servers and checks every role's screens and flows in a browser at desktop and phone widths, including axe-core accessibility rules. See [the 18 December results, screens and request paths](docs/data/ui_release_2026-12-18/README.md), and [design inputs for the final reports](docs/reports/design_inputs.md).
-
-## Teammate verification
-
-Use [the fresh setup and short review checklist](docs/teammate_verification.md)
-to independently reproduce v0.1 with your own account and fictional database.
-Record the actual commit, results and any blockers in issues #9/#6. Assistant
-checks do not substitute for independent teammate verification.
-
-## Release artifact and clean installation
-
-The [release artifact guide](docs/release_artifact.md) explains the packaged source that
-GitHub Actions builds for each revision, how to verify it and how to install a revision from scratch.
-
-## Register and enroll students
-
-From **Students**, authorized staff can select **Register student**, enter a
-full name, unique student number and existing program, then open the student's
-record and select **Enroll in a course offering**. Registration creates an
-academic record, not a login. Names and numbers are trimmed; numbers preserve
-case and leading zeros and use the existing exact database uniqueness rule.
-
-Coordinators and administrators manage intake. Legacy staff access uses the relevant model permissions. See [Academic accounts](docs/academic_roles.md) for record visibility and login provisioning.
-
-New enrollment is active and starts
-without grades. Existing enrollment records cannot be duplicated or reactivated
-by this form. Offerings must have a matching course/curriculum and a same-program
-PO framework. A second active offering of the same course/exact framework is
-excluded while retake policy remains unresolved; another framework version is
-kept separate. Eligibility is rechecked inside the save transaction.
-
-The offering displays its recorded status. Coordinators manage academic configuration, assignments and enrollment status through the academic management workspace. The native intake checks apply to the documented forms.
-
-## Course workspace
-
-Instructors open **My courses** to see their assigned offerings and gradebooks. Students see their own evidence. The course roster includes recorded enrollment statuses; student-wide calculations use active enrollments. The [role matrix](docs/academic_roles.md) describes coordinator, administrator and legacy staff access.
-
-## Native grade editor
-
-Open the gradebook or an authorized enrollment’s grade editor. Instructor access is scoped to the assigned offering. The [grade book guide](docs/gradebook_guide.md) explains pages, what each save covers and how to recover from an error in a large class. The [CSV import guide](docs/grade_csv_import_guide.md) covers the separate assigned-instructor workflow. A blank CSV score preserves the existing value.
-
-In the native editor, zero is a recorded grade and a blank can clear a previous
-score. Negative, above-maximum and invalid decimal scores are rejected.
-All assessment fields must be submitted, and all changes save together.
-An expired or stale page saves nothing and offers a reload link. Cancel
-returns without saving. The Django Admin link remains available.
-
-For the representative fictional pilot, run `python manage.py seed_pilot`.
-Open Pilot Student A, Framework v1, then PILOT321. On fresh pilot data,
-Midterm is 0/100 and Lab is blank. Saving Lab as 35/50 gives LO2 and PO5
-70% achievement with complete evidence. Restore Lab to blank after review
-if you want the original no-evidence example. Seed reruns preserve edits.
-The pilot uses the eleven official PO descriptions with fictional course
-mappings, students and grades.
-
-When correcting an existing grade in Django Admin, open the grade’s change
-form and review its current score. If another editor changes grades or grading
-settings for that enrollment, submitting the old form reopens the current
-record with a warning. Review the displayed value before entering a fresh
-correction. A rejected edit leaves the grade and its history intact. A blank
-clears a score, and entering `0` records zero.
-
-## Grade-change history
-
-Authorized users can open **Grade-change history** from a
-student's course evidence or grade editor. History is scoped to that enrollment,
-newest first, with 50 entries per page. It records actor, UTC time, assessment,
-score maximum at the time, old/new values and source. Zero is distinct from
-ungraded. Creates, changes, clears and single/bulk Admin deletions are recorded;
-unchanged saves and rejected/rolled-back writes produce no history. Existing
-Admin grade identities are read-only: clear a wrong record and create the
-correct one rather than moving it to a different enrollment or assessment.
-
-History uses Django's existing `admin.LogEntry`; no application model or
-migration is added. It starts with this feature and cannot reconstruct earlier
-scores. Native-editor, Grade Admin and confirmed CSV import changes use grade history. Seeds, shell scripts and direct SQL can bypass it.
-
-This is not an immutable audit ledger: database administrators can change logs,
-and deleting an auth user cascades to their entries. Usernames shown are current
-login names. History and grade writes share a transaction; a logging failure
-aborts the write. See the role matrix for current access.
-
-## Development Status
-
-Gnosis supports role-scoped workspaces, enrollment, LO/PO calculations and coverage, native grade editing, bounded CSV grade imports and transactional grade history. [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) delivered scoped student, offering and program reports, CSV export, print views and Turkish-aware search. The [Sprint 4 plan](docs/sprints/SPRINT_04.md) covers reporting performance, large-class grade entry and two administrative grade protections.
-
-The fictional two-course demo currently covers one PO.
-The separate representative pilot contains all eleven official PO definitions;
-some outcomes intentionally have no configured or graded evidence.
-Further frontend improvements, REST API and external deployment remain
-future work. The Django checks workflow verifies the development setup;
-successful CI results must be confirmed in GitHub Actions.
-
-## Development workflow
-
-See [development workflow and evidence](docs/development_workflow.md) for the
-issue-to-PR process, local checks and CI scope. Sprint owners and reviewers are recorded in the current sprint control issue.
-
-## Running tests
-
-Run `python manage.py test` from the project root.
-
-See [implemented calculation policy](docs/calculation_policy.md) for the
-missing-versus-zero rules, relative weights and exact instructor examples.
-
-
-## Reproducible CSE321 SQL evidence
-
-See [the three SQL questions and verification guide](sql/README.md) for student assessment grades, weighted LO attainment and an explicitly defined course-offering summary. Run the saved statements and edge-case checks in a fresh temporary fictional database with:
+### macOS or Linux
 
 ```sh
-.venv/bin/python sql/verify_queries.py --output-dir /tmp/gnosis-sql-review
+git clone https://github.com/TugraDuygulu/gnosis.git gnosis-review
+cd gnosis-review
+git switch --detach 8361a6cdaa691db1f3b25f6009edc8412bb141ea
+python3.14 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8000
 ```
 
-Choose a new output directory. The verifier never reseeds or opens the development database.
+### Windows PowerShell
 
-## CSE321 report workspace
+Use the Python launcher and call the virtual environment directly.
 
-The [November 12 working report workspace](docs/reports/cse321/README.md) contains the six-section draft, architecture/class diagrams, verified model alignment, SQLite consistency evidence and remaining information checklist. It is a review draft, not a final submission.
+```powershell
+git clone https://github.com/TugraDuygulu/gnosis.git gnosis-review
+cd gnosis-review
+git switch --detach 8361a6cdaa691db1f3b25f6009edc8412bb141ea
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_demo
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
 
-## Academic accounts
+### Check the result
 
-See [Academic accounts](docs/academic_roles.md) for permissions, database
-migration, account provisioning, and the fictional demonstration walkthrough.
+Leave the terminal running. Open [Sign in](http://127.0.0.1:8000/login/) and
+use the administrator account you just created. Start on **Students**.
+
+- **Demo** · Select **Demo Student → View outcomes · Framework v1**. Expand
+  **PO1**. DEMO311 contributes 80% with weight 5 and DEMO321 contributes 60%
+  with weight 3. The result is **72.50%**, **Fully graded** (100% coverage).
+- **Pilot** · Select **Pilot Student B → PILOT311**. The midterm is 70/100
+  and Project is blank. LO1 shows **70.00%** and **60% graded**. To try the
+  academic roles, start at step 1 of the [walkthrough](docs/academic_roles.md#fictional-walkthrough).
+  Only the assigned instructor can import grades.
+
+Clearing a score in the editor removes its value. A blank CSV score keeps it.
+Rerunning a seed preserves existing grade edits. Neither seed reproduces the
+separate CSE 220 classroom scenario. Stop the development
+server with **Ctrl+C**. Keep it on loopback and use fictional records only.
+
+## Review the evidence
+
+| Question | Where to look |
+| --- | --- |
+| How are scores calculated? | [Weighting and coverage](docs/calculation_policy.md) · [Data model](docs/database_design.md) · [Reproducible SQL](sql/README.md) |
+| What does a save change? | [Grade book and history](docs/gradebook_guide.md) · [CSV preview and confirmation](docs/grade_csv_import_guide.md) · [Access rules](docs/academic_roles.md) |
+| How do I verify a build? | [Installation](docs/release_artifact.md) · [Browser checks](docs/release_artifact.md#optional-browser-check) · [SQLite recovery](docs/sqlite_recovery.md) · [Measurements](docs/measurement.md) |
+| What did the team deliver? | [Six-sprint record](https://github.com/TugraDuygulu/gnosis/issues/27) · [Final review](https://github.com/TugraDuygulu/gnosis/issues/37#issuecomment-8120973266) · [Academic evidence and earlier drafts](docs/reports/academic-requirements.md) |
+
+On the approved revision, [checkout CI](https://github.com/TugraDuygulu/gnosis/actions/runs/51761627251)
+passed 360 tests. [Archive CI](https://github.com/TugraDuygulu/gnosis/actions/runs/51761627244)
+passed 352 and skipped eight that require Git. The package is for local use.
+See the [verification record](https://github.com/TugraDuygulu/gnosis/issues/58#issuecomment-7893955118)
+for tested environments and limitations.
+
+## Working in this repository
+
+The team kept `main` long-lived and normally used short-lived issue branches,
+pull requests, Django checks, assigned review and owner approval. For example,
+the CSV work built on [the service](https://github.com/TugraDuygulu/gnosis/pull/69)
+→ [the interface](https://github.com/TugraDuygulu/gnosis/pull/70)
+→ [independent tests](https://github.com/TugraDuygulu/gnosis/pull/71).
+[Recorded exceptions](https://github.com/TugraDuygulu/gnosis/issues/32) matter.
+The [workflow](docs/development_workflow.md) describes team practice, including
+how to run the tests. GitHub enforcement depends on repository settings.
+
+[Project context](docs/PROJECT_CONTEXT.md) · [Agent instructions](AGENTS.md) · [Handoffs](docs/handoffs/README.md)

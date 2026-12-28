@@ -1,25 +1,70 @@
 # Gnosis project context
 
-**Current reference, 7 December 2026.** Main includes role-scoped academic accounts, audited grade import, and bounded SQLite Turkish case-insensitive search (`#49`: Unicode NFC normalization, original stored spellings and role/program filters preserved, `MAX_SEARCH_LENGTH = 200` NFC-normalized code points).
+## Approved application · 27 December 2026
 
-Field-specific matching rules: student and instructor names use strict Turkish folding (`tr_fold` only: `ç/Ç`, `ğ/Ğ`, `ö/Ö`, `ş/Ş`, `ü/Ü` with dotted `i/İ` strictly distinct from dotless `ı/I`, including one-character queries; capital-`I` names such as `Isabel` or `Instructor` require `I` or `ı` at that position); course titles and program names accept either Turkish folding or plain Unicode lowercase (`tr_fold` OR `plain_fold`, so `intro`/`introduction` match `Introduction to Programming`); student numbers and program/course codes keep ASCII `icontains` including leading zeros.
+[Decision #58](https://github.com/TugraDuygulu/gnosis/issues/58#issuecomment-8120969983)
+selects [`8361a6cdaa691db1f3b25f6009edc8412bb141ea`](https://github.com/TugraDuygulu/gnosis/commit/8361a6cdaa691db1f3b25f6009edc8412bb141ea)
+for local demonstration. See [setup](../README.md#local-setup), [role walkthrough](academic_roles.md#fictional-walkthrough)
+and [build verification](release_artifact.md). A later branch tip or archive does
+not change that decision.
 
-[Sprint 1](https://github.com/TugraDuygulu/gnosis/issues/32) and [Sprint 2](https://github.com/TugraDuygulu/gnosis/issues/33) record delivery, exceptions and metrics. [Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) records the team’s acceptance of scoped reporting, export, print, navigation and search on 7 December. All four issues closed. The [integrated revision](https://github.com/TugraDuygulu/gnosis/actions/runs/47661322080) passed 232 tests with no expected failures.
+- [Sprint 4](https://github.com/TugraDuygulu/gnosis/issues/35) delivered batched reporting,
+  bounded grade entry and the two Admin protections. [Sprint 5](https://github.com/TugraDuygulu/gnosis/issues/36)
+  covered packaging, recovery, UI checks and both report drafts.
+- [Sprint 6](https://github.com/TugraDuygulu/gnosis/issues/37#issuecomment-8120973266)
+  closed at 26/26 points with zero carryover. [The roadmap](https://github.com/TugraDuygulu/gnosis/issues/27)
+  records 16, 21, 34, 42 and 26 points across Sprints 2–6, a mean of 27.8.
+  Sprint 1's 16 points were estimated retrospectively and excluded.
+  The [six-week plan](sprints/SIX_WEEK_PLAN.md) preserves the forecast.
+- The [academic record](reports/academic-requirements.md) separates earlier
+  drafts from the final reports and the 27 December, 16:30 Istanbul reporting
+  cutoff. [Physical delivery](https://github.com/TugraDuygulu/gnosis/issues/31)
+  is separate from digital acceptance.
+- [Verification and limitations](https://github.com/TugraDuygulu/gnosis/issues/58#issuecomment-7893955118)
+  include an unexplained earlier instructor read failure (X01, 12 later reads
+  succeeded) and a redundant narrow-screen scroll hint (X02). Earlier iPhone
+  evidence applies to its original workflow. See [selected browser checks](https://github.com/TugraDuygulu/gnosis/issues/59#issuecomment-8120970849)
+  for the tested environments.
 
-**Sprint 4 performance note:** SQLite search uses deterministic `INSTR(tr_fold(col), ?)` / `INSTR(plain_fold(col), ?)` substring scans over authorized scopes (`O(N)` table scan without B-tree index, unbenchmarked; revisit with a stored folded column + trigram/FTS index as cohort sizes grow or if migrating to PostgreSQL).
+## Search and earlier sprint evidence
 
-**Known search limitations:** ASCII spellings without diacritics (such as `sule` or `isik`) do not match `Şule` or `Işık` (on `main` or here). [Physical iPhone evidence](https://github.com/TugraDuygulu/gnosis/issues/43#issuecomment-7256532852) covers the instructor CSV workflow. Screen-reader, physical stale-preview and non-SQLite coverage remain unverified.
+[SQLite search](../core/turkish_search.py) normalizes to NFC, preserves stored
+spellings and limits queries to 200 normalized code points. Role and program
+filters still apply.
 
-The [Sprint 4 commitment](sprints/SPRINT_04.md) totals 34 points across six issues with zero incoming carryover. Start with shared measurement fixtures. Both Admin protections require independent end-to-end verification.
+- Student and instructor names use Turkish case folding. Dotted `i/İ`
+  and dotless `ı/I` stay distinct, even for one-character queries.
+  Match the first letter of `Isabel` with `I` or `ı`.
+- Titles and program names also accept plain Unicode lowercase, so `intro`
+  matches `Introduction to Programming`.
+- Student numbers and program or course codes keep ASCII case-insensitive
+  substring matching and leading zeros.
+
+Substring matching uses SQLite `INSTR` with folded values. This can require
+scanning the authorized candidates. A plain B-tree does not index arbitrary
+substrings. ASCII approximations such as `sule` do not match `Şule`.
+
+[Sprint 1](https://github.com/TugraDuygulu/gnosis/issues/32) and
+[Sprint 2](https://github.com/TugraDuygulu/gnosis/issues/33) record delivery,
+exceptions and metrics. On 7 December the team accepted the four
+[Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) work items covering
+reporting, export, print, navigation and search. That [integrated revision](https://github.com/TugraDuygulu/gnosis/actions/runs/47661322080)
+passed 232 tests with no expected failures. The [iPhone check](https://github.com/TugraDuygulu/gnosis/issues/43#issuecomment-7256532852)
+covered the earlier instructor CSV workflow. The [Sprint 4 commitment](sprints/SPRINT_04.md)
+records the measurement and independent verification plan.
 
 ## Historical snapshot · 12 November 2026
+
+Everything below reflects that checkpoint, including references to “main”,
+future work and dates. For example, [PR #25](https://github.com/TugraDuygulu/gnosis/pull/25)
+subsequently merged. Use the records above for final status.
 
 **Team:** Nous. **Project:** Gnosis for CSE311 Software Engineering and CSE321 Data
 & System Architecture. **Snapshot checked:** 12 November 2026. This project-only
 summary is not a chat archive or substitute for current code. Read
 [AGENTS.md](../AGENTS.md) first.
 
-## Product and authoritative documents
+### Product and authoritative documents
 
 Gnosis lets staff register/enroll students, maintain grades and trace evidence
 through course learning outcomes (LOs), course program outcomes (POs) and a
@@ -42,7 +87,7 @@ The implementation is server-rendered Django, shared calculation/write functions
 and SQLite development storage, with pinned dependencies. No separate API/Vue,
 external cache/queue, PostgreSQL deployment or production hosting is assumed.
 
-## Historical application baseline and branch work (12 November)
+### Historical application baseline and branch work (12 November)
 
 | State | Evidence | Supported claim |
 | --- | --- | --- |
@@ -55,7 +100,7 @@ expected failure an ordinary pass. The 81-test result belongs to `80fc76d`.
 Main student registration creates an academic record, not a personal login.
 Documentation-only commits do not imply new application testing or deployment.
 
-## Recorded contributions
+### Recorded contributions
 
 | Member | Contribution | Evidence |
 | --- | --- | --- |
@@ -68,7 +113,7 @@ Automated contributions do not prove manual browser/accessibility sign-off. The
 latest four test/README commits went directly to main, an exception to the
 specified PR process. Do not rewrite that history as independent PR review.
 
-## Limitations and planned work recorded on 12 November
+### Limitations and planned work recorded on 12 November
 
 - The fixed 12-staff-route matrix conflicts with PR #25's new routes/access and
   redirects if combined unchanged. Source inspection identified this; no merged
@@ -83,7 +128,7 @@ specified PR process. Do not rewrite that history as independent PR review.
 - Useful CSV import and student/cohort reports are planned in Sprints 2-3.
   They are not current capabilities. No compulsory cloud or framework change.
 
-## Six-week plan is scheduled, not indefinitely awaiting decisions
+### Original six-week plan
 
 On 12 Nov the owner requested a concrete GitHub-only plan and initial assignments.
 [Roadmap #27](https://github.com/TugraDuygulu/gnosis/issues/27) links four epics
@@ -100,7 +145,7 @@ are in the roadmap. Native GitHub Project/iteration/milestone/sub-issue settings
 are not yet configured by these issue/documentation changes. No new app or
 personal Notion sharing is needed.
 
-## Course evidence and freshness
+### Course evidence and freshness
 
 The owner reported the **12 November joint presentation completed**. Do not infer
 physical report submission, grading or teacher feedback. The earlier Nov17 split

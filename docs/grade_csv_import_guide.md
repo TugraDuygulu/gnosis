@@ -2,8 +2,9 @@
 
 This guide explains how an assigned instructor prepares a valid grade CSV file,
 reviews the preview, confirms or cancels an import, and recovers from rejected
-or stale uploads. All rules match the backend contract in `#42`
-(`core.grade_import`, merged to `main` in PR `#69`).
+or stale uploads. The [import service](../core/grade_import.py) validates
+the file and saves confirmed changes. To enter or clear individual grades,
+see the [grade book guide](gradebook_guide.md).
 
 ## Who can import grades
 
@@ -32,10 +33,9 @@ or stale uploads. All rules match the backend contract in `#42`
      CSV because names can collide; names (including Turkish characters such as
      `Ç, Ğ, İ, Ö, Ş, Ü`) are displayed from the student's database record during
      preview.
-   - `assessment_id`: Positive decimal database ID of an assessment belonging
-     to the selected course offering. **Assessment IDs are installation-specific**
-     — always read the offering's ID/name pairs from the upload screen before
-     preparing your file.
+   - `assessment_id`: Positive integer ID without leading zeros. Use the ID
+     next to the assessment on this class’s upload screen. **IDs are
+     installation-specific.**
    - `score`: Plain signed or unsigned decimal using a dot (`.`) separator, up
      to 7 digits total and at most 2 decimal places, from `0` through the
      assessment's maximum score (inclusive). No rounding, scientific notation,
@@ -57,23 +57,26 @@ or stale uploads. All rules match the backend contract in `#42`
 
 ## Preview, confirm, and cancel workflow
 
-1. **Prepare the file:** On the grade book, select **Import from CSV**. Next to
-   each assessment, **Download CSV** gives a template that already lists every
-   student with a blank score; fill in only the scores you want to set. A class
-   with more than 100 rows gets the template in parts (`Students 1–100`,
-   `Students 101–…`): import each part on its own. If you use Excel:
-   - Opening a CSV in Excel drops leading zeros (`00202601` becomes `202601`,
+1. **Prepare the file.** From **My courses**, select the class, then
+   **Open grade book → Import from CSV**. Templates cover the class across
+   pages and searches. Use **Download CSV** next to one assessment or, for
+   more than 100 listed students, download each part separately
+   (**Students 1–100**, **Students 101–…**). Each file is a separate import.
+   Fill only the scores you want to set. If the page flags student numbers
+   that could run as spreadsheet formulas, templates omit them. Enter those
+   grades in the grade book.
+   - Opening a CSV in Excel can drop leading zeros (`00202601` becomes `202601`,
      reported as an unknown student). Open it with **Data → From Text/CSV** and
      keep `student_number` as text, or edit the file in a text editor.
    - Before uploading, open the saved file in a text editor such as Notepad:
      columns must be separated by commas and decimals must use a dot. With
      Turkish regional settings Excel saves semicolons and decimal commas, and
      the import rejects them.
-2. **Upload & Preview:** Choose the file and select **Preview import**. **No
-   database changes happen during preview.**
+2. **Upload and preview.** Choose the file and select **Preview import**.
+   Preview leaves grades, history and import receipts unchanged.
 3. **Inspect the preview:**
-   - If **any** file-level or row-level error exists, the page lists the lines
-     to fix and shows no **Import** button, so nothing can be saved.
+   - A file or row error blocks the entire import. Look for an error message
+     and, for row errors, the lines to fix. There is no **Import** button.
    - Otherwise check each row's **Current score**, **Score in file** and
      **Result** (**New grade**, **Changes**, **No change, same score** or
      **No change, blank keeps it**). A blank cell shows as **Blank**; `0` shows
@@ -98,11 +101,11 @@ or stale uploads. All rules match the backend contract in `#42`
 | --- | --- | --- |
 | **File-level error** (wrong header, semicolons, encoding, CSV syntax, empty file, >100 rows, >1 MB) | File structure or limits violated before row validation. | Start from the page's template, or save as UTF-8 CSV with the exact header `student_number,assessment_id,score`, commas between columns and dots for decimals. Remove blank lines and extra spaces, split files over 100 rows, and preview again. |
 | **Row-level error** (bad column count, duplicate cell, unknown student, foreign/invalid `assessment_id`, invalid decimal, negative or above-max score) | One or more rows failed validation; the entire file is blocked from confirmation. | Fix the listed lines using the offering's roster and the assessment IDs on the upload page, save the file, and preview it again. |
-| **"Nothing was saved. Grades or class settings changed after your preview."** | Another edit (native editor, Admin, or another import) changed the offering, enrollment, assessment, or a grade on an affected enrollment after your preview. | The page already shows a fresh preview with the current grades. Check it (**Open the grade book** shows the newer edit), then confirm again, or fix your CSV and preview it. |
+| **"Nothing was saved. Grades or class settings changed after your preview."** | The offering, a previewed enrollment or assessment, a targeted score or the latest grade-history entry for an affected enrollment changed. | The page already shows a fresh preview with the current grades. Check it (**Open the grade book** shows the newer edit), then confirm again, or fix your CSV and preview it. |
 | **"Nothing was saved. The preview was more than two hours old."** | The preview is older than 2 hours. | The page already shows a new preview of the same file: check it and confirm again. |
 | **"Nothing was saved. The confirmation didn’t match the file you previewed."** | The submitted file or confirmation changed, or your password changed after the preview. | Choose the file again and preview it. |
 | **"Nothing was saved this time. This preview was already confirmed…"** | This preview was already confirmed, for example from another tab or after going Back. | Check the grade book and Grade-change history before importing again. |
-| **Permission denied (`403`)** | Account is not an active instructor assigned to this offering. | Confirm your offering assignment with a coordinator. |
+| **Access denied** | Other signed-in roles get `403`. An unassigned class returns `404` for an instructor. Anonymous visitors are redirected to sign-in. | Sign in with the assigned instructor account or check the assignment with a coordinator. |
 | **"Nothing was saved. Another save was in progress."** | Another save was writing at the same moment. | The page already shows a fresh preview: check it and confirm again. |
 
 ---
@@ -115,9 +118,9 @@ database).
 
 ### Disposable setup before testing
 
-1. **Database setup:** On a fresh disposable database, run `migrate`,
-   `seed_pilot` and `createsuperuser`. `seed_pilot` creates no sign-in
-   accounts.
+1. **Database setup.** Follow the [local setup](../README.md) using
+   `seed_pilot`. These fixtures assume the original assignments. If you
+   followed the full role walkthrough, use a separate fresh setup here.
 2. **Coordinator steps:**
    - As the superuser, create a coordinator as in step 1 of
      [the academic roles walkthrough](academic_roles.md#fictional-walkthrough):
@@ -145,6 +148,8 @@ database).
 
 ### 1. Valid paired fixture (`docs/fixtures/grade_csv/valid_paired_example.csv`)
 
+[Open the valid CSV](fixtures/grade_csv/valid_paired_example.csv).
+
 ```csv
 student_number,assessment_id,score
 00202601,1,85
@@ -156,10 +161,12 @@ PILOT001,1,
 
 | Line | Student | Assessment | Before | Proposed | Action | Expected after confirm | Expected `Grade-change history` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | `00202601` (`Çağrı Şahin`) | Midterm (`1`, max 100) | `80.00` | `85` | `set` | `85.00` | 1 entry: `Change`, `80.00 -> 85.00`, source `CSV import` |
-| 3 | `00202601` (`Çağrı Şahin`) | Project (`2`, max 50) | `40.00` | `0` | `set` | `0.00` (recorded zero) | 1 entry: `Change`, `40.00 -> 0.00`, source `CSV import` |
+| 2 | `00202601` (`Çağrı Şahin`) | Midterm (`1`, max 100) | `80.00` | `85` | `set` | `85.00` | 1 entry: `change`, `80.00 -> 85`, source `CSV import` |
+| 3 | `00202601` (`Çağrı Şahin`) | Project (`2`, max 50) | `40.00` | `0` | `set` | `0.00` (recorded zero) | 1 entry: `change`, `40.00 -> 0`, source `CSV import` |
 | 4 | `PILOT001` (`Pilot Student A`) | Midterm (`1`, max 100) | `90.00` | *(blank)* | `keep` | `90.00` (unchanged) | **No entry written** |
 
+- History can show `85` or `0` exactly as entered here. The course grade
+  table displays two decimal places.
 - **Expected outcome impact (`00202601` in `PILOT311`):** Because Project is now
   a recorded `0.00` (not missing), evidence coverage stays `100%` and LO/PO
   scores recalculate using Midterm `85/100` (`85%`) and Project `0/50` (`0%`):
@@ -167,6 +174,8 @@ PILOT001,1,
   the import all four are `80.00%`.
 
 ### 2. Rejected paired fixture (`docs/fixtures/grade_csv/rejected_paired_example.csv`)
+
+[Open the rejected CSV](fixtures/grade_csv/rejected_paired_example.csv).
 
 ```csv
 student_number,assessment_id,score
@@ -182,7 +191,7 @@ student_number,assessment_id,score
 | --- | --- | --- |
 | 2 | — | Valid row (`00202601` Midterm `90`) — **must NOT partially save** |
 | 3 | `score` | Above assessment maximum (`75 > 50`) |
-| 4 | `student_number` / target cell | Duplicate `(00202601, 1)` target cell |
+| 4 | Row | Duplicate `(00202601, 1)` target cell |
 | 5 | `student_number` | Unknown student (`99999999` not enrolled in offering) |
 
 - **Expected state:** Confirmation is blocked (`confirmation_token` is `None`).

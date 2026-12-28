@@ -7,7 +7,7 @@ agent does not automatically load this file, the operator should supply it.
 ## Read only what the task needs
 
 1. Read [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) for the dated application
-   snapshot, evidence, limitations and current priorities.
+   snapshot, evidence, limitations and delivery status.
 2. Read the [six-week plan](docs/sprints/SIX_WEEK_PLAN.md), relevant GitHub issue,
    PR and task handoff. The owner scheduled six weekly sprints for **16 November
    through 27 December 2026**. Use the live roadmap and sprint control issues for planning and completion records.
@@ -15,16 +15,20 @@ agent does not automatically load this file, the operator should supply it.
    [README.md](README.md); for UI work read [DESIGN.md](DESIGN.md) before editing.
 4. Follow the subject-specific source: [calculation policy](docs/calculation_policy.md),
    [database design](docs/database_design.md), [SQL evidence](sql/README.md),
-   [acceptance walkthrough](docs/v01_acceptance.md), or
-   [independent verification checklist](docs/teammate_verification.md).
+   [roles and walkthrough](docs/academic_roles.md), [grade book](docs/gradebook_guide.md),
+   [CSV import](docs/grade_csv_import_guide.md), [recovery](docs/sqlite_recovery.md)
+   or [release checks](docs/release_artifact.md). The [v0.1 acceptance](docs/v01_acceptance.md)
+   and [teammate verification](docs/teammate_verification.md) documents are historical.
 
-The [Project](https://github.com/users/TugraDuygulu/projects/1) holds current
-assignments, reviewers, points, status, iteration and dates. Read the sprint
-control issue for the original commitment, dependencies, check-ins and agreed
-changes. Work issues hold acceptance criteria and evidence. The team accepted
-[Sprint 3](https://github.com/TugraDuygulu/gnosis/issues/34) on 7 December. Read the
-[Sprint 4 commitment](docs/sprints/SPRINT_04.md) for the six agreed issues,
-shared measurement fixtures and independent verification responsibilities.
+The [Project](https://github.com/users/TugraDuygulu/projects/1) holds assignments,
+reviewers, points, status, iteration and dates. Access may be restricted.
+The public sprint control issues record
+original commitments, dependencies, check-ins and agreed changes. Work issues
+hold acceptance criteria and evidence. All six sprints concluded. Use the
+[final review](https://github.com/TugraDuygulu/gnosis/issues/37#issuecomment-8120973266)
+and [approved revision](https://github.com/TugraDuygulu/gnosis/issues/58#issuecomment-8120969983)
+for digital delivery. Check the [roadmap](https://github.com/TugraDuygulu/gnosis/issues/27)
+for remaining delivery records.
 
 Owner–reviewer pairs arrange their review times. Check dependencies before
 promising a handoff, notify the reviewer directly when work is ready, and

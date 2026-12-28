@@ -5,6 +5,14 @@ or when a meaningful verification result needs a durable continuation record.
 Routine progress belongs in the issue/PR; do not create a handoff for every message
 or paste entire chat transcripts here.
 
+## Earlier handoffs
+
+The [CSV contract](42-csv-preview.md) and [reporting interface](46-reporting.md)
+record work during Sprints 2 and 3. Their assignments and next steps belong to
+those sprints. See [CSV import](../grade_csv_import_guide.md),
+[calculations](../calculation_policy.md) and [release verification](../release_artifact.md)
+for the delivered behavior.
+
 ## Write and resume
 
 - Copy the template into a unique file such as
